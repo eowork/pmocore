@@ -45,8 +45,9 @@ const DETAIL_TAB_ORDER = ['overview', 'progress', 'analytics', 'documents', 'tea
 watch(
   () => DETAIL_TAB_ORDER.filter(t => isTabVisible.value(t)),
   (visibleTabs) => {
-    if (visibleTabs.length > 0 && !visibleTabs.includes(activeTab.value as any)) {
-      activeTab.value = visibleTabs[0]
+    const first = visibleTabs[0]
+    if (first && !visibleTabs.includes(activeTab.value as any)) {
+      activeTab.value = first
     }
   },
   { immediate: false },
@@ -524,8 +525,10 @@ const financialSummary = computed(() => {
 function initials(name: string): string {
   if (!name) return '?'
   const parts = name.trim().split(/\s+/)
-  if (parts.length === 1) return parts[0].charAt(0).toUpperCase()
-  return (parts[0].charAt(0) + parts[parts.length - 1].charAt(0)).toUpperCase()
+  const first = parts[0] ?? ''
+  const last = parts[parts.length - 1] ?? ''
+  if (parts.length === 1) return first.charAt(0).toUpperCase()
+  return (first.charAt(0) + last.charAt(0)).toUpperCase()
 }
 
 function formatFileSize(bytes: number): string {
@@ -805,8 +808,8 @@ async function fetchDocTypes() {
 const docTypesByGroup = computed(() => {
   const groups: Record<string, { label: string; items: DocTypeRow[] }> = {}
   for (const t of docTypes.value) {
-    if (!groups[t.groupCode]) groups[t.groupCode] = { label: t.groupLabel, items: [] }
-    groups[t.groupCode].items.push(t)
+    const group = (groups[t.groupCode] ??= { label: t.groupLabel, items: [] })
+    group.items.push(t)
   }
   return Object.entries(groups).sort((a, b) => a[0].localeCompare(b[0]))
 })
