@@ -10,6 +10,7 @@ import {
 
 import { CpesEvaluation } from './cpes-evaluation.entity';
 import { CorrectiveActionRequestItem } from './corrective-action-request-item.entity';
+import { User } from './user.entity';
 import { CorrectiveActionStatus } from '../../cpes/enums';
 
 @Entity({ tableName: 'corrective_action_requests' })
@@ -35,9 +36,9 @@ export class CorrectiveActionRequest {
   })
   status: CorrectiveActionStatus = CorrectiveActionStatus.OPEN;
 
-  // users.id is a uuid.
-  @Property({ columnType: 'uuid' })
-  issuedById!: string;
+  // users.id. Column stays issued_by_id.
+  @ManyToOne(() => User)
+  issuedBy!: User;
 
   @OneToMany(() => CorrectiveActionRequestItem, (item) => item.car)
   items = new Collection<CorrectiveActionRequestItem>(this);

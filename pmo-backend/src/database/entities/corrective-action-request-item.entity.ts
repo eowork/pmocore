@@ -10,6 +10,7 @@ import {
 import { CorrectiveActionRequest } from './corrective-action-request.entity';
 import { CpesWorkmanshipAssessment } from './cpes-workmanship-assessment.entity';
 import { CpesMaterialAssessment } from './cpes-material-assessment.entity';
+import { User } from './user.entity';
 import { CorrectiveActionItemStatus } from '../../cpes/enums';
 
 // An item targets exactly one assessment: either a workmanship one or a material one.
@@ -56,9 +57,9 @@ export class CorrectiveActionRequestItem {
   })
   status: CorrectiveActionItemStatus = CorrectiveActionItemStatus.OPEN;
 
-  // users.id is a uuid.
-  @Property({ columnType: 'uuid', nullable: true })
-  verifiedById?: string;
+  // users.id. Column stays verified_by_id; null until the item is verified.
+  @ManyToOne(() => User, { nullable: true })
+  verifiedBy?: User;
 
   @Property({ columnType: 'timestamptz', nullable: true })
   verifiedAt?: Date;
