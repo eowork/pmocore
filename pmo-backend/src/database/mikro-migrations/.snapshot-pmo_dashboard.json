@@ -6970,6 +6970,19 @@
           "updateRule": "cascade",
           "deleteRule": "set null"
         },
+        "corrective_action_request_items_verified_by_id_foreign": {
+          "columnNames": [
+            "verified_by_id"
+          ],
+          "constraintName": "corrective_action_request_items_verified_by_id_foreign",
+          "localTableName": "public.corrective_action_request_items",
+          "referencedTableName": "public.users",
+          "referencedColumnNames": [
+            "id"
+          ],
+          "updateRule": "cascade",
+          "deleteRule": "set null"
+        },
         "corrective_action_request_items_workmanship_asse_8e683_foreign": {
           "columnNames": [
             "workmanship_assessment_id"
@@ -7218,6 +7231,19 @@
           ],
           "updateRule": "cascade",
           "deleteRule": "no action"
+        },
+        "corrective_action_requests_issued_by_id_foreign": {
+          "columnNames": [
+            "issued_by_id"
+          ],
+          "constraintName": "corrective_action_requests_issued_by_id_foreign",
+          "localTableName": "public.corrective_action_requests",
+          "referencedTableName": "public.users",
+          "referencedColumnNames": [
+            "id"
+          ],
+          "updateRule": "cascade",
+          "deleteRule": "no action"
         }
       },
       "nativeEnums": {
@@ -7440,7 +7466,21 @@
         }
       ],
       "checks": [],
-      "foreignKeys": {},
+      "foreignKeys": {
+        "cpes_evaluations_team_lead_id_foreign": {
+          "columnNames": [
+            "team_lead_id"
+          ],
+          "constraintName": "cpes_evaluations_team_lead_id_foreign",
+          "localTableName": "public.cpes_evaluations",
+          "referencedTableName": "public.users",
+          "referencedColumnNames": [
+            "id"
+          ],
+          "updateRule": "cascade",
+          "deleteRule": "no action"
+        }
+      },
       "nativeEnums": {
         "challenge_opportunity_type_enum": {
           "name": "challenge_opportunity_type_enum",
@@ -7693,6 +7733,19 @@
       ],
       "checks": [],
       "foreignKeys": {
+        "cpes_material_assessments_evaluator_id_foreign": {
+          "columnNames": [
+            "evaluator_id"
+          ],
+          "constraintName": "cpes_material_assessments_evaluator_id_foreign",
+          "localTableName": "public.cpes_material_assessments",
+          "referencedTableName": "public.users",
+          "referencedColumnNames": [
+            "id"
+          ],
+          "updateRule": "cascade",
+          "deleteRule": "no action"
+        },
         "cpes_material_assessments_material_id_foreign": {
           "columnNames": [
             "material_id"
@@ -7960,6 +8013,19 @@
           "constraintName": "cpes_workmanship_assessments_cpes_id_foreign",
           "localTableName": "public.cpes_workmanship_assessments",
           "referencedTableName": "public.cpes_evaluations",
+          "referencedColumnNames": [
+            "id"
+          ],
+          "updateRule": "cascade",
+          "deleteRule": "no action"
+        },
+        "cpes_workmanship_assessments_evaluator_id_foreign": {
+          "columnNames": [
+            "evaluator_id"
+          ],
+          "constraintName": "cpes_workmanship_assessments_evaluator_id_foreign",
+          "localTableName": "public.cpes_workmanship_assessments",
+          "referencedTableName": "public.users",
           "referencedColumnNames": [
             "id"
           ],

@@ -6,10 +6,12 @@ import {
   Collection,
   Enum,
   Index,
+  ManyToOne,
 } from '@mikro-orm/core';
 
 import { CpesWorkmanshipAssessment } from './cpes-workmanship-assessment.entity';
 import { CorrectiveActionRequest } from './corrective-action-request.entity';
+import { User } from './user.entity';
 import { CpesEvaluationStatus } from '../../cpes/enums';
 
 @Entity({ tableName: 'cpes_evaluations' })
@@ -29,9 +31,9 @@ export class CpesEvaluation {
   @Property({ columnType: 'date' })
   dateOfVisit!: Date;
 
-  // users.id is a uuid.
-  @Property({ columnType: 'uuid' })
-  teamLeadId!: string;
+  // users.id. Column stays team_lead_id.
+  @ManyToOne(() => User)
+  teamLead!: User;
 
   @Property({ length: 255 })
   implementingOffice!: string;

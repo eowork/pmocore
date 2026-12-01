@@ -10,6 +10,7 @@ import {
 } from '@mikro-orm/core';
 
 import { CpesWorkmanshipAssessment } from './cpes-workmanship-assessment.entity';
+import { User } from './user.entity';
 import { Material } from './material.entity';
 import { ApplicabilityStatus } from '../../cpes/enums';
 import { CorrectiveActionRequestItem } from './corrective-action-request-item.entity';
@@ -42,8 +43,9 @@ export class CpesMaterialAssessment {
   @Property({ columnType: 'decimal(10,2)', nullable: true })
   score?: string;
 
-  @Property({ columnType: 'uuid' })
-  evaluatorId!: string;
+  // users.id. Column stays evaluator_id.
+  @ManyToOne(() => User)
+  evaluator!: User;
 
   @Property({ type: 'text', nullable: true })
   remarks?: string;
