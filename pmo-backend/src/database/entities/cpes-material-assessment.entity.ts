@@ -1,0 +1,66 @@
+import {
+  Entity,
+  PrimaryKey,
+  Property,
+  ManyToOne,
+  Enum,
+  OneToMany,
+  Collection,
+  Unique,
+} from '@mikro-orm/core';
+
+import { CpesWorkmanshipAssessment } from './cpes-workmanship-assessment.entity';
+import { Material } from './material.entity';
+import { ApplicabilityStatus } from '../../cpes/enums';
+import { CorrectiveActionRequestItem } from './corrective-action-request-item.entity';
+
+@Entity({ tableName: 'cpes_material_assessments' })
+@Unique({ properties: ['workmanshipAssessment', 'material'] })
+export class CpesMaterialAssessment {
+  @PrimaryKey({ type: 'uuid', defaultRaw: 'gen_random_uuid()' })
+  id!: string;
+
+  @ManyToOne(() => CpesWorkmanshipAssessment)
+  workmanshipAssessment!: CpesWorkmanshipAssessment;
+
+  @ManyToOne(() => Material)
+  material!: Material;
+
+  @Enum({
+    items: () => ApplicabilityStatus,
+    default: ApplicabilityStatus.APPLICABLE,
+  })
+  applicabilityStatus: ApplicabilityStatus = ApplicabilityStatus.APPLICABLE;
+
+  @Property({ type: 'json', columnType: 'jsonb', nullable: true })
+  result?: unknown;
+
+  // pg returns decimal as a string; see cpes-workmanship-assessment.
+  @Property({ columnType: 'decimal(10,2)', nullable: true })
+  factor?: string;
+
+  @Property({ columnType: 'decimal(10,2)', nullable: true })
+  score?: string;
+
+  @Property({ columnType: 'uuid' })
+  evaluatorId!: string;
+
+  @Property({ type: 'text', nullable: true })
+  remarks?: string;
+
+  @OneToMany(
+    () => CorrectiveActionRequestItem,
+    (item) => item.materialAssessment,
+  )
+  correctiveActionItems = new Collection<CorrectiveActionRequestItem>(this);
+
+  @Property({ defaultRaw: 'NOW()', columnType: 'timestamptz' })
+  createdAt: Date = new Date();
+
+  @Property({
+    defaultRaw: 'NOW()',
+    columnType: 'timestamptz',
+    onUpdate: () => new Date(),
+  })
+  updatedAt: Date = new Date();
+}
