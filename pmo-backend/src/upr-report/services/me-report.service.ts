@@ -112,12 +112,12 @@ const SAMPLE_REPORT: Report = {
   future_goals: [
     {
       initiative: 'Digitized progress reporting for construction projects',
-      target_date_of_completion: new Date('2026-12-31T00:00:00Z'),
+      target_date_of_completion: '2026-12-31',
       outcomes: ['Reporting turnaround reduced from ten days to three days'],
     },
     {
       initiative: 'Campus-level data entry for operations indicators',
-      target_date_of_completion: new Date('2027-03-31T00:00:00Z'),
+      target_date_of_completion: '2027-03-31',
       outcomes: ['Each campus accountable for its own quarterly figures'],
     },
   ],

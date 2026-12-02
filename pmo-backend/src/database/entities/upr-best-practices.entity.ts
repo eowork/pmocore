@@ -1,4 +1,5 @@
 import {
+  EntityRepositoryType,
   Entity,
   Filter,
   Index,
@@ -15,6 +16,9 @@ import { UprBestPracticesRepository } from '../../upr-report/repository/upr-best
   repository: () => UprBestPracticesRepository,
 })
 export class UprBestPractices {
+  // Types em.getRepository() as the custom repository.
+  [EntityRepositoryType]?: UprBestPracticesRepository;
+
   @PrimaryKey({ type: 'uuid', defaultRaw: 'gen_random_uuid()' })
   id!: string;
 

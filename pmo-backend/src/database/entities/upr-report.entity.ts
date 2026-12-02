@@ -1,4 +1,5 @@
 import {
+  EntityRepositoryType,
   Check,
   Entity,
   Enum,
@@ -29,6 +30,9 @@ import { UprReportRepository } from '../../upr-report/repository/upr-report.repo
 @Filter({ name: 'notDeleted', cond: { deletedAt: null }, default: true })
 @Entity({ tableName: 'upr_reports', repository: () => UprReportRepository })
 export class UPRReport {
+  // Types em.getRepository() as the custom repository.
+  [EntityRepositoryType]?: UprReportRepository;
+
   @PrimaryKey({ type: 'uuid', defaultRaw: 'gen_random_uuid()' })
   id!: string;
 

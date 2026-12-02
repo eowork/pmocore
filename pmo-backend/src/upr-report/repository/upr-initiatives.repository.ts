@@ -1,4 +1,4 @@
-import { EntityRepository } from '@mikro-orm/core';
-import { UprInitiative } from '../../database/entities';
+import { EntityRepository } from '@mikro-orm/postgresql';
+import type { UprInitiative } from '../../database/entities/upr-initiatives.entity';
 
-export class UprInitiativesRepository extends EntityRepository<UprInitiative> {}
+export class UprInitiativeRepository extends EntityRepository<UprInitiative> {}

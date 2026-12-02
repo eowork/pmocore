@@ -1,4 +1,4 @@
 import { EntityRepository } from '@mikro-orm/postgresql';
-import { UPRReport } from '../../database/entities';
+import type { UPRReport } from '../../database/entities/upr-report.entity';
 
 export class UprReportRepository extends EntityRepository<UPRReport> {}

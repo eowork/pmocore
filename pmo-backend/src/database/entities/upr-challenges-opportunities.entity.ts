@@ -1,4 +1,5 @@
 import {
+  EntityRepositoryType,
   Entity,
   Enum,
   Filter,
@@ -9,14 +10,17 @@ import {
 } from '@mikro-orm/core';
 import { UPRReport } from './upr-report.entity';
 import { ChallengeOpportunityType } from '../../upr-report/enums';
-import { UprChallengesOpportunityRepository } from '../../upr-report/repository/upr-challenges-opportunity.repository';
+import { UprChallengesOpportunitiesRepository } from '../../upr-report/repository/upr-challenges-opportunities.repository';
 
 @Filter({ name: 'notDeleted', cond: { deletedAt: null }, default: true })
 @Entity({
   tableName: 'upr_challenges_opportunities',
-  repository: () => UprChallengesOpportunityRepository,
+  repository: () => UprChallengesOpportunitiesRepository,
 })
 export class UprChallengesOpportunities {
+  // Types em.getRepository() as the custom repository.
+  [EntityRepositoryType]?: UprChallengesOpportunitiesRepository;
+
   @PrimaryKey({ type: 'uuid', defaultRaw: 'gen_random_uuid()' })
   id!: string;
 

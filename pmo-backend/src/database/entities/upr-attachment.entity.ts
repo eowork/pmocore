@@ -1,4 +1,5 @@
 import {
+  EntityRepositoryType,
   BigIntType,
   Entity,
   Filter,
@@ -18,6 +19,9 @@ import { UprAttachmentRepository } from '../../upr-report/repository/upr-attachm
   repository: () => UprAttachmentRepository,
 })
 export class UprAttachment {
+  // Types em.getRepository() as the custom repository.
+  [EntityRepositoryType]?: UprAttachmentRepository;
+
   @PrimaryKey({ type: 'uuid', defaultRaw: 'gen_random_uuid()' })
   id!: string;
 

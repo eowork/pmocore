@@ -54,7 +54,7 @@ export interface ReportChallengeOpportunity {
 
 export interface ReportFutureGoal {
   initiative: string;
-  target_date_of_completion?: Date | null;
+  target_date_of_completion?: string | null;
   outcomes?: string[];
 }
 
@@ -89,8 +89,23 @@ const REPORT_DATE = new Intl.DateTimeFormat('en-US', {
   year: 'numeric',
 });
 
+// For date-only columns ('YYYY-MM-DD'). Parsed and formatted in UTC so the day cannot shift
+// with the server's timezone.
+const REPORT_DAY = new Intl.DateTimeFormat('en-US', {
+  month: 'long',
+  day: 'numeric',
+  year: 'numeric',
+  timeZone: 'UTC',
+});
+
 function formatDate(value?: Date | null): string {
   return value ? REPORT_DATE.format(value) : '';
+}
+
+function formatDay(value?: string | null): string {
+  if (!value) return '';
+  const date = new Date(`${value}T00:00:00Z`);
+  return Number.isNaN(date.getTime()) ? value : REPORT_DAY.format(date);
 }
 
 function fullName(user?: { firstName?: string; lastName?: string }): string {
@@ -191,7 +206,7 @@ function toFormFields(
       const row = index + 1;
       fields[`s5_row_${row}`] = String(row);
       fields[`s5_initiative_${row}`] = goal.initiative;
-      fields[`s5_target_${row}`] = formatDate(goal.target_date_of_completion);
+      fields[`s5_target_${row}`] = formatDay(goal.target_date_of_completion);
       fields[`s5_outcome_${row}`] = (goal.outcomes ?? []).join('; ');
     },
   );
