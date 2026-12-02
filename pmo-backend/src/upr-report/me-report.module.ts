@@ -14,6 +14,8 @@ import { InitiativeService } from './services/initiative.service';
 import { InitiativeController } from './controller/initiative.controller';
 import { BestPracticesService } from './services/best-practices.service';
 import { BestPracticesController } from './controller/best-practices.controller';
+import { ChallengesOpportunityService } from './services/challenges-opportunity.service';
+import { ChallengesOpportunityController } from './controller/challenges-opportunity.controller';
 
 @Module({
   imports: [
@@ -26,11 +28,17 @@ import { BestPracticesController } from './controller/best-practices.controller'
       UprAttachment,
     ]),
   ],
-  providers: [MeReportService, InitiativeService, BestPracticesService],
+  providers: [
+    MeReportService,
+    InitiativeService,
+    BestPracticesService,
+    ChallengesOpportunityService,
+  ],
   controllers: [
     MeReportController,
     InitiativeController,
     BestPracticesController,
+    ChallengesOpportunityController,
   ],
 })
 export class MeReportModule {}
