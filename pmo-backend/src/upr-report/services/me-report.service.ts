@@ -1,5 +1,7 @@
 import {
+  BadRequestException,
   ConflictException,
+  ForbiddenException,
   Injectable,
   Logger,
   NotFoundException,
@@ -24,9 +26,28 @@ import { createPaginatedResponse, PaginatedResponse } from '../../common/dto';
 import {
   CreateUprReportDto,
   QueryUprReportDto,
+  UpdateUprReportDto,
   UprReportResponseDto,
 } from '../dto';
 import { UprReportRepository } from '../repository/upr-report.repository';
+import { JwtPayload } from '../../common/interfaces';
+
+// The report fields a PUT may change. Anything else on the entity (status, prepared_by,
+// timestamps) is never copied from the request.
+const UPDATABLE_FIELDS = [
+  'office_name',
+  'fiscal_year',
+  'quarter',
+  'unit_office_profile',
+  'quality_objective',
+] as const satisfies readonly (keyof UpdateUprReportDto & keyof UPRReport)[];
+
+// A report can only be edited while it is with its preparer. Once submitted it is locked
+// until a reviewer returns it.
+const EDITABLE_STATUSES: readonly UprStatus[] = [
+  UprStatus.DRAFT,
+  UprStatus.RETURNED,
+];
 
 /** One AcroForm field as the inspection endpoint reports it. */
 export interface PdfFieldInfo {
@@ -195,20 +216,82 @@ export class MeReportService {
       prepared_by: preparedBy,
     });
 
+    // persist() queues the insert and returns the EntityManager; flushReport() writes it.
+    em.persist(report);
+    await this.flushReport(report);
+
+    return UprReportResponseDto.fromEntity(report);
+  }
+
+  /**
+   * Update the editable fields of a report. Only the user who prepared it may do this.
+   *
+   * Only the fields present in the body are changed. The entity's onUpdate hook sets
+   * updated_at during the flush.
+   */
+  async update(
+    reportId: string,
+    dto: UpdateUprReportDto,
+    user: JwtPayload,
+  ): Promise<UprReportResponseDto> {
+    // Soft-deleted reports are excluded by the notDeleted filter, so they are a 404 too.
+    const report = await this.uprReportRepository.findOne(
+      { id: reportId },
+      { populate: ['prepared_by'] },
+    );
+    if (!report) {
+      throw new NotFoundException(`UPR report ${reportId} not found`);
+    }
+
+    // Ownership check. prepared_by.id is the foreign key value, so it is set even when the
+    // user row itself could not be loaded.
+    if (report.prepared_by?.id !== user.sub) {
+      throw new ForbiddenException(
+        'Only the user who prepared this report can update it',
+      );
+    }
+
+    // Status lock. Checked after ownership so a non-owner always gets 403, whatever the status.
+    if (!EDITABLE_STATUSES.includes(report.status)) {
+      throw new ConflictException(
+        `UPR report is ${report.status} and can no longer be edited; only DRAFT or RETURNED reports can be updated`,
+      );
+    }
+
+    // Copy only the updatable fields the client actually sent.
+    const changes: Partial<Pick<UPRReport, (typeof UPDATABLE_FIELDS)[number]>> =
+      {};
+    for (const field of UPDATABLE_FIELDS) {
+      if (dto[field] !== undefined) {
+        (changes as Record<string, unknown>)[field] = dto[field];
+      }
+    }
+    if (Object.keys(changes).length === 0) {
+      throw new BadRequestException('No updatable fields were provided');
+    }
+
+    this.uprReportRepository.assign(report, changes);
+    await this.flushReport(report);
+
+    return UprReportResponseDto.fromEntity(report);
+  }
+
+  /**
+   * Flush pending changes through the repository's EntityManager, turning a clash on
+   * uq_upr_reports_office_period (one live report per office per fiscal year and quarter)
+   * into a 409 instead of the generic one from the exception filter.
+   */
+  private async flushReport(report: UPRReport): Promise<void> {
     try {
-      // persist() queues the insert and returns the EntityManager; flush() writes it.
-      await em.persist(report).flush();
+      await this.uprReportRepository.getEntityManager().flush();
     } catch (error) {
-      // uq_upr_reports_office_period: one live report per office per fiscal year and quarter.
       if (error instanceof UniqueConstraintViolationException) {
         throw new ConflictException(
-          `A UPR report for ${dto.office_name}, FY ${dto.fiscal_year} Q${dto.quarter} already exists`,
+          `A UPR report for ${report.office_name}, FY ${report.fiscal_year} Q${report.quarter} already exists`,
         );
       }
       throw error;
     }
-
-    return UprReportResponseDto.fromEntity(report);
   }
 
   /**
