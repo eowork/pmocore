@@ -9,13 +9,12 @@ import {
   PrimaryKey,
   Property,
 } from '@mikro-orm/core';
-import { Max, Min } from 'class-validator';
 import { UprStatus } from '../../upr-report/enums';
 import { User } from './user.entity';
 import { UprReportRepository } from '../../upr-report/repository/upr-report.repository';
 
-// The quarter is also guarded by class-validator below, but that only covers values
-// arriving through a DTO. The check constraint keeps seeds, scripts and direct SQL honest.
+// CreateUprReportDto also checks the quarter, but that only covers values arriving through
+// the API. The check constraint keeps seeds, scripts and direct SQL honest.
 @Check({
   name: 'upr_reports_quarter_check',
   expression: '"quarter" between 1 and 4',
@@ -43,8 +42,6 @@ export class UPRReport {
   fiscal_year!: number;
 
   @Property({ type: 'integer' })
-  @Min(1, { message: 'Quarter must be between 1 and 4' })
-  @Max(4, { message: 'Quarter must be between 1 and 4' })
   quarter!: number;
 
   @Property({ type: 'text' })

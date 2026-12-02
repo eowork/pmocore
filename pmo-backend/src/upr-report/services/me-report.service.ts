@@ -1,10 +1,14 @@
 import {
+  ConflictException,
   Injectable,
   Logger,
   NotFoundException,
   StreamableFile,
 } from '@nestjs/common';
-import { EntityManager } from '@mikro-orm/postgresql';
+import {
+  EntityManager,
+  UniqueConstraintViolationException,
+} from '@mikro-orm/postgresql';
 import { QueryOrder } from '@mikro-orm/core';
 import {
   UprBestPractices,
@@ -12,9 +16,17 @@ import {
   UprFutureGoal,
   UprInitiative,
   UPRReport,
+  User,
 } from '../../database/entities';
 import { renderPdfReport, Report } from '../utils/pdf-renderer';
-import { ChallengeOpportunityType } from '../enums';
+import { ChallengeOpportunityType, UprStatus } from '../enums';
+import { createPaginatedResponse, PaginatedResponse } from '../../common/dto';
+import {
+  CreateUprReportDto,
+  QueryUprReportDto,
+  UprReportResponseDto,
+} from '../dto';
+import { UprReportRepository } from '../repository/upr-report.repository';
 
 /** One AcroForm field as the inspection endpoint reports it. */
 export interface PdfFieldInfo {
@@ -127,7 +139,77 @@ const SAMPLE_REPORT: Report = {
 export class MeReportService {
   private readonly logger = new Logger(MeReportService.name);
 
-  constructor(private readonly em: EntityManager) {}
+  constructor(
+    private readonly em: EntityManager,
+    private readonly uprReportRepository: UprReportRepository,
+  ) {}
+
+  /**
+   * List UPR reports, one page at a time.
+   *
+   * The repository does the querying and returns entities. This method maps them to
+   * UprReportResponseDto so the API never exposes the entity (or the preparer's whole user
+   * row) directly.
+   */
+  async findAll(
+    query: QueryUprReportDto,
+  ): Promise<PaginatedResponse<UprReportResponseDto>> {
+    const { page = 1, limit = 20 } = query;
+    const [reports, total] =
+      await this.uprReportRepository.findAllPaginated(query);
+
+    return createPaginatedResponse(
+      reports.map((report) => UprReportResponseDto.fromEntity(report)),
+      total,
+      page,
+      limit,
+    );
+  }
+
+  /**
+   * Create a UPR report header for the signed-in user.
+   *
+   * Everything goes through the repository's own EntityManager. The report starts as DRAFT
+   * and prepared_by is the caller, never a value from the request body.
+   */
+  async create(
+    dto: CreateUprReportDto,
+    preparedById: string,
+  ): Promise<UprReportResponseDto> {
+    const em = this.uprReportRepository.getEntityManager();
+
+    // Loading the user (rather than em.getReference) both checks it exists and gives the
+    // response the preparer's name without a second query after the insert.
+    const preparedBy = await em.findOne(User, { id: preparedById });
+    if (!preparedBy) {
+      throw new NotFoundException(`User ${preparedById} not found`);
+    }
+
+    const report = this.uprReportRepository.create({
+      office_name: dto.office_name,
+      fiscal_year: dto.fiscal_year,
+      quarter: dto.quarter,
+      unit_office_profile: dto.unit_office_profile,
+      quality_objective: dto.quality_objective,
+      status: UprStatus.DRAFT,
+      prepared_by: preparedBy,
+    });
+
+    try {
+      // persist() queues the insert and returns the EntityManager; flush() writes it.
+      await em.persist(report).flush();
+    } catch (error) {
+      // uq_upr_reports_office_period: one live report per office per fiscal year and quarter.
+      if (error instanceof UniqueConstraintViolationException) {
+        throw new ConflictException(
+          `A UPR report for ${dto.office_name}, FY ${dto.fiscal_year} Q${dto.quarter} already exists`,
+        );
+      }
+      throw error;
+    }
+
+    return UprReportResponseDto.fromEntity(report);
+  }
 
   /**
    * Generate the PDF for a stored report.
