@@ -24,20 +24,11 @@ import {
 } from '../dto';
 import { JwtPayload } from '../../common/interfaces';
 import { findModifiableReport } from '../utils/upr-report-access';
+import { moveToPosition, reorderByIds } from '../utils/sort-order';
 
 // Fields of UpdateInitiativeDto that may be cleared by sending null. Null for any other
 // field is rejected, since those columns are NOT NULL.
 const NULLABLE_FIELDS = new Set(['drive_link', 'attachment_id']);
-
-/**
- * Renumber a list to sort_order 1..n in its current array order. Only rows whose value
- * actually changes are dirty, so the flush updates just those.
- */
-function applySortOrder(initiatives: UprInitiative[]): void {
-  initiatives.forEach((initiative, index) => {
-    initiative.sort_order = index + 1;
-  });
-}
 
 @Injectable()
 export class InitiativeService {
@@ -213,27 +204,7 @@ export class InitiativeService {
         .getRepository(UprInitiative)
         .findByReport(dto.report_id);
 
-      const byId = new Map(initiatives.map((i) => [i.id, i]));
-      const unknown = dto.ids.filter((id) => !byId.has(id));
-      const requested = new Set(dto.ids);
-      const missing = initiatives
-        .filter((i) => !requested.has(i.id))
-        .map((i) => i.id);
-      if (unknown.length > 0 || missing.length > 0) {
-        const problems: string[] = [];
-        if (unknown.length > 0) {
-          problems.push(`not in this report: ${unknown.join(', ')}`);
-        }
-        if (missing.length > 0) {
-          problems.push(`missing from ids: ${missing.join(', ')}`);
-        }
-        throw new BadRequestException(
-          `ids must list every initiative of the report exactly once (${problems.join('; ')})`,
-        );
-      }
-
-      const ordered = dto.ids.map((id) => byId.get(id)!);
-      applySortOrder(ordered);
+      const ordered = reorderByIds(initiatives, dto.ids, 'initiatives');
 
       // transactional() flushes and commits after this returns.
       return ordered.map((i) => InitiativeResponseDto.fromEntity(i));
@@ -259,13 +230,11 @@ export class InitiativeService {
       const reportId = initiative.report.id;
       await findModifiableReport(em.getRepository(UPRReport), reportId, user);
 
-      const initiatives = await initiativeRepo.findByReport(reportId);
-      const from = initiatives.findIndex((i) => i.id === id);
-      const to = Math.min(dto.position, initiatives.length) - 1;
-
-      const [moved] = initiatives.splice(from, 1);
-      initiatives.splice(to, 0, moved);
-      applySortOrder(initiatives);
+      const initiatives = moveToPosition(
+        await initiativeRepo.findByReport(reportId),
+        id,
+        dto.position,
+      );
 
       return initiatives.map((i) => InitiativeResponseDto.fromEntity(i));
     });
