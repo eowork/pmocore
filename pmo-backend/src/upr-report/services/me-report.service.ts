@@ -12,19 +12,9 @@ import {
   UprFutureGoal,
   UprInitiative,
   UPRReport,
-} from '../database/entities';
-import { readFile } from 'node:fs/promises';
-import {
-  PDFDocument,
-  PDFDropdown,
-  PDFForm,
-  PDFOptionList,
-  PDFRadioGroup,
-} from 'pdf-lib';
-import { Report, renderPdfReport } from './pdf-renderer';
-import { ChallengeOpportunityType } from './enums';
-import { basename } from 'node:path';
-import { getTemplatePath } from './helper';
+} from '../../database/entities';
+import { renderPdfReport, Report } from '../utils/pdf-renderer';
+import { ChallengeOpportunityType } from '../enums';
 
 /** One AcroForm field as the inspection endpoint reports it. */
 export interface PdfFieldInfo {
