@@ -1,6 +1,6 @@
-import { ChallengeOpportunityType } from './enums';
+import { ChallengeOpportunityType } from '../enums';
 import { readFile } from 'node:fs/promises';
-import { getFontPath, getTemplatePath } from './helper';
+import { getFontPath, getTemplatePath } from '../helper';
 import * as fontkit from '@pdf-lib/fontkit';
 import {
   layoutMultilineText,

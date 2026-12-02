@@ -1,7 +1,7 @@
 import { Module } from '@nestjs/common';
 import { MikroOrmModule } from '@mikro-orm/nestjs';
-import { MeReportService } from './me-report.service';
-import { MeReportController } from './me-report.controller';
+import { MeReportController } from './controller/me-report.controller';
+import { MeReportService } from './services/me-report.service';
 import {
   UprBestPractices,
   UprChallengesOpportunities,
