@@ -11,3 +11,4 @@ export * from './move-initiative.dto';
 export * from './report-section.dto';
 export * from './best-practice.dto';
 export * from './challenge-opportunity.dto';
+export * from './future-goal.dto';
