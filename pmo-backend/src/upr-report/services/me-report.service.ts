@@ -1,7 +1,6 @@
 import {
   BadRequestException,
   ConflictException,
-  ForbiddenException,
   Injectable,
   Logger,
   NotFoundException,
@@ -32,6 +31,7 @@ import {
 } from '../dto';
 import { UprReportRepository } from '../repository/upr-report.repository';
 import { JwtPayload } from '../../common/interfaces';
+import { findModifiableReport } from '../utils/upr-report-access';
 
 // The report fields a PUT may change. Anything else on the entity (status, prepared_by,
 // timestamps) is never copied from the request.
@@ -42,13 +42,6 @@ const UPDATABLE_FIELDS = [
   'unit_office_profile',
   'quality_objective',
 ] as const satisfies readonly (keyof UpdateUprReportDto & keyof UPRReport)[];
-
-// A report can only be edited or deleted while it is with its preparer. Once submitted it is
-// locked until a reviewer returns it.
-const EDITABLE_STATUSES: readonly UprStatus[] = [
-  UprStatus.DRAFT,
-  UprStatus.RETURNED,
-];
 
 /** One AcroForm field as the inspection endpoint reports it. */
 export interface PdfFieldInfo {
@@ -235,16 +228,14 @@ export class MeReportService {
     dto: UpdateUprReportDto,
     user: JwtPayload,
   ): Promise<UprReportResponseDto> {
-    // Soft-deleted reports are excluded by the notDeleted filter, so they are a 404 too.
-    const report = await this.uprReportRepository.findOne(
-      { id: reportId },
-      { populate: ['prepared_by'] },
+    // 404 / 403 / 409 from the shared UPR access rules. prepared_by is populated for the
+    // response body.
+    const report = await findModifiableReport(
+      this.uprReportRepository,
+      reportId,
+      user,
+      ['prepared_by'],
     );
-    if (!report) {
-      throw new NotFoundException(`UPR report ${reportId} not found`);
-    }
-
-    this.assertCanModify(report, user, 'update');
 
     // Copy only the updatable fields the client actually sent.
     const changes: Partial<Pick<UPRReport, (typeof UPDATABLE_FIELDS)[number]>> =
@@ -281,14 +272,12 @@ export class MeReportService {
     await this.uprReportRepository
       .getEntityManager()
       .transactional(async (em) => {
-        const report = await em
-          .getRepository(UPRReport)
-          .findOne({ id: reportId });
-        if (!report) {
-          throw new NotFoundException(`UPR report ${reportId} not found`);
-        }
-
-        this.assertCanModify(report, user, 'delete');
+        // The transaction's own repository, so the report is loaded inside the transaction.
+        const report = await findModifiableReport(
+          em.getRepository(UPRReport),
+          reportId,
+          user,
+        );
 
         const deletedAt = new Date();
         report.deletedAt = deletedAt;
@@ -304,30 +293,6 @@ export class MeReportService {
         await em.nativeUpdate(UprFutureGoal, children, { deletedAt });
         await em.nativeUpdate(UprAttachment, children, { deletedAt });
       });
-  }
-
-  /**
-   * Shared guard for update and delete.
-   *
-   * Ownership first, so someone who did not prepare the report always gets 403 whatever its
-   * status. prepared_by.id is the foreign key value, so it is set even when the user row
-   * itself is not loaded.
-   */
-  private assertCanModify(
-    report: UPRReport,
-    user: JwtPayload,
-    action: 'update' | 'delete',
-  ): void {
-    if (report.prepared_by?.id !== user.sub) {
-      throw new ForbiddenException(
-        `Only the user who prepared this report can ${action} it`,
-      );
-    }
-    if (!EDITABLE_STATUSES.includes(report.status)) {
-      throw new ConflictException(
-        `UPR report is ${report.status} and can no longer be ${action}d; only DRAFT or RETURNED reports can be ${action}d`,
-      );
-    }
   }
 
   /**
