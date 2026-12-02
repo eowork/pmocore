@@ -6,14 +6,18 @@ import {
   Param,
   ParseUUIDPipe,
   Post,
+  Put,
   Query,
   StreamableFile,
   UseGuards,
 } from '@nestjs/common';
 import {
+  ApiBadRequestResponse,
   ApiBearerAuth,
   ApiConflictResponse,
   ApiCreatedResponse,
+  ApiForbiddenResponse,
+  ApiNotFoundResponse,
   ApiOkResponse,
   ApiOperation,
   ApiParam,
@@ -28,6 +32,7 @@ import type { JwtPayload } from '../../common/interfaces';
 import {
   CreateUprReportDto,
   QueryUprReportDto,
+  UpdateUprReportDto,
   UprReportListResponseDto,
   UprReportResponseDto,
 } from '../dto';
@@ -121,5 +126,29 @@ export class MeReportController {
     @CurrentUser() user: JwtPayload,
   ) {
     return this.service.create(dto, user.sub);
+  }
+
+  @Put(':id')
+  @Roles('Admin', 'Staff')
+  @ApiOperation({
+    summary: 'Update UPR report (only the user who prepared it)',
+  })
+  @ApiParam({ name: 'id', description: 'UPR Report Id' })
+  @ApiOkResponse({ type: UprReportResponseDto })
+  @ApiBadRequestResponse({ description: 'No updatable fields were provided' })
+  @ApiForbiddenResponse({
+    description: 'The current user did not prepare this report',
+  })
+  @ApiNotFoundResponse({ description: 'Report not found' })
+  @ApiConflictResponse({
+    description:
+      'The report is not DRAFT or RETURNED, or a report for this office, fiscal year and quarter exists',
+  })
+  update(
+    @Param('id', ParseUUIDPipe) id: string,
+    @Body() dto: UpdateUprReportDto,
+    @CurrentUser() user: JwtPayload,
+  ) {
+    return this.service.update(id, dto, user);
   }
 }
