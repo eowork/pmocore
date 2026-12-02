@@ -13,6 +13,7 @@ import {
 } from '@mikro-orm/postgresql';
 import { QueryOrder } from '@mikro-orm/core';
 import {
+  UprAttachment,
   UprBestPractices,
   UprChallengesOpportunities,
   UprFutureGoal,
@@ -42,8 +43,8 @@ const UPDATABLE_FIELDS = [
   'quality_objective',
 ] as const satisfies readonly (keyof UpdateUprReportDto & keyof UPRReport)[];
 
-// A report can only be edited while it is with its preparer. Once submitted it is locked
-// until a reviewer returns it.
+// A report can only be edited or deleted while it is with its preparer. Once submitted it is
+// locked until a reviewer returns it.
 const EDITABLE_STATUSES: readonly UprStatus[] = [
   UprStatus.DRAFT,
   UprStatus.RETURNED,
@@ -243,20 +244,7 @@ export class MeReportService {
       throw new NotFoundException(`UPR report ${reportId} not found`);
     }
 
-    // Ownership check. prepared_by.id is the foreign key value, so it is set even when the
-    // user row itself could not be loaded.
-    if (report.prepared_by?.id !== user.sub) {
-      throw new ForbiddenException(
-        'Only the user who prepared this report can update it',
-      );
-    }
-
-    // Status lock. Checked after ownership so a non-owner always gets 403, whatever the status.
-    if (!EDITABLE_STATUSES.includes(report.status)) {
-      throw new ConflictException(
-        `UPR report is ${report.status} and can no longer be edited; only DRAFT or RETURNED reports can be updated`,
-      );
-    }
+    this.assertCanModify(report, user, 'update');
 
     // Copy only the updatable fields the client actually sent.
     const changes: Partial<Pick<UPRReport, (typeof UPDATABLE_FIELDS)[number]>> =
@@ -274,6 +262,72 @@ export class MeReportService {
     await this.flushReport(report);
 
     return UprReportResponseDto.fromEntity(report);
+  }
+
+  /**
+   * Soft-delete a report: sets deleted_at instead of removing the row.
+   *
+   * Same rules as update: only the preparer, and only while DRAFT or RETURNED. The report's
+   * sections and attachments are soft-deleted with it, in one transaction, so nothing is left
+   * pointing at a hidden report. Once deleted, the notDeleted filter hides the report from
+   * the list, update, delete and PDF endpoints, and the partial unique index frees its
+   * office/year/quarter slot for a new report.
+   *
+   * Attachment files stay in object storage; only their rows are marked deleted.
+   */
+  async remove(reportId: string, user: JwtPayload): Promise<void> {
+    // transactional() forks the repository's EntityManager, runs the callback in one
+    // transaction and flushes the changed entities before committing.
+    await this.uprReportRepository
+      .getEntityManager()
+      .transactional(async (em) => {
+        const report = await em
+          .getRepository(UPRReport)
+          .findOne({ id: reportId });
+        if (!report) {
+          throw new NotFoundException(`UPR report ${reportId} not found`);
+        }
+
+        this.assertCanModify(report, user, 'delete');
+
+        const deletedAt = new Date();
+        report.deletedAt = deletedAt;
+
+        // Bulk UPDATEs through the ORM (nativeUpdate), one per child table. They run in the
+        // same transaction; the default notDeleted filter skips rows that are already deleted.
+        const children = { report: reportId };
+        await em.nativeUpdate(UprInitiative, children, { deletedAt });
+        await em.nativeUpdate(UprBestPractices, children, { deletedAt });
+        await em.nativeUpdate(UprChallengesOpportunities, children, {
+          deletedAt,
+        });
+        await em.nativeUpdate(UprFutureGoal, children, { deletedAt });
+        await em.nativeUpdate(UprAttachment, children, { deletedAt });
+      });
+  }
+
+  /**
+   * Shared guard for update and delete.
+   *
+   * Ownership first, so someone who did not prepare the report always gets 403 whatever its
+   * status. prepared_by.id is the foreign key value, so it is set even when the user row
+   * itself is not loaded.
+   */
+  private assertCanModify(
+    report: UPRReport,
+    user: JwtPayload,
+    action: 'update' | 'delete',
+  ): void {
+    if (report.prepared_by?.id !== user.sub) {
+      throw new ForbiddenException(
+        `Only the user who prepared this report can ${action} it`,
+      );
+    }
+    if (!EDITABLE_STATUSES.includes(report.status)) {
+      throw new ConflictException(
+        `UPR report is ${report.status} and can no longer be ${action}d; only DRAFT or RETURNED reports can be ${action}d`,
+      );
+    }
   }
 
   /**
