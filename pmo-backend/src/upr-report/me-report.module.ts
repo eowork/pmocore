@@ -16,6 +16,8 @@ import { BestPracticesService } from './services/best-practices.service';
 import { BestPracticesController } from './controller/best-practices.controller';
 import { ChallengesOpportunityService } from './services/challenges-opportunity.service';
 import { ChallengesOpportunityController } from './controller/challenges-opportunity.controller';
+import { FutureGoalService } from './services/future-goal.service';
+import { FutureGoalController } from './controller/future-goal.controller';
 
 @Module({
   imports: [
@@ -33,12 +35,14 @@ import { ChallengesOpportunityController } from './controller/challenges-opportu
     InitiativeService,
     BestPracticesService,
     ChallengesOpportunityService,
+    FutureGoalService,
   ],
   controllers: [
     MeReportController,
     InitiativeController,
     BestPracticesController,
     ChallengesOpportunityController,
+    FutureGoalController,
   ],
 })
 export class MeReportModule {}
