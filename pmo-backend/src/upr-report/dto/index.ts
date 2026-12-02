@@ -3,3 +3,8 @@ export * from './query-upr-report.dto';
 export * from './update-upr-report.dto';
 export * from './upr-report-response.dto';
 export * from './initiative-response.dto';
+export * from './create-initiative.dto';
+export * from './update-initiative.dto';
+export * from './query-initiative.dto';
+export * from './reorder-initiatives.dto';
+export * from './move-initiative.dto';
