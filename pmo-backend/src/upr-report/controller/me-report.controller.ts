@@ -1,8 +1,11 @@
 import {
   Body,
   Controller,
+  Delete,
   Get,
   Header,
+  HttpCode,
+  HttpStatus,
   Param,
   ParseUUIDPipe,
   Post,
@@ -17,6 +20,7 @@ import {
   ApiConflictResponse,
   ApiCreatedResponse,
   ApiForbiddenResponse,
+  ApiNoContentResponse,
   ApiNotFoundResponse,
   ApiOkResponse,
   ApiOperation,
@@ -150,5 +154,27 @@ export class MeReportController {
     @CurrentUser() user: JwtPayload,
   ) {
     return this.service.update(id, dto, user);
+  }
+
+  @Delete(':id')
+  @Roles('Admin', 'Staff')
+  @HttpCode(HttpStatus.NO_CONTENT)
+  @ApiOperation({
+    summary: 'Soft-delete UPR report (only the user who prepared it)',
+  })
+  @ApiParam({ name: 'id', description: 'UPR Report Id' })
+  @ApiNoContentResponse({ description: 'Report deleted' })
+  @ApiForbiddenResponse({
+    description: 'The current user did not prepare this report',
+  })
+  @ApiNotFoundResponse({ description: 'Report not found' })
+  @ApiConflictResponse({
+    description: 'The report is not DRAFT or RETURNED',
+  })
+  remove(
+    @Param('id', ParseUUIDPipe) id: string,
+    @CurrentUser() user: JwtPayload,
+  ): Promise<void> {
+    return this.service.remove(id, user);
   }
 }
