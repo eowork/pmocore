@@ -17,9 +17,9 @@ import {
   ApiQuery,
   ApiTags,
 } from '@nestjs/swagger';
-import { MeReportService, PdfFieldReport } from './me-report.service';
-import { JwtAuthGuard, RolesGuard } from '../../auth/guards';
-import { Roles } from '../../auth/decorators';
+import { MeReportService } from '../services/me-report.service';
+import { JwtAuthGuard, RolesGuard } from '../../auth';
+import { Roles } from '../../auth';
 
 @ApiTags('M&E Report')
 @ApiBearerAuth('JWT-auth')

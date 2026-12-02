@@ -3,6 +3,7 @@ import { MikroOrmModule } from '@mikro-orm/nestjs';
 import { MeReportController } from './controller/me-report.controller';
 import { MeReportService } from './services/me-report.service';
 import {
+  UprAttachment,
   UprBestPractices,
   UprChallengesOpportunities,
   UprFutureGoal,
@@ -18,6 +19,7 @@ import {
       UprBestPractices,
       UprChallengesOpportunities,
       UprFutureGoal,
+      UprAttachment,
     ]),
   ],
   providers: [MeReportService],

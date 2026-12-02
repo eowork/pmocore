@@ -1,4 +1,5 @@
 import {
+  EntityRepositoryType,
   Check,
   Entity,
   Enum,
@@ -11,6 +12,7 @@ import {
 import { Max, Min } from 'class-validator';
 import { UprStatus } from '../../upr-report/enums';
 import { User } from './user.entity';
+import { UprReportRepository } from '../../upr-report/repository/upr-report.repository';
 
 // The quarter is also guarded by class-validator below, but that only covers values
 // arriving through a DTO. The check constraint keeps seeds, scripts and direct SQL honest.
@@ -26,8 +28,11 @@ import { User } from './user.entity';
     'create unique index "uq_upr_reports_office_period" on "upr_reports" ("office_name", "fiscal_year", "quarter") where "deleted_at" is null',
 })
 @Filter({ name: 'notDeleted', cond: { deletedAt: null }, default: true })
-@Entity({ tableName: 'upr_reports' })
+@Entity({ tableName: 'upr_reports', repository: () => UprReportRepository })
 export class UPRReport {
+  // Types em.getRepository() as the custom repository.
+  [EntityRepositoryType]?: UprReportRepository;
+
   @PrimaryKey({ type: 'uuid', defaultRaw: 'gen_random_uuid()' })
   id!: string;
 

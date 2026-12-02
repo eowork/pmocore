@@ -12,19 +12,9 @@ import {
   UprFutureGoal,
   UprInitiative,
   UPRReport,
-} from '../database/entities';
-import { readFile } from 'node:fs/promises';
-import {
-  PDFDocument,
-  PDFDropdown,
-  PDFForm,
-  PDFOptionList,
-  PDFRadioGroup,
-} from 'pdf-lib';
-import { Report, renderPdfReport } from './pdf-renderer';
-import { ChallengeOpportunityType } from './enums';
-import { basename } from 'node:path';
-import { getTemplatePath } from './helper';
+} from '../../database/entities';
+import { renderPdfReport, Report } from '../utils/pdf-renderer';
+import { ChallengeOpportunityType } from '../enums';
 
 /** One AcroForm field as the inspection endpoint reports it. */
 export interface PdfFieldInfo {
@@ -122,12 +112,12 @@ const SAMPLE_REPORT: Report = {
   future_goals: [
     {
       initiative: 'Digitized progress reporting for construction projects',
-      target_date_of_completion: new Date('2026-12-31T00:00:00Z'),
+      target_date_of_completion: '2026-12-31',
       outcomes: ['Reporting turnaround reduced from ten days to three days'],
     },
     {
       initiative: 'Campus-level data entry for operations indicators',
-      target_date_of_completion: new Date('2027-03-31T00:00:00Z'),
+      target_date_of_completion: '2027-03-31',
       outcomes: ['Each campus accountable for its own quarterly figures'],
     },
   ],
