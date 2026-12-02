@@ -1,15 +1,19 @@
 import {
+  Body,
   Controller,
   Get,
   Header,
   Param,
   ParseUUIDPipe,
+  Post,
   Query,
   StreamableFile,
   UseGuards,
 } from '@nestjs/common';
 import {
   ApiBearerAuth,
+  ApiConflictResponse,
+  ApiCreatedResponse,
   ApiOkResponse,
   ApiOperation,
   ApiParam,
@@ -19,7 +23,14 @@ import {
 } from '@nestjs/swagger';
 import { MeReportService } from '../services/me-report.service';
 import { JwtAuthGuard, RolesGuard } from '../../auth';
-import { Roles } from '../../auth';
+import { CurrentUser, Roles } from '../../auth';
+import type { JwtPayload } from '../../common/interfaces';
+import {
+  CreateUprReportDto,
+  QueryUprReportDto,
+  UprReportListResponseDto,
+  UprReportResponseDto,
+} from '../dto';
 
 @ApiTags('M&E Report')
 @ApiBearerAuth('JWT-auth')
@@ -88,5 +99,27 @@ export class MeReportController {
     @Query('flatten') flatten?: string,
   ): Promise<StreamableFile> {
     return this.service.generateReport(id, flatten !== 'false');
+  }
+
+  @Get()
+  @Roles('Admin', 'Staff')
+  @ApiOperation({ summary: 'List UPR reports (paginated)' })
+  @ApiOkResponse({ type: UprReportListResponseDto })
+  getAllUprReport(@Query() query: QueryUprReportDto) {
+    return this.service.findAll(query);
+  }
+
+  @Post()
+  @Roles('Admin', 'Staff')
+  @ApiOperation({ summary: 'Create UPR report' })
+  @ApiCreatedResponse({ type: UprReportResponseDto })
+  @ApiConflictResponse({
+    description: 'A report for this office, fiscal year and quarter exists',
+  })
+  createUprReport(
+    @Body() dto: CreateUprReportDto,
+    @CurrentUser() user: JwtPayload,
+  ) {
+    return this.service.create(dto, user.sub);
   }
 }
