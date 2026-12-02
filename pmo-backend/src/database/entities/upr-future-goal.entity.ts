@@ -8,9 +8,13 @@ import {
   Property,
 } from '@mikro-orm/core';
 import { UPRReport } from './upr-report.entity';
+import { UprFutureGoalRepository } from '../../upr-report/repository/upr-future-goal.repository';
 
 @Filter({ name: 'notDeleted', cond: { deletedAt: null }, default: true })
-@Entity({ tableName: 'upr_future_goals' })
+@Entity({
+  tableName: 'upr_future_goals',
+  repository: () => UprFutureGoalRepository,
+})
 export class UprFutureGoal {
   @PrimaryKey({ type: 'uuid', defaultRaw: 'gen_random_uuid()' })
   id!: string;

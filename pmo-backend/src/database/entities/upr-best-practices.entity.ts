@@ -7,9 +7,13 @@ import {
   Property,
 } from '@mikro-orm/core';
 import { UPRReport } from './upr-report.entity';
+import { UprBestPracticesRepository } from '../../upr-report/repository/upr-best-practices.repository';
 
 @Filter({ name: 'notDeleted', cond: { deletedAt: null }, default: true })
-@Entity({ tableName: 'upr_best_practices' })
+@Entity({
+  tableName: 'upr_best_practices',
+  repository: () => UprBestPracticesRepository,
+})
 export class UprBestPractices {
   @PrimaryKey({ type: 'uuid', defaultRaw: 'gen_random_uuid()' })
   id!: string;

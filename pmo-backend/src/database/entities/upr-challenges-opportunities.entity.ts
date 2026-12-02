@@ -9,9 +9,13 @@ import {
 } from '@mikro-orm/core';
 import { UPRReport } from './upr-report.entity';
 import { ChallengeOpportunityType } from '../../upr-report/enums';
+import { UprChallengesOpportunityRepository } from '../../upr-report/repository/upr-challenges-opportunity.repository';
 
 @Filter({ name: 'notDeleted', cond: { deletedAt: null }, default: true })
-@Entity({ tableName: 'upr_challenges_opportunities' })
+@Entity({
+  tableName: 'upr_challenges_opportunities',
+  repository: () => UprChallengesOpportunityRepository,
+})
 export class UprChallengesOpportunities {
   @PrimaryKey({ type: 'uuid', defaultRaw: 'gen_random_uuid()' })
   id!: string;
