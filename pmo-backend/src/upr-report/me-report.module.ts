@@ -12,6 +12,8 @@ import {
 } from '../database/entities';
 import { InitiativeService } from './services/initiative.service';
 import { InitiativeController } from './controller/initiative.controller';
+import { BestPracticesService } from './services/best-practices.service';
+import { BestPracticesController } from './controller/best-practices.controller';
 
 @Module({
   imports: [
@@ -24,7 +26,11 @@ import { InitiativeController } from './controller/initiative.controller';
       UprAttachment,
     ]),
   ],
-  providers: [MeReportService, InitiativeService],
-  controllers: [MeReportController, InitiativeController],
+  providers: [MeReportService, InitiativeService, BestPracticesService],
+  controllers: [
+    MeReportController,
+    InitiativeController,
+    BestPracticesController,
+  ],
 })
 export class MeReportModule {}

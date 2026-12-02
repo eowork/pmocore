@@ -8,3 +8,5 @@ export * from './update-initiative.dto';
 export * from './query-initiative.dto';
 export * from './reorder-initiatives.dto';
 export * from './move-initiative.dto';
+export * from './report-section.dto';
+export * from './best-practice.dto';
