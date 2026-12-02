@@ -2,7 +2,6 @@
 import { adaptProjectDetail, type UIProjectDetail, type BackendProjectDetail } from '~/utils/adapters'
 import { PERSONNEL_GROUPS, PERSONNEL_CATEGORY_OPTIONS, KEY_DOC_TYPECODES, COI_PROJECT_TABS, type CsuPersonnelRow, type ContractorPersonnelRow, type OthersPersonnelRow } from '~/utils/coiFormState'
 import CiBasicInfoForm from '~/components/coi/CiBasicInfoForm.vue'
-import CiDocumentChecklist from '~/components/coi/CiDocumentChecklist.vue'
 import CiAttachmentHub from '~/components/coi/CiAttachmentHub.vue'
 import CiMovEvidenceSection from '~/components/coi/CiMovEvidenceSection.vue'
 import CiMovPendingSection, { type PendingMovEntry } from '~/components/coi/CiMovPendingSection.vue'
@@ -25,6 +24,12 @@ const { canEdit, isAdmin } = usePermissions()
 // server also stamps author from JWT on PATCH — see construction-projects.service.ts OE-C).
 const authStore = useAuthStore()
 const currentUserName = computed(() => authStore.userFullName || authStore.userEmail || '')
+
+/** ISO timestamp / date → 'YYYY-MM-DD' for <input type="date">; '' when absent. */
+function toDateInput(value: unknown): string {
+  if (!value) return ''
+  return String(value).split('T')[0] ?? ''
+}
 
 const loading = ref(true)
 const submitting = ref(false)
@@ -407,9 +412,9 @@ async function fetchData() {
       building_type: p.building_type || '',
       floor_area: p.floor_area || null,
       // Schedule — Primary Dates
-      start_date: p.start_date ? p.start_date.split('T')[0] : '',
-      target_completion_date: p.target_completion_date ? p.target_completion_date.split('T')[0] : '',
-      actual_completion_date: p.actual_completion_date ? p.actual_completion_date.split('T')[0] : '',
+      start_date: toDateInput(p.start_date),
+      target_completion_date: toDateInput(p.target_completion_date),
+      actual_completion_date: toDateInput(p.actual_completion_date),
       project_duration: p.project_duration || '',
       // MH: parse "365 days" → 365; fallback to null if non-numeric text.
       project_duration_days: (() => {
@@ -417,10 +422,10 @@ async function fetchData() {
         return m ? Number(m[1]) : null
       })(),
       // Schedule — Revision Orders (MH)
-      original_start_date: pAny.original_start_date ? String(pAny.original_start_date).split('T')[0] : '',
-      revised_start_date: pAny.revised_start_date ? String(pAny.revised_start_date).split('T')[0] : '',
-      original_completion_date: pAny.original_completion_date ? String(pAny.original_completion_date).split('T')[0] : '',
-      revised_completion_date: pAny.revised_completion_date ? String(pAny.revised_completion_date).split('T')[0] : '',
+      original_start_date: toDateInput(pAny.original_start_date),
+      revised_start_date: toDateInput(pAny.revised_start_date),
+      original_completion_date: toDateInput(pAny.original_completion_date),
+      revised_completion_date: toDateInput(pAny.revised_completion_date),
       revised_project_duration: pAny.revised_project_duration || '',
       original_contract_duration: p.original_contract_duration || '',
       // XXX-K: Implementation Period (free-text, R-222)
@@ -431,9 +436,9 @@ async function fetchData() {
       target_physical_progress: p.target_physical_progress ?? 100,
       target_financial_progress: p.target_financial_progress ?? 100,
       // MI: Progress & Financial Status
-      as_of_date: pAny.as_of_date ? String(pAny.as_of_date).split('T')[0] : '',
+      as_of_date: toDateInput(pAny.as_of_date),
       cost_incurred_to_date: pAny.cost_incurred_to_date != null ? Number(pAny.cost_incurred_to_date) : null,
-      date_completed: p.actual_completion_date ? p.actual_completion_date.split('T')[0] : '',
+      date_completed: toDateInput(p.actual_completion_date),
       // MI: Remarks log (parse JSONB array; tolerate snake_case + camelCase keys)
       // OE: pass-through id/updatedAt/updatedBy if present
       remarks_log_entries: Array.isArray(pAny.remarks_log)
@@ -582,13 +587,15 @@ function nextTab() {
     return
   }
   const idx = order.indexOf(cur)
-  if (idx < order.length - 1) activeTab.value = order[idx + 1]
+  const next = order[idx + 1]
+  if (next) activeTab.value = next
 }
 
 function prevTab() {
   const order = visibleTabOrder.value
   const idx = order.indexOf(activeTab.value)
-  if (idx > 0) activeTab.value = order[idx - 1]
+  const prev = idx > 0 ? order[idx - 1] : undefined
+  if (prev) activeTab.value = prev
 }
 
 // Map raw API errors to user-friendly messages
@@ -614,8 +621,9 @@ async function handleSubmit() {
   // JP-D: Full-form gate — jump to first invalid required tab
   const incomplete = (Object.keys(tabRequired.value) as Array<keyof typeof tabRequired.value>)
     .filter(k => !tabRequired.value[k])
-  if (incomplete.length > 0) {
-    activeTab.value = incomplete[0]
+  const firstIncomplete = incomplete[0]
+  if (firstIncomplete) {
+    activeTab.value = firstIncomplete
     toast.error(`Required fields incomplete in: ${incomplete.join(', ')}`)
     return
   }
@@ -1107,11 +1115,6 @@ const keyDocFallbackOptions = [
 // KW-A1: Gallery inner tab model (fixes unlinked v-tabs / v-window in Attachments tab)
 const galleryActiveTab = ref<'profile' | 'general'>('profile')
 
-// KV-G: Fullscreen modal state per section
-const keyDocsFullscreen = ref(false)
-const galleryFullscreen = ref(false)
-const checklistFullscreen = ref(false)
-const otherDocsFullscreen = ref(false)
 
 
 // KW-G: MOV evidence aggregated view
@@ -1122,15 +1125,6 @@ async function fetchMovEntries() {
     movEntries.value = Array.isArray(res) ? res : (res?.data || [])
   } catch {
     movEntries.value = []
-  }
-}
-
-// KV-D: Group remarks handler
-async function handleRemarksUpdate(groupCode: string, remarks: string) {
-  try {
-    await api.patch(`/api/construction-projects/${projectId}/document-remarks`, { groupCode, remarks })
-  } catch (err) {
-    console.error('[COI Edit] Failed to save checklist remarks:', err)
   }
 }
 
@@ -1276,10 +1270,10 @@ function openEditMilestone(m: EditMilestoneItem) {
     description: m.description || '',
     status: m.status || 'PENDING',
     category: m.category || '',
-    start_date: m.startDate ? String(m.startDate).split('T')[0] : '',
-    target_date: m.targetDate ? String(m.targetDate).split('T')[0] : '',
-    actual_start_date: m.actualStartDate ? String(m.actualStartDate).split('T')[0] : '',
-    actual_date: m.actualDate ? String(m.actualDate).split('T')[0] : '',
+    start_date: toDateInput(m.startDate),
+    target_date: toDateInput(m.targetDate),
+    actual_start_date: toDateInput(m.actualStartDate),
+    actual_date: toDateInput(m.actualDate),
     progress: typeof m.progress === 'number' ? m.progress : parseFloat(String(m.progress)) || 0,
     remarks: m.remarks || '',
   }
@@ -2011,6 +2005,7 @@ onBeforeUnmount(() => {
             :can-reclassify="canEditCurrentProject"
             :custom-key-sections="rawProject?.customKeySections ?? []"
             :custom-supporting-sections="rawProject?.customSupportingSections ?? []"
+            :show-checklist="false"
           />
         </v-window-item>
 

@@ -1,4 +1,5 @@
 import {
+  EntityRepositoryType,
   Entity,
   Filter,
   Index,
@@ -7,10 +8,17 @@ import {
   Property,
 } from '@mikro-orm/core';
 import { UPRReport } from './upr-report.entity';
+import { UprBestPracticesRepository } from '../../upr-report/repository/upr-best-practices.repository';
 
 @Filter({ name: 'notDeleted', cond: { deletedAt: null }, default: true })
-@Entity({ tableName: 'upr_best_practices' })
+@Entity({
+  tableName: 'upr_best_practices',
+  repository: () => UprBestPracticesRepository,
+})
 export class UprBestPractices {
+  // Types em.getRepository() as the custom repository.
+  [EntityRepositoryType]?: UprBestPracticesRepository;
+
   @PrimaryKey({ type: 'uuid', defaultRaw: 'gen_random_uuid()' })
   id!: string;
 

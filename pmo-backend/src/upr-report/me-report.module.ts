@@ -1,14 +1,23 @@
 import { Module } from '@nestjs/common';
 import { MikroOrmModule } from '@mikro-orm/nestjs';
-import { MeReportService } from './me-report.service';
-import { MeReportController } from './me-report.controller';
+import { MeReportController } from './controller/me-report.controller';
+import { MeReportService } from './services/me-report.service';
 import {
+  UprAttachment,
   UprBestPractices,
   UprChallengesOpportunities,
   UprFutureGoal,
   UprInitiative,
   UPRReport,
 } from '../database/entities';
+import { InitiativeService } from './services/initiative.service';
+import { InitiativeController } from './controller/initiative.controller';
+import { BestPracticesService } from './services/best-practices.service';
+import { BestPracticesController } from './controller/best-practices.controller';
+import { ChallengesOpportunityService } from './services/challenges-opportunity.service';
+import { ChallengesOpportunityController } from './controller/challenges-opportunity.controller';
+import { FutureGoalService } from './services/future-goal.service';
+import { FutureGoalController } from './controller/future-goal.controller';
 
 @Module({
   imports: [
@@ -18,9 +27,22 @@ import {
       UprBestPractices,
       UprChallengesOpportunities,
       UprFutureGoal,
+      UprAttachment,
     ]),
   ],
-  providers: [MeReportService],
-  controllers: [MeReportController],
+  providers: [
+    MeReportService,
+    InitiativeService,
+    BestPracticesService,
+    ChallengesOpportunityService,
+    FutureGoalService,
+  ],
+  controllers: [
+    MeReportController,
+    InitiativeController,
+    BestPracticesController,
+    ChallengesOpportunityController,
+    FutureGoalController,
+  ],
 })
 export class MeReportModule {}

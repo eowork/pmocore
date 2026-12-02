@@ -1,15 +1,27 @@
 import {
+  Body,
   Controller,
+  Delete,
   Get,
   Header,
+  HttpCode,
+  HttpStatus,
   Param,
   ParseUUIDPipe,
+  Post,
+  Put,
   Query,
   StreamableFile,
   UseGuards,
 } from '@nestjs/common';
 import {
+  ApiBadRequestResponse,
   ApiBearerAuth,
+  ApiConflictResponse,
+  ApiCreatedResponse,
+  ApiForbiddenResponse,
+  ApiNoContentResponse,
+  ApiNotFoundResponse,
   ApiOkResponse,
   ApiOperation,
   ApiParam,
@@ -17,9 +29,17 @@ import {
   ApiQuery,
   ApiTags,
 } from '@nestjs/swagger';
-import { MeReportService, PdfFieldReport } from './me-report.service';
-import { JwtAuthGuard, RolesGuard } from '../auth/guards';
-import { Roles } from '../auth/decorators';
+import { MeReportService } from '../services/me-report.service';
+import { JwtAuthGuard, RolesGuard } from '../../auth';
+import { CurrentUser, Roles } from '../../auth';
+import type { JwtPayload } from '../../common/interfaces';
+import {
+  CreateUprReportDto,
+  QueryUprReportDto,
+  UpdateUprReportDto,
+  UprReportListResponseDto,
+  UprReportResponseDto,
+} from '../dto';
 
 @ApiTags('M&E Report')
 @ApiBearerAuth('JWT-auth')
@@ -88,5 +108,73 @@ export class MeReportController {
     @Query('flatten') flatten?: string,
   ): Promise<StreamableFile> {
     return this.service.generateReport(id, flatten !== 'false');
+  }
+
+  @Get()
+  @Roles('Admin', 'Staff')
+  @ApiOperation({ summary: 'List UPR reports (paginated)' })
+  @ApiOkResponse({ type: UprReportListResponseDto })
+  getAllUprReport(@Query() query: QueryUprReportDto) {
+    return this.service.findAll(query);
+  }
+
+  @Post()
+  @Roles('Admin', 'Staff')
+  @ApiOperation({ summary: 'Create UPR report' })
+  @ApiCreatedResponse({ type: UprReportResponseDto })
+  @ApiConflictResponse({
+    description: 'A report for this office, fiscal year and quarter exists',
+  })
+  createUprReport(
+    @Body() dto: CreateUprReportDto,
+    @CurrentUser() user: JwtPayload,
+  ) {
+    return this.service.create(dto, user.sub);
+  }
+
+  @Put(':id')
+  @Roles('Admin', 'Staff')
+  @ApiOperation({
+    summary: 'Update UPR report (only the user who prepared it)',
+  })
+  @ApiParam({ name: 'id', description: 'UPR Report Id' })
+  @ApiOkResponse({ type: UprReportResponseDto })
+  @ApiBadRequestResponse({ description: 'No updatable fields were provided' })
+  @ApiForbiddenResponse({
+    description: 'The current user did not prepare this report',
+  })
+  @ApiNotFoundResponse({ description: 'Report not found' })
+  @ApiConflictResponse({
+    description:
+      'The report is not DRAFT or RETURNED, or a report for this office, fiscal year and quarter exists',
+  })
+  update(
+    @Param('id', ParseUUIDPipe) id: string,
+    @Body() dto: UpdateUprReportDto,
+    @CurrentUser() user: JwtPayload,
+  ) {
+    return this.service.update(id, dto, user);
+  }
+
+  @Delete(':id')
+  @Roles('Admin', 'Staff')
+  @HttpCode(HttpStatus.NO_CONTENT)
+  @ApiOperation({
+    summary: 'Soft-delete UPR report (only the user who prepared it)',
+  })
+  @ApiParam({ name: 'id', description: 'UPR Report Id' })
+  @ApiNoContentResponse({ description: 'Report deleted' })
+  @ApiForbiddenResponse({
+    description: 'The current user did not prepare this report',
+  })
+  @ApiNotFoundResponse({ description: 'Report not found' })
+  @ApiConflictResponse({
+    description: 'The report is not DRAFT or RETURNED',
+  })
+  remove(
+    @Param('id', ParseUUIDPipe) id: string,
+    @CurrentUser() user: JwtPayload,
+  ): Promise<void> {
+    return this.service.remove(id, user);
   }
 }
