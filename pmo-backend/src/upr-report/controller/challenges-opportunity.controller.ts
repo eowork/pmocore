@@ -57,7 +57,7 @@ export class ChallengesOpportunityController {
   @ApiBadRequestResponse({ description: 'Invalid report_id or item_type' })
   @ApiForbiddenResponse({
     description:
-      'Not the preparer, and not an admin viewing a SUBMITTED, UNDER_REVIEW or APPROVED report',
+      'Not the creator, preparer or approver, and not an admin viewing an APPROVED report',
   })
   @ApiNotFoundResponse({ description: 'Report not found' })
   getChallengesOpportunities(
@@ -74,7 +74,7 @@ export class ChallengesOpportunityController {
   @ApiOkResponse({ type: ChallengeOpportunityResponseDto })
   @ApiForbiddenResponse({
     description:
-      'Not the preparer, and not an admin viewing a SUBMITTED, UNDER_REVIEW or APPROVED report',
+      'Not the creator, preparer or approver, and not an admin viewing an APPROVED report',
   })
   @ApiNotFoundResponse({ description: 'Not found' })
   getChallengeOpportunity(

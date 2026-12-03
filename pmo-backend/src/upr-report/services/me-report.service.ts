@@ -39,7 +39,6 @@ import {
 } from '../utils/upr-status-workflow';
 import { JwtPayload } from '../../common/interfaces';
 import {
-  APPROVER_VISIBLE_UPR_STATUSES,
   assertCanViewReport,
   findModifiableReport,
   findViewableReport,
@@ -88,11 +87,11 @@ export class MeReportService {
   /**
    * List UPR reports, one page at a time.
    *
-   * Everyone sees the reports they created or prepare, in any status, and the reports they
-   * are the approver of once SUBMITTED, UNDER_REVIEW or APPROVED. Admin and SuperAdmin also
-   * see every report in those statuses. The rule is applied in the query,
-   * so total and totalPages count only what the user may see, and the status filter in the
-   * query string can only narrow it further.
+   * A user sees every report they are part of (created_by, prepared_by or approved_by), in
+   * any status. Admin and SuperAdmin also see every other report, but only once its
+   * approver has APPROVED it. The rule is applied in the query, so total and
+   * totalPages count only what the user may see, and the status filter in the query string
+   * can only narrow it further. assertCanViewReport applies the same rule to one report.
    *
    * The repository does the querying and returns entities. This method maps them to
    * UprReportResponseDto so the API never exposes the entity (or the preparer's whole user
@@ -108,7 +107,6 @@ export class MeReportService {
       {
         viewer: {
           userId: user.sub,
-          approverVisibleStatuses: APPROVER_VISIBLE_UPR_STATUSES,
           othersVisibleStatuses: othersVisibleStatuses(user),
         },
       },
@@ -123,8 +121,8 @@ export class MeReportService {
   }
 
   /**
-   * One UPR report by id, with its preparer. Its preparer may always read it; Admin and
-   * SuperAdmin may read other users' reports only when SUBMITTED, UNDER_REVIEW or APPROVED (403
+   * One UPR report by id, with its users. Its creator, preparer and approver may always read
+   * it; Admin and SuperAdmin may read any other report only once it is APPROVED (403
    * otherwise).
    *
    * Soft-deleted reports are hidden by the notDeleted filter, so they are a 404.
@@ -344,8 +342,10 @@ export class MeReportService {
    * utils/upr-status-workflow.ts.
    *
    * The status change and its history entry are written in one transaction: either both
-   * are saved or neither is. The approver (approved_by) is assigned when the report is
-   * created, so approving only changes the status.
+   * are saved or neither is. start-review, approve and return may only be done by the
+   * report's assigned approver (approved_by), checked in assertCanTransition; an admin role
+   * is not enough. The approver is assigned when the report is created, so approving only
+   * changes the status.
    *
    * 404 if the report is missing or soft-deleted, 403 / 409 from assertCanTransition, and
    * 409 if another request changed the status between the check and the update.

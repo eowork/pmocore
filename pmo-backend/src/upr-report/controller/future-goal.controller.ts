@@ -56,7 +56,7 @@ export class FutureGoalController {
   @ApiBadRequestResponse({ description: 'report_id missing or not a UUID' })
   @ApiForbiddenResponse({
     description:
-      'Not the preparer, and not an admin viewing a SUBMITTED, UNDER_REVIEW or APPROVED report',
+      'Not the creator, preparer or approver, and not an admin viewing an APPROVED report',
   })
   @ApiNotFoundResponse({ description: 'Report not found' })
   getFutureGoals(
@@ -73,7 +73,7 @@ export class FutureGoalController {
   @ApiOkResponse({ type: FutureGoalResponseDto })
   @ApiForbiddenResponse({
     description:
-      'Not the preparer, and not an admin viewing a SUBMITTED, UNDER_REVIEW or APPROVED report',
+      'Not the creator, preparer or approver, and not an admin viewing an APPROVED report',
   })
   @ApiNotFoundResponse({ description: 'Future goal not found' })
   getFutureGoal(

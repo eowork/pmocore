@@ -16,11 +16,10 @@ import type { UprReportUserRelation } from './upr-report-users';
  * Every service checks the parent report with these helpers instead of repeating the rules.
  *
  * Read:
- *   - The creator (created_by) and the preparer (prepared_by) see the report in any status.
- *   - The assigned approver (approved_by) sees it once it is SUBMITTED, UNDER_REVIEW or
- *     APPROVED.
- *   - Admin, SuperAdmin (role or is_superadmin flag) see any report in those statuses too.
- *     Drafts and returned reports stay private to the creator and the preparer.  -> 403
+ *   - The users on the report (created_by, prepared_by, approved_by) see it in any status.
+ *   - Admin, SuperAdmin (role or is_superadmin flag) also see any other report, but only
+ *     once its assigned approver has APPROVED it. Until then it stays with the users on
+ *     the report.                                                              -> 403
  *
  * Write (a change to any section is a change to the report):
  *   1. Only the user who created the report (created_by) may change it.          -> 403
@@ -31,10 +30,8 @@ import type { UprReportUserRelation } from './upr-report-users';
 // the JWT roles claim (the same names the @Roles decorators use).
 export const UPR_ADMIN_ROLES: readonly string[] = ['SuperAdmin', 'Admin'];
 
-// Statuses in which an admin may read a report someone else prepared.
+// Statuses in which an admin may read a report they are not on: only once it is approved.
 export const ADMIN_VISIBLE_UPR_STATUSES: readonly UprStatus[] = [
-  UprStatus.SUBMITTED,
-  UprStatus.UNDER_REVIEW,
   UprStatus.APPROVED,
 ];
 
@@ -56,11 +53,6 @@ export function othersVisibleStatuses(user: JwtPayload): readonly UprStatus[] {
   return isUprAdmin(user) ? ADMIN_VISIBLE_UPR_STATUSES : [];
 }
 
-// Statuses in which the assigned approver may read the report: the same as for admins, so
-// the approver sees it once it is handed in, not while it is being drafted.
-export const APPROVER_VISIBLE_UPR_STATUSES: readonly UprStatus[] =
-  ADMIN_VISIBLE_UPR_STATUSES;
-
 // The relation ids are the foreign key values, so none of these checks needs a populate.
 
 /** True if the user created the report or is named as its preparer. */
@@ -76,22 +68,16 @@ export function isReportApprover(report: UPRReport, user: JwtPayload): boolean {
 }
 
 /**
- * 403 unless the user created or prepares this report, is its approver and it is in
- * APPROVER_VISIBLE_UPR_STATUSES, or is an admin and it is in ADMIN_VISIBLE_UPR_STATUSES.
+ * 403 unless the user is on this report (creator, preparer or approver), or is an admin and
+ * the report is in ADMIN_VISIBLE_UPR_STATUSES. The list query applies the same rule.
  */
 export function assertCanViewReport(report: UPRReport, user: JwtPayload): void {
-  if (isReportAuthor(report, user)) return;
-  if (
-    isReportApprover(report, user) &&
-    APPROVER_VISIBLE_UPR_STATUSES.includes(report.status)
-  ) {
-    return;
-  }
+  if (isReportAuthor(report, user) || isReportApprover(report, user)) return;
   if (othersVisibleStatuses(user).includes(report.status)) return;
 
   throw new ForbiddenException(
-    isUprAdmin(user) || isReportApprover(report, user)
-      ? 'Only SUBMITTED, UNDER_REVIEW or APPROVED UPR reports of other users can be viewed'
+    isUprAdmin(user)
+      ? 'Only APPROVED UPR reports of other users can be viewed'
       : 'You can only view UPR reports you created, prepare or approve',
   );
 }

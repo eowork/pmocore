@@ -76,7 +76,7 @@ export class MeReportController {
   // StreamableFile carries.
   @ApiForbiddenResponse({
     description:
-      'Not the creator or preparer, and not the approver or an admin viewing a SUBMITTED, UNDER_REVIEW or APPROVED report',
+      'Not the creator, preparer or approver, and not an admin viewing an APPROVED report',
   })
   @ApiNotFoundResponse({ description: 'Report not found' })
   @Header('Content-Type', 'application/pdf')
@@ -93,7 +93,7 @@ export class MeReportController {
   @ApiOperation({
     summary: 'List UPR reports (paginated)',
     description:
-      'Everyone sees the reports they created or prepare, and the reports they approve once SUBMITTED, UNDER_REVIEW or APPROVED. Admin and SuperAdmin see every report in those statuses.',
+      'Everyone sees the reports they are part of (created_by, prepared_by or approved_by), in any status. Admin and SuperAdmin also see every other report once it is APPROVED.',
   })
   @ApiOkResponse({ type: UprReportListResponseDto })
   getAllUprReport(
@@ -110,7 +110,7 @@ export class MeReportController {
   @ApiOkResponse({ type: UprReportResponseDto })
   @ApiForbiddenResponse({
     description:
-      'Not the creator or preparer, and not the approver or an admin viewing a SUBMITTED, UNDER_REVIEW or APPROVED report',
+      'Not the creator, preparer or approver, and not an admin viewing an APPROVED report',
   })
   @ApiNotFoundResponse({ description: 'Report not found' })
   getUprReport(
@@ -131,7 +131,7 @@ export class MeReportController {
   @ApiOkResponse({ type: UprReportFullResponseDto })
   @ApiForbiddenResponse({
     description:
-      'Not the creator or preparer, and not the approver or an admin viewing a SUBMITTED, UNDER_REVIEW or APPROVED report',
+      'Not the creator, preparer or approver, and not an admin viewing an APPROVED report',
   })
   @ApiNotFoundResponse({ description: 'Report not found' })
   getUprReportFull(
@@ -236,12 +236,11 @@ export class MeReportController {
   }
 
   @Post(':id/start-review')
-  // Staff too: the assigned approver may be Staff. The service checks the real rule.
+  // Any role: the assigned approver may be Staff. The service checks the real rule.
   @Roles('Admin', 'SuperAdmin', 'Staff')
   @HttpCode(HttpStatus.OK)
   @ApiOperation({
-    summary:
-      'Start reviewing a UPR report (assigned approver or Admin/SuperAdmin)',
+    summary: 'Start reviewing a UPR report (assigned approver only)',
     description:
       'SUBMITTED -> UNDER_REVIEW. Reviewers cannot review their own report.',
   })
@@ -249,7 +248,7 @@ export class MeReportController {
   @ApiOkResponse({ type: UprReportResponseDto })
   @ApiForbiddenResponse({
     description:
-      'Neither the assigned approver nor an Admin/SuperAdmin, or the reviewer created or prepares this report',
+      'Not the assigned approver of this report (an admin role is not enough), or the user created or prepares it',
   })
   @ApiNotFoundResponse({ description: 'Report not found' })
   @ApiConflictResponse({
@@ -265,11 +264,11 @@ export class MeReportController {
   }
 
   @Post(':id/approve')
-  // Staff too: the assigned approver may be Staff. The service checks the real rule.
+  // Any role: the assigned approver may be Staff. The service checks the real rule.
   @Roles('Admin', 'SuperAdmin', 'Staff')
   @HttpCode(HttpStatus.OK)
   @ApiOperation({
-    summary: 'Approve a UPR report (assigned approver or Admin/SuperAdmin)',
+    summary: 'Approve a UPR report (assigned approver only)',
     description:
       'UNDER_REVIEW -> APPROVED. Final; an approved report cannot be changed.',
   })
@@ -277,7 +276,7 @@ export class MeReportController {
   @ApiOkResponse({ type: UprReportResponseDto })
   @ApiForbiddenResponse({
     description:
-      'Neither the assigned approver nor an Admin/SuperAdmin, or the reviewer created or prepares this report',
+      'Not the assigned approver of this report (an admin role is not enough), or the user created or prepares it',
   })
   @ApiNotFoundResponse({ description: 'Report not found' })
   @ApiConflictResponse({
@@ -293,12 +292,11 @@ export class MeReportController {
   }
 
   @Post(':id/return')
-  // Staff too: the assigned approver may be Staff. The service checks the real rule.
+  // Any role: the assigned approver may be Staff. The service checks the real rule.
   @Roles('Admin', 'SuperAdmin', 'Staff')
   @HttpCode(HttpStatus.OK)
   @ApiOperation({
-    summary:
-      'Return a UPR report to its preparer (assigned approver or Admin/SuperAdmin)',
+    summary: 'Return a UPR report to its preparer (assigned approver only)',
     description:
       'UNDER_REVIEW -> RETURNED. remarks is required. The preparer can edit it again and resubmit.',
   })
@@ -306,7 +304,7 @@ export class MeReportController {
   @ApiOkResponse({ type: UprReportResponseDto })
   @ApiForbiddenResponse({
     description:
-      'Neither the assigned approver nor an Admin/SuperAdmin, or the reviewer created or prepares this report',
+      'Not the assigned approver of this report (an admin role is not enough), or the user created or prepares it',
   })
   @ApiNotFoundResponse({ description: 'Report not found' })
   @ApiConflictResponse({
@@ -332,7 +330,7 @@ export class MeReportController {
   @ApiOkResponse({ type: [UprReportStatusHistoryResponseDto] })
   @ApiForbiddenResponse({
     description:
-      'Not the creator or preparer, and not the approver or an admin viewing a SUBMITTED, UNDER_REVIEW or APPROVED report',
+      'Not the creator, preparer or approver, and not an admin viewing an APPROVED report',
   })
   @ApiNotFoundResponse({ description: 'Report not found' })
   getUprReportHistory(

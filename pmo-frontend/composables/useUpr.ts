@@ -166,7 +166,6 @@ function qs(params: Record<string, unknown>): string {
 export function useUpr() {
   const api = useApi()
   const authStore = useAuthStore()
-  const { isAdmin } = usePermissions()
 
   // ── Report header ────────────────────────────────────────────────
   const listReports = (query: UprReportQuery = {}) =>
@@ -218,14 +217,14 @@ export function useUpr() {
     api.get<UprStatusHistoryEntry[]>(`/api/upr-report/${id}/history`)
 
   /**
-   * The assigned approver or an Admin/SuperAdmin, and neither the creator nor the preparer —
+   * Only the report's assigned approver (any role), and never its creator or preparer —
    * nobody reviews their own work.
    */
   function isReviewerOf(report: UprReport | null | undefined): boolean {
     if (!report) return false
     const me = authStore.user?.id
-    if (report.created_by?.id === me || report.prepared_by?.id === me) return false
-    return isAdmin.value || report.approved_by?.id === me
+    if (!me || report.created_by?.id === me || report.prepared_by?.id === me) return false
+    return report.approved_by?.id === me
   }
 
   /** The action this user may take on the report right now, per the workflow table. */
