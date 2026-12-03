@@ -354,6 +354,14 @@ async function handleLogout() {
             class="mb-1 nav-child-item"
           />
           <v-list-item
+            to="/university-operations/upr"
+            prepend-icon="mdi-file-document"
+            title="UPR"
+            color="primary"
+            rounded="lg"
+            class="mb-1 nav-child-item"
+          />
+          <v-list-item
             prepend-icon="mdi-file-chart-outline"
             color="primary"
             rounded="lg"
