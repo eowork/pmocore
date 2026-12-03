@@ -37,6 +37,7 @@ import {
   CreateUprReportDto,
   QueryUprReportDto,
   UpdateUprReportDto,
+  UprReportFullResponseDto,
   UprReportListResponseDto,
   UprReportResponseDto,
 } from '../dto';
@@ -116,6 +117,31 @@ export class MeReportController {
   @ApiOkResponse({ type: UprReportListResponseDto })
   getAllUprReport(@Query() query: QueryUprReportDto) {
     return this.service.findAll(query);
+  }
+
+  // Declared after the static GET routes (test-generate) so they are matched first.
+  @Get(':id')
+  @Roles('Admin', 'Staff')
+  @ApiOperation({ summary: 'Get specific UPR report' })
+  @ApiParam({ name: 'id', description: 'UPR Report Id' })
+  @ApiOkResponse({ type: UprReportResponseDto })
+  @ApiNotFoundResponse({ description: 'Report not found' })
+  getUprReport(@Param('id', ParseUUIDPipe) id: string) {
+    return this.service.findOne(id);
+  }
+
+  @Get(':id/full')
+  @Roles('Admin', 'Staff')
+  @ApiOperation({
+    summary: 'Get a UPR report with all its sections',
+    description:
+      'The report plus its initiatives, best practices, challenges, opportunities and future goals, each in form order.',
+  })
+  @ApiParam({ name: 'id', description: 'UPR Report Id' })
+  @ApiOkResponse({ type: UprReportFullResponseDto })
+  @ApiNotFoundResponse({ description: 'Report not found' })
+  getUprReportFull(@Param('id', ParseUUIDPipe) id: string) {
+    return this.service.findFull(id);
   }
 
   @Post()
