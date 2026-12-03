@@ -10,7 +10,7 @@
  */
 import { storeToRefs } from 'pinia'
 import { useFiscalYearStore } from '~/stores/fiscalYear'
-import type { UprReport } from '~/composables/useUpr'
+import type { UprReport, UprReportFull } from '~/composables/useUpr'
 import { QUARTER_OPTIONS, UPR_STATUS_META, preparedByName } from '~/composables/useUpr'
 
 definePageMeta({
@@ -27,6 +27,9 @@ const { fiscalYearOptions } = storeToRefs(fiscalYearStore)
 
 const reportId = computed(() => String(route.params.id))
 const report = ref<UprReport | null>(null)
+// Section rows from GET /upr-report/:id/full, handed to each part as its initial list so the
+// page opens with one request. Each part reloads only itself after an edit.
+const sections = shallowRef<Pick<UprReportFull, 'initiatives' | 'best_practices' | 'challenges' | 'opportunities' | 'future_goals'> | null>(null)
 const loading = ref(true)
 const notFound = ref(false)
 
@@ -47,7 +50,15 @@ async function loadReport() {
   loading.value = true
   notFound.value = false
   try {
-    report.value = await upr.getReport(reportId.value)
+    const full = await upr.getFullReport(reportId.value)
+    if (full) {
+      const { initiatives, best_practices, challenges, opportunities, future_goals, ...header } = full
+      sections.value = { initiatives, best_practices, challenges, opportunities, future_goals }
+      report.value = header
+    } else {
+      report.value = null
+      sections.value = null
+    }
     notFound.value = !report.value
   } catch (err: any) {
     toast.error(err?.message || 'Failed to load report')
@@ -73,8 +84,14 @@ const completedParts = computed(() => tabs.value.filter(t => t.count > 0).length
 
 // ── Header actions ──────────────────────────────────────────────────
 const editDialog = ref(false)
-function onHeaderSaved(updated: UprReport) {
-  report.value = { ...report.value!, ...updated, prepared_by: updated.prepared_by?.first_name ? updated.prepared_by : report.value!.prepared_by }
+// Header-only re-read: sections are unchanged by a header edit, so /full is not needed.
+async function onHeaderSaved(updated: UprReport) {
+  report.value = { ...report.value!, ...updated }
+  try {
+    report.value = (await upr.getReport(updated.id)) ?? report.value
+  } catch {
+    // keep the PUT response already applied
+  }
 }
 
 const downloading = ref(false)
@@ -302,6 +319,7 @@ onMounted(() => {
         <v-window-item value="initiatives" eager>
           <UprInitiativesSection
             :report-id="report.id"
+            :initial="sections?.initiatives"
             :editable="editable"
             @count="counts.initiatives = $event"
           />
@@ -312,6 +330,7 @@ onMounted(() => {
             :report-id="report.id"
             :editable="editable"
             section="best-practices"
+            :initial="sections?.best_practices"
             title="Best Practices"
             subtitle="Practices that worked well and could be adopted by other offices"
             icon="mdi-star-outline"
@@ -331,6 +350,7 @@ onMounted(() => {
                 :editable="editable"
                 section="challenges-opportunities"
                 item-type="CHALLENGE"
+                :initial="sections?.challenges"
                 title="Challenges"
                 subtitle="Issues and constraints encountered"
                 icon="mdi-alert-outline"
@@ -347,6 +367,7 @@ onMounted(() => {
                 :editable="editable"
                 section="challenges-opportunities"
                 item-type="OPPORTUNITY"
+                :initial="sections?.opportunities"
                 title="Opportunities"
                 subtitle="Openings the office can take advantage of"
                 icon="mdi-trending-up"
@@ -363,6 +384,7 @@ onMounted(() => {
         <v-window-item value="future-goals" eager>
           <UprFutureGoalsSection
             :report-id="report.id"
+            :initial="sections?.future_goals"
             :editable="editable"
             @count="counts.goals = $event"
           />
