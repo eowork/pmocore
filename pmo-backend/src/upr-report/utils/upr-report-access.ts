@@ -7,6 +7,7 @@ import type { UPRReport } from '../../database/entities/upr-report.entity';
 import type { JwtPayload } from '../../common/interfaces';
 import type { UprReportRepository } from '../repository/upr-report.repository';
 import { UprStatus } from '../enums';
+import type { UprReportUserRelation } from './upr-report-users';
 
 /**
  * Access rules for a UPR report and everything that belongs to it (initiatives,
@@ -15,13 +16,14 @@ import { UprStatus } from '../enums';
  * Every service checks the parent report with these helpers instead of repeating the rules.
  *
  * Read:
- *   - Everyone sees the reports they prepared, in any status.
- *   - Admin, SuperAdmin (role or is_superadmin flag) also see other users' reports once
- *     they are SUBMITTED, UNDER_REVIEW or APPROVED. Drafts and returned reports stay
- *     private to their preparer.                                            -> 403
+ *   - The creator (created_by) and the preparer (prepared_by) see the report in any status.
+ *   - The assigned approver (approved_by) sees it once it is SUBMITTED, UNDER_REVIEW or
+ *     APPROVED.
+ *   - Admin, SuperAdmin (role or is_superadmin flag) see any report in those statuses too.
+ *     Drafts and returned reports stay private to the creator and the preparer.  -> 403
  *
  * Write (a change to any section is a change to the report):
- *   1. Only the user who prepared the report (prepared_by) may change it.        -> 403
+ *   1. Only the user who created the report (created_by) may change it.          -> 403
  *   2. Only while the report is DRAFT or RETURNED; after submission it is locked. -> 409
  */
 
@@ -54,19 +56,43 @@ export function othersVisibleStatuses(user: JwtPayload): readonly UprStatus[] {
   return isUprAdmin(user) ? ADMIN_VISIBLE_UPR_STATUSES : [];
 }
 
+// Statuses in which the assigned approver may read the report: the same as for admins, so
+// the approver sees it once it is handed in, not while it is being drafted.
+export const APPROVER_VISIBLE_UPR_STATUSES: readonly UprStatus[] =
+  ADMIN_VISIBLE_UPR_STATUSES;
+
+// The relation ids are the foreign key values, so none of these checks needs a populate.
+
+/** True if the user created the report or is named as its preparer. */
+export function isReportAuthor(report: UPRReport, user: JwtPayload): boolean {
+  return (
+    report.created_by?.id === user.sub || report.prepared_by?.id === user.sub
+  );
+}
+
+/** True if the user is the report's assigned approver. */
+export function isReportApprover(report: UPRReport, user: JwtPayload): boolean {
+  return !!report.approved_by && report.approved_by.id === user.sub;
+}
+
 /**
- * 403 unless the user prepared this report, or is an admin and it is in
- * ADMIN_VISIBLE_UPR_STATUSES.
+ * 403 unless the user created or prepares this report, is its approver and it is in
+ * APPROVER_VISIBLE_UPR_STATUSES, or is an admin and it is in ADMIN_VISIBLE_UPR_STATUSES.
  */
 export function assertCanViewReport(report: UPRReport, user: JwtPayload): void {
-  // prepared_by.id is the foreign key value; no populate is needed for this check.
-  if (report.prepared_by?.id === user.sub) return;
+  if (isReportAuthor(report, user)) return;
+  if (
+    isReportApprover(report, user) &&
+    APPROVER_VISIBLE_UPR_STATUSES.includes(report.status)
+  ) {
+    return;
+  }
   if (othersVisibleStatuses(user).includes(report.status)) return;
 
   throw new ForbiddenException(
-    isUprAdmin(user)
+    isUprAdmin(user) || isReportApprover(report, user)
       ? 'Only SUBMITTED, UNDER_REVIEW or APPROVED UPR reports of other users can be viewed'
-      : 'You can only view UPR reports you prepared',
+      : 'You can only view UPR reports you created, prepare or approve',
   );
 }
 
@@ -77,13 +103,11 @@ export const EDITABLE_UPR_STATUSES: readonly UprStatus[] = [
   UprStatus.RETURNED,
 ];
 
-/** 403 unless the signed-in user prepared the report. */
+/** 403 unless the signed-in user created the report. */
 export function assertReportOwner(report: UPRReport, user: JwtPayload): void {
-  // prepared_by.id is the foreign key value, so it is set even when the user row itself is
-  // not loaded; no populate is needed for this check.
-  if (report.prepared_by?.id !== user.sub) {
+  if (report.created_by?.id !== user.sub) {
     throw new ForbiddenException(
-      'Only the user who prepared this UPR report can change it',
+      'Only the user who created this UPR report can change it',
     );
   }
 }
@@ -98,7 +122,7 @@ export function assertReportEditable(report: UPRReport): void {
 }
 
 /**
- * Both checks, ownership first: someone who did not prepare the report always gets 403,
+ * Both checks, ownership first: someone who did not create the report always gets 403,
  * whatever its status.
  *
  * Use this when the report is already loaded.
@@ -122,7 +146,7 @@ export async function findViewableReport(
   reportRepository: UprReportRepository,
   reportId: string,
   user: JwtPayload,
-  populate: readonly 'prepared_by'[] = [],
+  populate: readonly UprReportUserRelation[] = [],
 ): Promise<UPRReport> {
   const report = await reportRepository.findOne(
     { id: reportId },
@@ -150,7 +174,7 @@ export async function findModifiableReport(
   reportRepository: UprReportRepository,
   reportId: string,
   user: JwtPayload,
-  populate: readonly 'prepared_by'[] = [],
+  populate: readonly UprReportUserRelation[] = [],
 ): Promise<UPRReport> {
   const report = await reportRepository.findOne(
     { id: reportId },

@@ -2,7 +2,12 @@ import { ConflictException, ForbiddenException } from '@nestjs/common';
 import type { UPRReport } from '../../database/entities/upr-report.entity';
 import type { JwtPayload } from '../../common/interfaces';
 import { UprStatus } from '../enums';
-import { assertReportOwner, isUprAdmin } from './upr-report-access';
+import {
+  assertReportOwner,
+  isReportApprover,
+  isReportAuthor,
+  isUprAdmin,
+} from './upr-report-access';
 
 /**
  * The UPR report status workflow.
@@ -13,8 +18,9 @@ import { assertReportOwner, isUprAdmin } from './upr-report-access';
  *                  │
  *                  └──submit──▶ SUBMITTED   (after the preparer fixes it)
  *
- * submit is done by the report's preparer. start-review, approve and return are done by a
- * reviewer: an Admin/SuperAdmin (isUprAdmin) who did not prepare the report, so nobody
+ * submit is done by the report's creator. start-review, approve and return are done by a
+ * reviewer: the report's assigned approver (approved_by) or any Admin/SuperAdmin
+ * (isUprAdmin). The creator and the preparer can never review the report, so nobody
  * reviews their own work. APPROVED is final.
  */
 export type UprStatusAction = 'submit' | 'start-review' | 'approve' | 'return';
@@ -54,8 +60,8 @@ export const UPR_STATUS_TRANSITIONS: Readonly<
  * Check that the user may perform action on the report in its current status, and return
  * the transition to apply.
  *
- * 403 if the user is the wrong actor (not the preparer for submit; not an admin, or the
- * report's own preparer, for the review actions). 409 if the report is not in a status the
+ * 403 if the user is the wrong actor (not the creator for submit; neither the assigned
+ * approver nor an admin, or the report's own creator or preparer, for the review actions). 409 if the report is not in a status the
  * action starts from. The actor is checked first, so a user who may never perform the
  * action gets 403 whatever the status.
  */
@@ -69,14 +75,14 @@ export function assertCanTransition(
   if (transition.actor === 'preparer') {
     assertReportOwner(report, user);
   } else {
-    if (!isUprAdmin(user)) {
-      throw new ForbiddenException(
-        `Only an Admin or SuperAdmin can ${action} a UPR report`,
-      );
-    }
-    // prepared_by.id is the foreign key value; no populate is needed for this check.
-    if (report.prepared_by?.id === user.sub) {
+    // Self-review is checked first, so an admin who prepared the report is told why.
+    if (isReportAuthor(report, user)) {
       throw new ForbiddenException(`You cannot ${action} your own UPR report`);
+    }
+    if (!isReportApprover(report, user) && !isUprAdmin(user)) {
+      throw new ForbiddenException(
+        `Only the assigned approver, an Admin or a SuperAdmin can ${action} this UPR report`,
+      );
     }
   }
 

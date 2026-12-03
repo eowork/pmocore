@@ -3,6 +3,7 @@ import { QueryOrder, type FilterQuery } from '@mikro-orm/core';
 import type { UPRReport } from '../../database/entities/upr-report.entity';
 import type { QueryUprReportDto } from '../dto';
 import type { UprStatus } from '../enums';
+import { UPR_REPORT_USERS } from '../utils/upr-report-users';
 
 // Escapes the LIKE wildcards so a search for "50%" matches the literal text.
 function escapeLike(value: string): string {
@@ -11,12 +12,14 @@ function escapeLike(value: string): string {
 
 export interface FindAllUprReportOptions {
   /**
-   * Who is listing. Their own reports are always included; other users' reports only when
-   * their status is in othersVisibleStatuses (none if empty). The caller owns the policy
+   * Who is listing. Reports they created or prepare are always included; reports they are
+   * the approver of when the status is in approverVisibleStatuses; any other report when
+   * its status is in othersVisibleStatuses (none if empty). The caller owns the policy
    * decision; the repository only applies it.
    */
   viewer: {
     userId: string;
+    approverVisibleStatuses: readonly UprStatus[];
     othersVisibleStatuses: readonly UprStatus[];
   };
 }
@@ -27,7 +30,7 @@ export class UprReportRepository extends EntityRepository<UPRReport> {
    *
    * Uses findAndCount, so the ORM runs the page query and the count query with the same
    * filters. Soft-deleted reports are excluded by the entity's default notDeleted filter.
-   * prepared_by is populated so the service can show who prepared each report.
+   * The report's users (creator, preparer, approver) are populated for the response.
    */
   async findAllPaginated(
     query: QueryUprReportDto,
@@ -44,19 +47,26 @@ export class UprReportRepository extends EntityRepository<UPRReport> {
       office_name,
     } = query;
 
-    const { userId, othersVisibleStatuses } = options.viewer;
+    const { userId, approverVisibleStatuses, othersVisibleStatuses } =
+      options.viewer;
 
-    // Visibility: own reports in any status, OR other users' reports in an allowed status.
-    // The other filters below are ANDed with it.
-    const where: FilterQuery<UPRReport> =
-      othersVisibleStatuses.length > 0
-        ? {
-            $or: [
-              { prepared_by: userId },
-              { status: { $in: [...othersVisibleStatuses] } },
-            ],
-          }
-        : { prepared_by: userId };
+    // Visibility: reports the user created or prepares, in any status; reports they approve,
+    // in the approver-visible statuses; any report in the other-visible statuses. The other
+    // filters below are ANDed with it.
+    const visibility: FilterQuery<UPRReport>[] = [
+      { created_by: userId },
+      { prepared_by: userId },
+    ];
+    if (approverVisibleStatuses.length > 0) {
+      visibility.push({
+        approved_by: userId,
+        status: { $in: [...approverVisibleStatuses] },
+      });
+    }
+    if (othersVisibleStatuses.length > 0) {
+      visibility.push({ status: { $in: [...othersVisibleStatuses] } });
+    }
+    const where: FilterQuery<UPRReport> = { $or: visibility };
     if (status) where.status = status;
     if (fiscal_year !== undefined) where.fiscal_year = fiscal_year;
     if (quarter !== undefined) where.quarter = quarter;
@@ -68,7 +78,7 @@ export class UprReportRepository extends EntityRepository<UPRReport> {
       order.toLowerCase() === 'asc' ? QueryOrder.ASC : QueryOrder.DESC;
 
     return this.findAndCount(where, {
-      populate: ['prepared_by'],
+      populate: [...UPR_REPORT_USERS],
       // id breaks ties so rows with the same sort value keep a stable order across pages.
       orderBy: [{ [sort]: direction }, { id: QueryOrder.ASC }],
       limit,
@@ -88,10 +98,13 @@ export class UprReportRepository extends EntityRepository<UPRReport> {
     id: string,
     from: readonly UprStatus[],
     to: UprStatus,
+    changes: Partial<Pick<UPRReport, 'approved_by'>> = {},
   ): Promise<boolean> {
+    // changes (e.g. approved_by on approve) are written in the same conditional update, so
+    // they are only saved when the status change itself goes through.
     const affected = await this.nativeUpdate(
       { id, status: { $in: [...from] } },
-      { status: to, updated_at: new Date() },
+      { ...changes, status: to, updated_at: new Date() },
     );
     return affected > 0;
   }

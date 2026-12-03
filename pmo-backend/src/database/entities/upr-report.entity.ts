@@ -57,8 +57,19 @@ export class UPRReport {
   })
   status: UprStatus = UprStatus.DRAFT;
 
+  // The account that created the report. Owns it: only this user may edit or submit it.
   // restrict, not cascade: a report is an official record and must outlive the account
   // that filed it. Removing a user with reports has to be a deliberate, separate decision.
+  @Index()
+  @ManyToOne(() => User, {
+    fieldName: 'created_by',
+    deleteRule: 'restrict',
+    updateRule: 'cascade',
+  })
+  created_by!: User;
+
+  // The user named as preparer on the form. Can see the report even if someone else created
+  // it. restrict for the same reason as created_by.
   @Index()
   @ManyToOne(() => User, {
     fieldName: 'prepared_by',
@@ -66,6 +77,17 @@ export class UPRReport {
     updateRule: 'cascade',
   })
   prepared_by!: User;
+
+  // The user named as approver. Allowed to approve this report even without an admin role.
+  // null until one is assigned.
+  @Index()
+  @ManyToOne(() => User, {
+    fieldName: 'approved_by',
+    nullable: true,
+    deleteRule: 'restrict',
+    updateRule: 'cascade',
+  })
+  approved_by?: User;
 
   @Property({ columnType: 'timestamptz', defaultRaw: 'now()' })
   created_at: Date = new Date();

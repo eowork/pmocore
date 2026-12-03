@@ -89,7 +89,9 @@ async function confirm() {
   if (!valid) return
   saving.value = true
   try {
-    const updated = await upr.changeStatus(props.report.id, props.action, remarks.value.trim() || undefined)
+    const updated = await upr.changeStatus(props.report.id, props.action, {
+      remarks: remarks.value.trim() || undefined,
+    })
     toast.success(meta.value!.success)
     emit('done', updated)
     open.value = false
