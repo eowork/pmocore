@@ -18,6 +18,7 @@ import {
   UprFutureGoal,
   UprInitiative,
   UPRReport,
+  UprReportStatusHistory,
   User,
 } from '../../database/entities';
 import { renderPdfReport } from '../utils/pdf-renderer';
@@ -29,6 +30,7 @@ import {
   UpdateUprReportDto,
   UprReportFullResponseDto,
   UprReportResponseDto,
+  UprReportStatusHistoryResponseDto,
 } from '../dto';
 import { UprReportRepository } from '../repository/upr-report.repository';
 import {
@@ -202,8 +204,16 @@ export class MeReportService {
       prepared_by: preparedBy,
     });
 
-    // persist() queues the insert and returns the EntityManager; flushReport() writes it.
-    em.persist(report);
+    // The creation is the first history entry (null -> DRAFT). Both rows are written in the
+    // same flush, so a report never exists without its history.
+    const created = em.create(UprReportStatusHistory, {
+      report,
+      to_status: UprStatus.DRAFT,
+      changed_by: preparedBy,
+    });
+
+    // persist() queues the inserts; flushReport() writes them.
+    em.persist([report, created]);
     await this.flushReport(report);
 
     return UprReportResponseDto.fromEntity(report);
@@ -292,6 +302,9 @@ export class MeReportService {
    * return it in its new state. The rules (who may do it, from which statuses) live in
    * utils/upr-status-workflow.ts.
    *
+   * The status change and its history entry are written in one transaction: either both
+   * are saved or neither is.
+   *
    * 404 if the report is missing or soft-deleted, 403 / 409 from assertCanTransition, and
    * 409 if another request changed the status between the check and the update.
    */
@@ -299,36 +312,66 @@ export class MeReportService {
     reportId: string,
     action: UprStatusAction,
     user: JwtPayload,
+    remarks?: string,
   ): Promise<UprReportResponseDto> {
-    const report = await this.uprReportRepository.findOne(
-      { id: reportId },
-      { populate: ['prepared_by'] },
-    );
-    if (!report) {
-      throw new NotFoundException(`UPR report ${reportId} not found`);
-    }
-
-    // A user who may not even view the report gets the same 403 as on GET, so the
-    // workflow errors below never reveal the status of a report hidden from them.
-    assertCanViewReport(report, user);
-    const { from, to } = assertCanTransition(report, user, action);
-
-    const applied = await this.uprReportRepository.transitionStatus(
-      reportId,
-      from,
-      to,
-    );
-    if (!applied) {
-      throw new ConflictException(
-        'The UPR report changed while this request was being handled; reload it and try again',
-      );
-    }
-
-    // The update bypassed the identity map, so reload the row to return its new state.
-    const updated = await this.uprReportRepository
+    return this.uprReportRepository
       .getEntityManager()
-      .refreshOrFail(report, { populate: ['prepared_by'] });
-    return UprReportResponseDto.fromEntity(updated);
+      .transactional(async (em) => {
+        const reportRepo = em.getRepository(UPRReport);
+        const report = await reportRepo.findOne(
+          { id: reportId },
+          { populate: ['prepared_by'] },
+        );
+        if (!report) {
+          throw new NotFoundException(`UPR report ${reportId} not found`);
+        }
+
+        // A user who may not even view the report gets the same 403 as on GET, so the
+        // workflow errors below never reveal the status of a report hidden from them.
+        assertCanViewReport(report, user);
+        const { from, to } = assertCanTransition(report, user, action);
+        const previous = report.status;
+
+        const applied = await reportRepo.transitionStatus(reportId, from, to);
+        if (!applied) {
+          throw new ConflictException(
+            'The UPR report changed while this request was being handled; reload it and try again',
+          );
+        }
+
+        em.persist(
+          em.create(UprReportStatusHistory, {
+            report,
+            from_status: previous,
+            to_status: to,
+            changed_by: em.getReference(User, user.sub),
+            remarks: remarks || undefined,
+          }),
+        );
+
+        // The status update bypassed the identity map, so reload the row to return its new
+        // state. transactional() flushes the history entry and commits after this returns.
+        const updated = await em.refreshOrFail(report, {
+          populate: ['prepared_by'],
+        });
+        return UprReportResponseDto.fromEntity(updated);
+      });
+  }
+
+  /**
+   * A report's status history, oldest first. Same read rule as GET /upr-report/:id.
+   */
+  async findHistory(
+    reportId: string,
+    user: JwtPayload,
+  ): Promise<UprReportStatusHistoryResponseDto[]> {
+    await findViewableReport(this.uprReportRepository, reportId, user);
+
+    const entries = await this.uprReportRepository
+      .getEntityManager()
+      .getRepository(UprReportStatusHistory)
+      .findByReport(reportId);
+    return entries.map((e) => UprReportStatusHistoryResponseDto.fromEntity(e));
   }
 
   /**

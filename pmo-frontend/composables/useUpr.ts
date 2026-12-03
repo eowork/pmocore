@@ -101,7 +101,20 @@ export interface UprReportFull extends UprReport {
   future_goals: UprFutureGoal[]
 }
 
-export type UprSection ='initiatives' | 'best-practices' | 'challenges-opportunities' | 'future-goals'
+/** Workflow actions — POST /upr-report/:id/<action>. Rules mirror utils/upr-status-workflow.ts. */
+export type UprStatusAction = 'submit' | 'start-review' | 'approve' | 'return'
+
+/** One entry of GET /upr-report/:id/history (oldest first; the first is the creation). */
+export interface UprStatusHistoryEntry {
+  id: string
+  from_status: UprStatus | null
+  to_status: UprStatus
+  changed_by: { id: string; first_name?: string; last_name?: string }
+  remarks: string | null
+  created_at: string
+}
+
+export type UprSection = 'initiatives' | 'best-practices' | 'challenges-opportunities' | 'future-goals'
 
 export const UPR_STATUS_META: Record<UprStatus, { label: string; color: string; icon: string }> = {
   DRAFT: { label: 'Draft', color: 'grey', icon: 'mdi-pencil-outline' },
@@ -140,6 +153,7 @@ function qs(params: Record<string, unknown>): string {
 export function useUpr() {
   const api = useApi()
   const authStore = useAuthStore()
+  const { isAdmin } = usePermissions()
 
   // ── Report header ────────────────────────────────────────────────
   const listReports = (query: UprReportQuery = {}) =>
@@ -179,6 +193,29 @@ export function useUpr() {
     )
   }
 
+  // ── Review workflow ──────────────────────────────────────────────
+  // POST bodies: { remarks? } for submit/start-review/approve; return requires remarks.
+  const changeStatus = (id: string, action: UprStatusAction, remarks?: string) =>
+    api.post<UprReport>(`/api/upr-report/${id}/${action}`, remarks ? { remarks } : {})
+
+  const getHistory = (id: string) =>
+    api.get<UprStatusHistoryEntry[]>(`/api/upr-report/${id}/history`)
+
+  /** Admin/SuperAdmin who did not prepare the report — nobody reviews their own work. */
+  function isReviewerOf(report: UprReport | null | undefined): boolean {
+    return !!report && isAdmin.value && report.prepared_by?.id !== authStore.user?.id
+  }
+
+  /** The action this user may take on the report right now, per the workflow table. */
+  function availableActions(report: UprReport | null | undefined): UprStatusAction[] {
+    if (!report) return []
+    if (canEditReport(report)) return ['submit']
+    if (!isReviewerOf(report)) return []
+    if (report.status === 'SUBMITTED') return ['start-review']
+    if (report.status === 'UNDER_REVIEW') return ['approve', 'return']
+    return []
+  }
+
   // ── Sections (generic) ───────────────────────────────────────────
   function listSection<T>(section: UprSection, reportId: string, extra: Record<string, unknown> = {}) {
     return api.get<T[]>(`/api/upr/${section}${qs({ report_id: reportId, ...extra })}`)
@@ -206,6 +243,10 @@ export function useUpr() {
     deleteReport,
     downloadPdf,
     canEditReport,
+    changeStatus,
+    getHistory,
+    isReviewerOf,
+    availableActions,
     createSectionItem,
     updateSectionItem,
     deleteSectionItem,

@@ -10,7 +10,7 @@
  */
 import { storeToRefs } from 'pinia'
 import { useFiscalYearStore } from '~/stores/fiscalYear'
-import type { UprReport, UprReportFull } from '~/composables/useUpr'
+import type { UprReport, UprReportFull, UprStatusAction, UprStatusHistoryEntry } from '~/composables/useUpr'
 import { QUARTER_OPTIONS, UPR_STATUS_META, preparedByName } from '~/composables/useUpr'
 
 definePageMeta({
@@ -32,6 +32,9 @@ const report = ref<UprReport | null>(null)
 const sections = shallowRef<Pick<UprReportFull, 'initiatives' | 'best_practices' | 'challenges' | 'opportunities' | 'future_goals'> | null>(null)
 const loading = ref(true)
 const notFound = ref(false)
+// 403 from the API: the report exists but this user may not see it (someone else's draft,
+// or a returned report, for an admin).
+const forbidden = ref(false)
 
 const editable = computed(() => upr.canEditReport(report.value))
 const statusMeta = computed(() => (report.value ? UPR_STATUS_META[report.value.status] : null))
@@ -49,6 +52,7 @@ const lockReason = computed(() => {
 async function loadReport() {
   loading.value = true
   notFound.value = false
+  forbidden.value = false
   try {
     const full = await upr.getFullReport(reportId.value)
     if (full) {
@@ -61,11 +65,67 @@ async function loadReport() {
     }
     notFound.value = !report.value
   } catch (err: any) {
-    toast.error(err?.message || 'Failed to load report')
+    if (err?.statusCode === 403) forbidden.value = true
+    else toast.error(err?.message || 'Failed to load report')
     notFound.value = true
   } finally {
     loading.value = false
   }
+  if (report.value) {
+    await autoStartReview()
+    loadHistory()
+  }
+}
+
+// ── Review workflow ─────────────────────────────────────────────────
+const actions = computed(() => upr.availableActions(report.value))
+const isReviewer = computed(() => upr.isReviewerOf(report.value))
+
+const history = ref<UprStatusHistoryEntry[]>([])
+const historyLoading = ref(false)
+async function loadHistory() {
+  if (!report.value) return
+  historyLoading.value = true
+  try {
+    history.value = await upr.getHistory(report.value.id)
+  } catch {
+    history.value = []
+  } finally {
+    historyLoading.value = false
+  }
+}
+
+/** The reviewer's remarks from the most recent return, shown to the preparer. */
+const latestReturn = computed(() =>
+  [...history.value].reverse().find(e => e.to_status === 'RETURNED') ?? null,
+)
+
+// A reviewer opening a SUBMITTED report starts the review: SUBMITTED -> UNDER_REVIEW, recorded
+// in the history under their name. If another reviewer got there first the API answers 409
+// and the page simply shows the report as it now is.
+async function autoStartReview() {
+  if (!report.value || !actions.value.includes('start-review')) return
+  try {
+    report.value = await upr.changeStatus(report.value.id, 'start-review')
+    toast.info('Review started — this report is now under your review')
+  } catch (err: any) {
+    if (err?.statusCode === 409) {
+      report.value = (await upr.getReport(reportId.value).catch(() => null)) ?? report.value
+    } else {
+      toast.error(err?.message || 'Could not start the review')
+    }
+  }
+}
+
+const actionDialog = ref(false)
+const pendingAction = ref<UprStatusAction | null>(null)
+function openAction(action: UprStatusAction) {
+  pendingAction.value = action
+  actionDialog.value = true
+}
+function onStatusChanged(updated: UprReport) {
+  report.value = { ...report.value!, ...updated }
+  loadHistory()
 }
 
 // ── Section navigation ──────────────────────────────────────────────
@@ -161,8 +221,42 @@ onMounted(() => {
         >
           Download PDF
         </v-btn>
-        <v-btn v-if="editable" color="primary" prepend-icon="mdi-pencil" @click="editDialog = true">
+        <v-btn v-if="editable" color="primary" variant="outlined" prepend-icon="mdi-pencil" @click="editDialog = true">
           Edit Details
+        </v-btn>
+        <!-- Workflow actions — only the ones this user may take now (useUpr.availableActions) -->
+        <v-btn
+          v-if="actions.includes('submit')"
+          color="primary"
+          prepend-icon="mdi-send"
+          @click="openAction('submit')"
+        >
+          {{ report.status === 'RETURNED' ? 'Resubmit for Review' : 'Submit for Review' }}
+        </v-btn>
+        <v-btn
+          v-if="actions.includes('start-review')"
+          color="orange"
+          prepend-icon="mdi-clipboard-search-outline"
+          @click="openAction('start-review')"
+        >
+          Start Review
+        </v-btn>
+        <v-btn
+          v-if="actions.includes('return')"
+          color="error"
+          variant="outlined"
+          prepend-icon="mdi-undo-variant"
+          @click="openAction('return')"
+        >
+          Return
+        </v-btn>
+        <v-btn
+          v-if="actions.includes('approve')"
+          color="success"
+          prepend-icon="mdi-check-decagram"
+          @click="openAction('approve')"
+        >
+          Approve
         </v-btn>
         <v-menu v-if="editable" location="bottom end">
           <template #activator="{ props }">
@@ -185,17 +279,55 @@ onMounted(() => {
     <!-- Not found -->
     <v-card v-else-if="notFound" class="pa-6 text-center">
       <v-icon icon="mdi-file-question-outline" size="64" color="grey-lighten-1" class="mb-4" />
-      <p class="text-h6 text-grey-darken-1">Report not found</p>
-      <p class="text-body-2 text-grey mb-4">It may have been deleted, or the link is incorrect.</p>
+      <template v-if="forbidden">
+        <p class="text-h6 text-grey-darken-1">You can't view this report</p>
+        <p class="text-body-2 text-grey mb-4">
+          Reports are visible to their preparer, and to reviewers once submitted.
+        </p>
+      </template>
+      <template v-else>
+        <p class="text-h6 text-grey-darken-1">Report not found</p>
+        <p class="text-body-2 text-grey mb-4">It may have been deleted, or the link is incorrect.</p>
+      </template>
       <v-btn color="primary" variant="tonal" prepend-icon="mdi-arrow-left" @click="goBack">
         Back to Reports
       </v-btn>
     </v-card>
 
     <template v-else-if="report">
+      <!-- Reviewer notice -->
+      <v-alert
+        v-if="isReviewer && report.status === 'UNDER_REVIEW'"
+        type="info"
+        variant="tonal"
+        density="compact"
+        icon="mdi-clipboard-search-outline"
+        class="mb-4"
+      >
+        This report is under review. Check each part below, then <strong>Approve</strong> it or
+        <strong>Return</strong> it to {{ preparedByName(report) }} with what needs to change.
+      </v-alert>
+      <!-- Returned: show the reviewer's remarks to the preparer -->
+      <v-alert
+        v-else-if="report.status === 'RETURNED'"
+        type="warning"
+        variant="tonal"
+        icon="mdi-undo-variant"
+        class="mb-4"
+      >
+        <div class="font-weight-bold mb-1">Returned for revision</div>
+        <div v-if="latestReturn?.remarks" class="text-body-2 upr-prewrap mb-1">{{ latestReturn.remarks }}</div>
+        <div class="text-caption">
+          <template v-if="latestReturn">
+            — {{ [latestReturn.changed_by?.first_name, latestReturn.changed_by?.last_name].filter(Boolean).join(' ') }},
+            {{ formatDateTime(latestReturn.created_at) }}.
+          </template>
+          <template v-if="editable">Update the sections below, then resubmit.</template>
+        </div>
+      </v-alert>
       <!-- Lock notice -->
       <v-alert
-        v-if="lockReason"
+        v-else-if="lockReason"
         type="info"
         variant="tonal"
         density="compact"
@@ -203,16 +335,6 @@ onMounted(() => {
         class="mb-4"
       >
         {{ lockReason }}
-      </v-alert>
-      <v-alert
-        v-else-if="report.status === 'RETURNED'"
-        type="warning"
-        variant="tonal"
-        density="compact"
-        icon="mdi-undo-variant"
-        class="mb-4"
-      >
-        This report was returned for revision. Update the sections below, then resubmit.
       </v-alert>
 
       <!-- Status Card -->
@@ -390,7 +512,18 @@ onMounted(() => {
           />
         </v-window-item>
       </v-window>
+
+      <UprStatusHistory :entries="history" :loading="historyLoading" class="mb-4" />
     </template>
+
+    <!-- Workflow action confirm -->
+    <UprStatusActionDialog
+      v-model="actionDialog"
+      :report="report"
+      :action="pendingAction"
+      :filled-parts="completedParts"
+      @done="onStatusChanged"
+    />
 
     <!-- Edit header -->
     <UprReportFormDialog
