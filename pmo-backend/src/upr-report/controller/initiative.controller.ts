@@ -56,7 +56,7 @@ export class InitiativeController {
   @ApiBadRequestResponse({ description: 'report_id missing or not a UUID' })
   @ApiForbiddenResponse({
     description:
-      'Not the preparer, and not an admin viewing a SUBMITTED, UNDER_REVIEW or APPROVED report',
+      'Not the creator or preparer, not the approver of a SUBMITTED, UNDER_REVIEW or APPROVED report, and not an admin viewing an APPROVED report',
   })
   @ApiNotFoundResponse({ description: 'Report not found' })
   getUprInitiatives(
@@ -79,7 +79,7 @@ export class InitiativeController {
   @ApiOkResponse({ type: InitiativeResponseDto })
   @ApiForbiddenResponse({
     description:
-      'Not the preparer, and not an admin viewing a SUBMITTED, UNDER_REVIEW or APPROVED report',
+      'Not the creator or preparer, not the approver of a SUBMITTED, UNDER_REVIEW or APPROVED report, and not an admin viewing an APPROVED report',
   })
   @ApiNotFoundResponse({ description: 'Initiative not found' })
   getUprInitiative(

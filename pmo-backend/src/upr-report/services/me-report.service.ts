@@ -88,11 +88,14 @@ export class MeReportService {
   /**
    * List UPR reports, one page at a time.
    *
-   * Everyone sees the reports they created or prepare, in any status, and the reports they
-   * are the approver of once SUBMITTED, UNDER_REVIEW or APPROVED. Admin and SuperAdmin also
-   * see every report in those statuses. The rule is applied in the query,
-   * so total and totalPages count only what the user may see, and the status filter in the
-   * query string can only narrow it further.
+   * A report is listed when the signed-in user:
+   *   1. created it (created_by), in any status;
+   *   2. is its preparer (prepared_by), in any status;
+   *   3. is its approver (approved_by) and it is SUBMITTED, UNDER_REVIEW or APPROVED;
+   *   4. is an Admin or SuperAdmin and it is APPROVED.
+   * The rule is applied in the query, so total and
+   * totalPages count only what the user may see, and the status filter in the query string
+   * can only narrow it further. assertCanViewReport applies the same rule to one report.
    *
    * The repository does the querying and returns entities. This method maps them to
    * UprReportResponseDto so the API never exposes the entity (or the preparer's whole user
@@ -123,9 +126,9 @@ export class MeReportService {
   }
 
   /**
-   * One UPR report by id, with its preparer. Its preparer may always read it; Admin and
-   * SuperAdmin may read other users' reports only when SUBMITTED, UNDER_REVIEW or APPROVED (403
-   * otherwise).
+   * One UPR report by id, with its users. Same rule as findAll: its creator and preparer
+   * always; its approver once SUBMITTED, UNDER_REVIEW or APPROVED; Admin and SuperAdmin once
+   * APPROVED (403 otherwise).
    *
    * Soft-deleted reports are hidden by the notDeleted filter, so they are a 404.
    */
@@ -344,8 +347,10 @@ export class MeReportService {
    * utils/upr-status-workflow.ts.
    *
    * The status change and its history entry are written in one transaction: either both
-   * are saved or neither is. The approver (approved_by) is assigned when the report is
-   * created, so approving only changes the status.
+   * are saved or neither is. start-review, approve and return may only be done by the
+   * report's assigned approver (approved_by), checked in assertCanTransition; an admin role
+   * is not enough. The approver is assigned when the report is created, so approving only
+   * changes the status.
    *
    * 404 if the report is missing or soft-deleted, 403 / 409 from assertCanTransition, and
    * 409 if another request changed the status between the check and the update.

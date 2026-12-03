@@ -50,9 +50,12 @@ export class UprReportRepository extends EntityRepository<UPRReport> {
     const { userId, approverVisibleStatuses, othersVisibleStatuses } =
       options.viewer;
 
-    // Visibility: reports the user created or prepares, in any status; reports they approve,
-    // in the approver-visible statuses; any report in the other-visible statuses. The other
-    // filters below are ANDed with it.
+    // Visibility, any of:
+    //   1. the user created the report;
+    //   2. the user is its preparer;
+    //   3. the user is its approver and the status is approver-visible;
+    //   4. the status is other-visible (admins: APPROVED).
+    // The other filters below are ANDed with it.
     const visibility: FilterQuery<UPRReport>[] = [
       { created_by: userId },
       { prepared_by: userId },
