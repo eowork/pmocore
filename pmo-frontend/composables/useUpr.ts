@@ -22,7 +22,11 @@ export interface UprReport {
   unit_office_profile: string
   quality_objective: string
   status: UprStatus
-  prepared_by: { id: string; first_name?: string; last_name?: string; email?: string }
+  /** The account that owns the report. */
+  created_by: { id: string; first_name?: string; last_name?: string; email?: string }
+  /** Printed names, typed by the user. */
+  prepared_by: string | null
+  approved_by: string | null
   created_at: string
   updated_at: string | null
 }
@@ -33,6 +37,8 @@ export interface UprReportInput {
   quarter: number
   unit_office_profile: string
   quality_objective: string
+  prepared_by?: string
+  approved_by?: string
 }
 
 export interface UprReportQuery {
@@ -133,8 +139,11 @@ export const QUARTER_OPTIONS = [
   { title: 'Q4 (Oct – Dec)', value: 4 },
 ]
 
-export function preparedByName(report: Pick<UprReport, 'prepared_by'> | null | undefined): string {
-  const p = report?.prepared_by
+export function preparedByName(
+  report: Pick<UprReport, 'prepared_by' | 'created_by'> | null | undefined,
+): string {
+  if (report?.prepared_by) return report.prepared_by
+  const p = report?.created_by
   if (!p) return '—'
   const name = [p.first_name, p.last_name].filter(Boolean).join(' ')
   return name || p.email || '—'
@@ -189,7 +198,7 @@ export function useUpr() {
     if (!report) return false
     return (
       UPR_EDITABLE_STATUSES.includes(report.status) &&
-      report.prepared_by?.id === authStore.user?.id
+      report.created_by?.id === authStore.user?.id
     )
   }
 
@@ -203,7 +212,7 @@ export function useUpr() {
 
   /** Admin/SuperAdmin who did not prepare the report — nobody reviews their own work. */
   function isReviewerOf(report: UprReport | null | undefined): boolean {
-    return !!report && isAdmin.value && report.prepared_by?.id !== authStore.user?.id
+    return !!report && isAdmin.value && report.created_by?.id !== authStore.user?.id
   }
 
   /** The action this user may take on the report right now, per the workflow table. */

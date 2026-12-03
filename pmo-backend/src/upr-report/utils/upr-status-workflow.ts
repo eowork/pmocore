@@ -74,8 +74,8 @@ export function assertCanTransition(
         `Only an Admin or SuperAdmin can ${action} a UPR report`,
       );
     }
-    // prepared_by.id is the foreign key value; no populate is needed for this check.
-    if (report.prepared_by?.id === user.sub) {
+    // created_by.id is the foreign key value; no populate is needed for this check.
+    if (report.created_by?.id === user.sub) {
       throw new ForbiddenException(`You cannot ${action} your own UPR report`);
     }
   }

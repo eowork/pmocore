@@ -5,10 +5,11 @@ import { CreateUprReportDto } from './create-upr-report.dto';
  * Body for PUT /upr-report/:id.
  *
  * The same editable fields as create (office_name, fiscal_year, quarter,
- * unit_office_profile, quality_objective), all optional, with the same validation.
+ * unit_office_profile, quality_objective, prepared_by, approved_by), all optional, with the
+ * same validation.
  * Only the fields sent are changed.
  *
- * status and prepared_by are not here on purpose: the preparer cannot be reassigned, and
+ * status and created_by are not here on purpose: the owner cannot be reassigned, and
  * status changes belong to a review workflow, not to editing the report. With the global
  * ValidationPipe (whitelist + forbidNonWhitelisted), sending either one is a 400.
  */

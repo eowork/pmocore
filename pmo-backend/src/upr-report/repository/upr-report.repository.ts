@@ -27,7 +27,7 @@ export class UprReportRepository extends EntityRepository<UPRReport> {
    *
    * Uses findAndCount, so the ORM runs the page query and the count query with the same
    * filters. Soft-deleted reports are excluded by the entity's default notDeleted filter.
-   * prepared_by is populated so the service can show who prepared each report.
+   * created_by is populated so the service can show who created each report.
    */
   async findAllPaginated(
     query: QueryUprReportDto,
@@ -52,11 +52,11 @@ export class UprReportRepository extends EntityRepository<UPRReport> {
       othersVisibleStatuses.length > 0
         ? {
             $or: [
-              { prepared_by: userId },
+              { created_by: userId },
               { status: { $in: [...othersVisibleStatuses] } },
             ],
           }
-        : { prepared_by: userId };
+        : { created_by: userId };
     if (status) where.status = status;
     if (fiscal_year !== undefined) where.fiscal_year = fiscal_year;
     if (quarter !== undefined) where.quarter = quarter;
@@ -68,7 +68,7 @@ export class UprReportRepository extends EntityRepository<UPRReport> {
       order.toLowerCase() === 'asc' ? QueryOrder.ASC : QueryOrder.DESC;
 
     return this.findAndCount(where, {
-      populate: ['prepared_by'],
+      populate: ['created_by'],
       // id breaks ties so rows with the same sort value keep a stable order across pages.
       orderBy: [{ [sort]: direction }, { id: QueryOrder.ASC }],
       limit,

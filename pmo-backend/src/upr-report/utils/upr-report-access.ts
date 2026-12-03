@@ -21,7 +21,7 @@ import { UprStatus } from '../enums';
  *     private to their preparer.                                            -> 403
  *
  * Write (a change to any section is a change to the report):
- *   1. Only the user who prepared the report (prepared_by) may change it.        -> 403
+ *   1. Only the user who prepared the report (created_by) may change it.        -> 403
  *   2. Only while the report is DRAFT or RETURNED; after submission it is locked. -> 409
  */
 
@@ -59,8 +59,8 @@ export function othersVisibleStatuses(user: JwtPayload): readonly UprStatus[] {
  * ADMIN_VISIBLE_UPR_STATUSES.
  */
 export function assertCanViewReport(report: UPRReport, user: JwtPayload): void {
-  // prepared_by.id is the foreign key value; no populate is needed for this check.
-  if (report.prepared_by?.id === user.sub) return;
+  // created_by.id is the foreign key value; no populate is needed for this check.
+  if (report.created_by?.id === user.sub) return;
   if (othersVisibleStatuses(user).includes(report.status)) return;
 
   throw new ForbiddenException(
@@ -79,9 +79,9 @@ export const EDITABLE_UPR_STATUSES: readonly UprStatus[] = [
 
 /** 403 unless the signed-in user prepared the report. */
 export function assertReportOwner(report: UPRReport, user: JwtPayload): void {
-  // prepared_by.id is the foreign key value, so it is set even when the user row itself is
+  // created_by.id is the foreign key value, so it is set even when the user row itself is
   // not loaded; no populate is needed for this check.
-  if (report.prepared_by?.id !== user.sub) {
+  if (report.created_by?.id !== user.sub) {
     throw new ForbiddenException(
       'Only the user who prepared this UPR report can change it',
     );
@@ -122,7 +122,7 @@ export async function findViewableReport(
   reportRepository: UprReportRepository,
   reportId: string,
   user: JwtPayload,
-  populate: readonly 'prepared_by'[] = [],
+  populate: readonly 'created_by'[] = [],
 ): Promise<UPRReport> {
   const report = await reportRepository.findOne(
     { id: reportId },
@@ -150,7 +150,7 @@ export async function findModifiableReport(
   reportRepository: UprReportRepository,
   reportId: string,
   user: JwtPayload,
-  populate: readonly 'prepared_by'[] = [],
+  populate: readonly 'created_by'[] = [],
 ): Promise<UPRReport> {
   const report = await reportRepository.findOne(
     { id: reportId },

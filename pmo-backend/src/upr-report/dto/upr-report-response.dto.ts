@@ -3,8 +3,8 @@ import { wrap } from '@mikro-orm/core';
 import type { UPRReport } from '../../database/entities/upr-report.entity';
 import { UprStatus } from '../enums';
 
-/** The preparer as the list shows it. Only public fields; never the whole User row. */
-export class UprReportPreparedByDto {
+/** The account that created the report. Only public fields; never the whole User row. */
+export class UprReportCreatedByDto {
   @ApiProperty({ format: 'uuid' })
   id!: string;
 
@@ -41,8 +41,20 @@ export class UprReportResponseDto {
   @ApiProperty({ enum: UprStatus })
   status!: UprStatus;
 
-  @ApiProperty({ type: UprReportPreparedByDto })
-  prepared_by!: UprReportPreparedByDto;
+  @ApiProperty({ type: UprReportCreatedByDto })
+  created_by!: UprReportCreatedByDto;
+
+  @ApiPropertyOptional({
+    nullable: true,
+    description: 'Printed name of the preparer',
+  })
+  prepared_by!: string | null;
+
+  @ApiPropertyOptional({
+    nullable: true,
+    description: 'Printed name of the approver',
+  })
+  approved_by!: string | null;
 
   @ApiProperty()
   created_at!: Date;
@@ -53,11 +65,11 @@ export class UprReportResponseDto {
   /**
    * Maps an entity to the response shape.
    *
-   * prepared_by is populated by the repository. If the user row could not be loaded (for
+   * created_by is populated by the repository. If the user row could not be loaded (for
    * example it was soft-deleted and filtered out), only its id is returned.
    */
   static fromEntity(report: UPRReport): UprReportResponseDto {
-    const user = report.prepared_by;
+    const user = report.created_by;
     const userLoaded = !!user && wrap(user).isInitialized();
 
     return {
@@ -68,12 +80,14 @@ export class UprReportResponseDto {
       unit_office_profile: report.unit_office_profile,
       quality_objective: report.quality_objective,
       status: report.status,
-      prepared_by: {
+      created_by: {
         id: user?.id,
         first_name: userLoaded ? user.firstName : undefined,
         last_name: userLoaded ? user.lastName : undefined,
         email: userLoaded ? user.email : undefined,
       },
+      prepared_by: report.prepared_by ?? null,
+      approved_by: report.approved_by ?? null,
       created_at: report.created_at,
       updated_at: report.updated_at ?? null,
     };

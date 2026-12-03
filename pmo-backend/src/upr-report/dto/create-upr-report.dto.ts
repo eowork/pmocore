@@ -1,8 +1,9 @@
-import { ApiProperty } from '@nestjs/swagger';
+import { ApiProperty, ApiPropertyOptional } from '@nestjs/swagger';
 import { Transform, Type } from 'class-transformer';
 import {
   IsInt,
   IsNotEmpty,
+  IsOptional,
   IsString,
   Max,
   MaxLength,
@@ -17,8 +18,10 @@ const trim = ({ value }: { value: unknown }) =>
 /**
  * Body for POST /upr-report.
  *
- * Only the report header. status always starts as DRAFT and prepared_by is the signed-in
- * user, so neither is accepted from the client.
+ * Only the report header. status always starts as DRAFT and created_by is the signed-in
+ * user, so neither is accepted from the client. prepared_by and approved_by are the names
+ * printed on the form, typed as they should appear (titles and extensions included).
+ * prepared_by defaults to the signed-in user's name.
  */
 export class CreateUprReportDto {
   @ApiProperty({ maxLength: 150, example: 'Project Management Office' })
@@ -53,4 +56,28 @@ export class CreateUprReportDto {
   @IsString()
   @IsNotEmpty()
   quality_objective!: string;
+
+  @ApiPropertyOptional({
+    maxLength: 255,
+    example: 'Juan Dela Cruz, MIT',
+    description: 'Printed name of the preparer. Defaults to your name.',
+  })
+  @IsOptional()
+  @Transform(trim)
+  @IsString()
+  @IsNotEmpty()
+  @MaxLength(255)
+  prepared_by?: string;
+
+  @ApiPropertyOptional({
+    maxLength: 255,
+    example: 'Maria Santos, PhD',
+    description: 'Printed name of the approver',
+  })
+  @IsOptional()
+  @Transform(trim)
+  @IsString()
+  @IsNotEmpty()
+  @MaxLength(255)
+  approved_by?: string;
 }

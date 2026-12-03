@@ -30,7 +30,8 @@ watch(search, (v) => {
   searchTimer = setTimeout(() => { debouncedSearch.value = v }, 350)
 })
 
-const fiscalYear = ref<number | null>(selectedFiscalYear.value ?? null)
+// No fiscal year filter by default: the list opens on every year the user may see.
+const fiscalYear = ref<number | null>(null)
 const quarter = ref<number | null>(null)
 const status = ref<UprStatus | null>(null)
 
@@ -93,13 +94,13 @@ watch([debouncedSearch, fiscalYear, quarter, status], () => {
   loadReports()
 })
 
-const hasFilters = computed(() => !!(search.value || quarter.value || status.value || fiscalYear.value !== selectedFiscalYear.value))
+const hasFilters = computed(() => !!(search.value || quarter.value || status.value || fiscalYear.value))
 function clearFilters() {
   search.value = ''
   debouncedSearch.value = ''
   quarter.value = null
   status.value = null
-  fiscalYear.value = selectedFiscalYear.value ?? null
+  fiscalYear.value = null
 }
 
 // ── Summary tiles (current page of results is not enough; counts come from status-filtered totals) ──
@@ -192,7 +193,6 @@ async function deleteReport() {
 
 onMounted(async () => {
   await fiscalYearStore.fetchFiscalYears()
-  if (fiscalYear.value == null) fiscalYear.value = selectedFiscalYear.value
   loadStatusCounts()
 })
 </script>

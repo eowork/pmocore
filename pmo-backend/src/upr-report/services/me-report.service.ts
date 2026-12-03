@@ -45,7 +45,7 @@ import {
   othersVisibleStatuses,
 } from '../utils/upr-report-access';
 
-// The report fields a PUT may change. Anything else on the entity (status, prepared_by,
+// The report fields a PUT may change. Anything else on the entity (status, created_by,
 // timestamps) is never copied from the request.
 const UPDATABLE_FIELDS = [
   'office_name',
@@ -53,6 +53,8 @@ const UPDATABLE_FIELDS = [
   'quarter',
   'unit_office_profile',
   'quality_objective',
+  'prepared_by',
+  'approved_by',
 ] as const satisfies readonly (keyof UpdateUprReportDto & keyof UPRReport)[];
 
 /** One AcroForm field as the inspection endpoint reports it. */
@@ -130,7 +132,7 @@ export class MeReportService {
   ): Promise<UprReportResponseDto> {
     return UprReportResponseDto.fromEntity(
       await findViewableReport(this.uprReportRepository, reportId, user, [
-        'prepared_by',
+        'created_by',
       ]),
     );
   }
@@ -151,7 +153,7 @@ export class MeReportService {
       this.uprReportRepository,
       reportId,
       user,
-      ['prepared_by'],
+      ['created_by'],
     );
     const em = this.uprReportRepository.getEntityManager();
 
@@ -179,19 +181,20 @@ export class MeReportService {
    * Create a UPR report header for the signed-in user.
    *
    * Everything goes through the repository's own EntityManager. The report starts as DRAFT
-   * and prepared_by is the caller, never a value from the request body.
+   * and created_by is the caller, never a value from the request body. prepared_by (the
+   * printed name) defaults to the caller's name when the body leaves it out.
    */
   async create(
     dto: CreateUprReportDto,
-    preparedById: string,
+    createdById: string,
   ): Promise<UprReportResponseDto> {
     const em = this.uprReportRepository.getEntityManager();
 
     // Loading the user (rather than em.getReference) both checks it exists and gives the
-    // response the preparer's name without a second query after the insert.
-    const preparedBy = await em.findOne(User, { id: preparedById });
-    if (!preparedBy) {
-      throw new NotFoundException(`User ${preparedById} not found`);
+    // response the creator's name without a second query after the insert.
+    const createdBy = await em.findOne(User, { id: createdById });
+    if (!createdBy) {
+      throw new NotFoundException(`User ${createdById} not found`);
     }
 
     const report = this.uprReportRepository.create({
@@ -201,7 +204,12 @@ export class MeReportService {
       unit_office_profile: dto.unit_office_profile,
       quality_objective: dto.quality_objective,
       status: UprStatus.DRAFT,
-      prepared_by: preparedBy,
+      created_by: createdBy,
+      prepared_by:
+        dto.prepared_by ??
+        ([createdBy.firstName, createdBy.lastName].filter(Boolean).join(' ') ||
+          undefined),
+      approved_by: dto.approved_by,
     });
 
     // The creation is the first history entry (null -> DRAFT). Both rows are written in the
@@ -209,7 +217,7 @@ export class MeReportService {
     const created = em.create(UprReportStatusHistory, {
       report,
       to_status: UprStatus.DRAFT,
-      changed_by: preparedBy,
+      changed_by: createdBy,
     });
 
     // persist() queues the inserts; flushReport() writes them.
@@ -230,13 +238,13 @@ export class MeReportService {
     dto: UpdateUprReportDto,
     user: JwtPayload,
   ): Promise<UprReportResponseDto> {
-    // 404 / 403 / 409 from the shared UPR access rules. prepared_by is populated for the
+    // 404 / 403 / 409 from the shared UPR access rules. created_by is populated for the
     // response body.
     const report = await findModifiableReport(
       this.uprReportRepository,
       reportId,
       user,
-      ['prepared_by'],
+      ['created_by'],
     );
 
     // Copy only the updatable fields the client actually sent.
@@ -320,7 +328,7 @@ export class MeReportService {
         const reportRepo = em.getRepository(UPRReport);
         const report = await reportRepo.findOne(
           { id: reportId },
-          { populate: ['prepared_by'] },
+          { populate: ['created_by'] },
         );
         if (!report) {
           throw new NotFoundException(`UPR report ${reportId} not found`);
@@ -352,7 +360,7 @@ export class MeReportService {
         // The status update bypassed the identity map, so reload the row to return its new
         // state. transactional() flushes the history entry and commits after this returns.
         const updated = await em.refreshOrFail(report, {
-          populate: ['prepared_by'],
+          populate: ['created_by'],
         });
         return UprReportResponseDto.fromEntity(updated);
       });
@@ -410,7 +418,7 @@ export class MeReportService {
       this.uprReportRepository,
       reportId,
       user,
-      ['prepared_by'],
+      ['created_by'],
     );
 
     const where = { report: basic_information };

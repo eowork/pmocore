@@ -22211,8 +22211,8 @@
           "mappedType": "unknown",
           "nativeEnumName": "upr_status_enum"
         },
-        "prepared_by": {
-          "name": "prepared_by",
+        "created_by": {
+          "name": "created_by",
           "type": "uuid",
           "unsigned": false,
           "autoincrement": false,
@@ -22274,6 +22274,38 @@
           "comment": null,
           "enumItems": [],
           "mappedType": "datetime"
+        },
+        "prepared_by": {
+          "name": "prepared_by",
+          "type": "varchar(255)",
+          "unsigned": false,
+          "autoincrement": false,
+          "primary": false,
+          "nullable": true,
+          "unique": false,
+          "length": 255,
+          "precision": null,
+          "scale": null,
+          "default": null,
+          "comment": null,
+          "enumItems": [],
+          "mappedType": "string"
+        },
+        "approved_by": {
+          "name": "approved_by",
+          "type": "varchar(255)",
+          "unsigned": false,
+          "autoincrement": false,
+          "primary": false,
+          "nullable": true,
+          "unique": false,
+          "length": 255,
+          "precision": null,
+          "scale": null,
+          "default": null,
+          "comment": null,
+          "enumItems": [],
+          "mappedType": "string"
         }
       },
       "name": "upr_reports",
@@ -22291,11 +22323,11 @@
         },
         {
           "columnNames": [
-            "prepared_by"
+            "created_by"
           ],
           "composite": false,
           "constraint": false,
-          "keyName": "upr_reports_prepared_by_index",
+          "keyName": "upr_reports_created_by_index",
           "unique": false,
           "primary": false
         },
@@ -22322,11 +22354,11 @@
         }
       ],
       "foreignKeys": {
-        "upr_reports_prepared_by_foreign": {
+        "upr_reports_created_by_foreign": {
           "columnNames": [
-            "prepared_by"
+            "created_by"
           ],
-          "constraintName": "upr_reports_prepared_by_foreign",
+          "constraintName": "upr_reports_created_by_foreign",
           "localTableName": "public.upr_reports",
           "referencedTableName": "public.users",
           "referencedColumnNames": [

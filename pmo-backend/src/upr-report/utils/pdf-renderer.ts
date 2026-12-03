@@ -30,7 +30,12 @@ export interface ReportBasicInformation {
   quarter: number;
   unit_office_profile: string;
   quality_objective: string;
-  prepared_by?: { firstName?: string; lastName?: string } | null;
+  status?: string;
+  /** Printed preparer name; the creator's account name is the fallback. */
+  prepared_by?: string | null;
+  /** Printed approver name. */
+  approved_by?: string | null;
+  created_by?: { firstName?: string; lastName?: string } | null;
   created_at?: Date;
   updated_at?: Date | null;
 }
@@ -108,7 +113,9 @@ function formatDay(value?: string | null): string {
   return Number.isNaN(date.getTime()) ? value : REPORT_DAY.format(date);
 }
 
-function fullName(user?: { firstName?: string; lastName?: string }): string {
+function fullName(
+  user?: { firstName?: string; lastName?: string } | null,
+): string {
   if (!user) return '';
   return [user.firstName, user.lastName].filter(Boolean).join(' ');
 }
@@ -125,9 +132,11 @@ function toFormFields(
   capacity: RowCapacity,
 ): { fields: FormFields; dropped: string[] } {
   const basic = report.basic_information;
+  const preparedName = basic.prepared_by?.trim() || fullName(basic.created_by);
+  const approvedName = basic.approved_by?.trim() ?? '';
   const fields: FormFields = {
     s1_fiscal_year: String(basic.fiscal_year),
-    prepared_name: fullName(basic.prepared_by),
+    prepared_name: preparedName,
     s1_name: basic.office_name,
     s1_unit_profile: basic.unit_office_profile,
     s1_quality_objective: basic.quality_objective,
@@ -138,14 +147,18 @@ function toFormFields(
     s1_quarter_3: basic.quarter === 3,
     s1_quarter_4: basic.quarter === 4,
 
-    prepared_signature: fullName(basic.prepared_by),
+    prepared_signature: preparedName,
     prepared_designation_office: basic.office_name,
     designation_date_1: formatDate(basic.updated_at ?? basic.created_at),
   };
 
-  // The approver block — approved_name, approved_signature, approved_designation_office and
-  // designation_date_2 — is deliberately left blank: nothing on UPRReport records who approved
-  // a report, so printing the preparer there would be a false signature line.
+  // The approver's name prints whenever it is filled in. The signature line only prints once
+  // the report is APPROVED, so a draft never carries an approval it has not been given.
+  // approved_designation_office and designation_date_2 stay blank for now.
+  if (approvedName) {
+    fields.approved_name = approvedName;
+    if (basic.status === 'APPROVED') fields.approved_signature = approvedName;
+  }
 
   const dropped: string[] = [];
   const take = <T>(rows: T[], limit: number, section: string): T[] => {
