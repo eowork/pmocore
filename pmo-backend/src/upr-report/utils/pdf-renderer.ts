@@ -20,8 +20,8 @@ import { StreamableFile } from '@nestjs/common';
 
 /*
  * The input is described by what the form prints rather than by the entity classes, so the
- * stored entities satisfy it as they are while a hand-written sample (see
- * MeReportService.generateTestReport) does not have to fabricate a whole User to be rendered.
+ * stored entities satisfy it as they are, and any other caller only has to supply the
+ * fields that are printed.
  */
 
 export interface ReportBasicInformation {

@@ -87,6 +87,31 @@ export function assertCanModifyReport(
 }
 
 /**
+ * Load a report by id and check the user may read it. Use it before returning the report
+ * or any of its sections.
+ *
+ * 404 if the report does not exist or is soft-deleted (the notDeleted filter hides it),
+ * then 403 as in assertCanViewReport.
+ */
+export async function findViewableReport(
+  reportRepository: UprReportRepository,
+  reportId: string,
+  user: JwtPayload,
+  populate: readonly 'prepared_by'[] = [],
+): Promise<UPRReport> {
+  const report = await reportRepository.findOne(
+    { id: reportId },
+    { populate: [...populate] },
+  );
+  if (!report) {
+    throw new NotFoundException(`UPR report ${reportId} not found`);
+  }
+
+  assertCanViewReport(report, user);
+  return report;
+}
+
+/**
  * Load a report by id and check the user may change it. Returns the report so the caller can
  * attach a section to it or update it.
  *

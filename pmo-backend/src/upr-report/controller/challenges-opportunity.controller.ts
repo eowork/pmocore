@@ -55,9 +55,15 @@ export class ChallengesOpportunityController {
   })
   @ApiOkResponse({ type: [ChallengeOpportunityResponseDto] })
   @ApiBadRequestResponse({ description: 'Invalid report_id or item_type' })
+  @ApiForbiddenResponse({
+    description: 'Not Admin/SuperAdmin and did not prepare the report',
+  })
   @ApiNotFoundResponse({ description: 'Report not found' })
-  getChallengesOpportunities(@Query() query: QueryChallengeOpportunityDto) {
-    return this.service.findByReport(query);
+  getChallengesOpportunities(
+    @Query() query: QueryChallengeOpportunityDto,
+    @CurrentUser() user: JwtPayload,
+  ) {
+    return this.service.findByReport(query, user);
   }
 
   @Get(':id')
@@ -65,9 +71,15 @@ export class ChallengesOpportunityController {
   @ApiOperation({ summary: 'Get specific UPR challenge or opportunity' })
   @ApiParam({ name: 'id', description: 'UPR challenge/opportunity id' })
   @ApiOkResponse({ type: ChallengeOpportunityResponseDto })
+  @ApiForbiddenResponse({
+    description: 'Not Admin/SuperAdmin and did not prepare the report',
+  })
   @ApiNotFoundResponse({ description: 'Not found' })
-  getChallengeOpportunity(@Param('id', ParseUUIDPipe) id: string) {
-    return this.service.findOne(id);
+  getChallengeOpportunity(
+    @Param('id', ParseUUIDPipe) id: string,
+    @CurrentUser() user: JwtPayload,
+  ) {
+    return this.service.findOne(id, user);
   }
 
   @Post()

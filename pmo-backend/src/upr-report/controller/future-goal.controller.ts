@@ -54,9 +54,15 @@ export class FutureGoalController {
   })
   @ApiOkResponse({ type: [FutureGoalResponseDto] })
   @ApiBadRequestResponse({ description: 'report_id missing or not a UUID' })
+  @ApiForbiddenResponse({
+    description: 'Not Admin/SuperAdmin and did not prepare the report',
+  })
   @ApiNotFoundResponse({ description: 'Report not found' })
-  getFutureGoals(@Query() query: QueryFutureGoalDto) {
-    return this.service.findByReport(query);
+  getFutureGoals(
+    @Query() query: QueryFutureGoalDto,
+    @CurrentUser() user: JwtPayload,
+  ) {
+    return this.service.findByReport(query, user);
   }
 
   @Get(':id')
@@ -64,9 +70,15 @@ export class FutureGoalController {
   @ApiOperation({ summary: 'Get specific UPR future goal' })
   @ApiParam({ name: 'id', description: 'UPR future goal id' })
   @ApiOkResponse({ type: FutureGoalResponseDto })
+  @ApiForbiddenResponse({
+    description: 'Not Admin/SuperAdmin and did not prepare the report',
+  })
   @ApiNotFoundResponse({ description: 'Future goal not found' })
-  getFutureGoal(@Param('id', ParseUUIDPipe) id: string) {
-    return this.service.findOne(id);
+  getFutureGoal(
+    @Param('id', ParseUUIDPipe) id: string,
+    @CurrentUser() user: JwtPayload,
+  ) {
+    return this.service.findOne(id, user);
   }
 
   @Post()

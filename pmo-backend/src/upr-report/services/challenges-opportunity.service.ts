@@ -16,7 +16,10 @@ import {
   UpdateChallengeOpportunityDto,
 } from '../dto';
 import { JwtPayload } from '../../common/interfaces';
-import { findModifiableReport } from '../utils/upr-report-access';
+import {
+  findModifiableReport,
+  findViewableReport,
+} from '../utils/upr-report-access';
 import { moveToPosition, reorderByIds } from '../utils/sort-order';
 import { ChallengeOpportunityType } from '../enums';
 
@@ -40,11 +43,10 @@ export class ChallengesOpportunityService {
    */
   async findByReport(
     query: QueryChallengeOpportunityDto,
+    user: JwtPayload,
   ): Promise<ChallengeOpportunityResponseDto[]> {
-    const reportExists = await this.uprRepo.count({ id: query.report_id });
-    if (!reportExists) {
-      throw new NotFoundException(`UPR report ${query.report_id} not found`);
-    }
+    // 404 if the report is missing or deleted, 403 if the user may not view it.
+    await findViewableReport(this.uprRepo, query.report_id, user);
 
     const items = await this.itemRepo.findByReport(
       query.report_id,
@@ -54,10 +56,13 @@ export class ChallengesOpportunityService {
   }
 
   /** One challenge or opportunity by id. Soft-deleted ones are a 404. */
-  async findOne(id: string): Promise<ChallengeOpportunityResponseDto> {
-    return ChallengeOpportunityResponseDto.fromEntity(
-      await this.findEntity(id),
-    );
+  async findOne(
+    id: string,
+    user: JwtPayload,
+  ): Promise<ChallengeOpportunityResponseDto> {
+    const item = await this.findEntity(id);
+    await findViewableReport(this.uprRepo, item.report.id, user);
+    return ChallengeOpportunityResponseDto.fromEntity(item);
   }
 
   /** Add one to a report, at the end of its list unless sort_order is given. */
