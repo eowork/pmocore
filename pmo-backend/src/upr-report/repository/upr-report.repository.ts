@@ -2,6 +2,7 @@ import { EntityRepository } from '@mikro-orm/postgresql';
 import { QueryOrder, type FilterQuery } from '@mikro-orm/core';
 import type { UPRReport } from '../../database/entities/upr-report.entity';
 import type { QueryUprReportDto } from '../dto';
+import type { UprStatus } from '../enums';
 
 // Escapes the LIKE wildcards so a search for "50%" matches the literal text.
 function escapeLike(value: string): string {
@@ -10,10 +11,14 @@ function escapeLike(value: string): string {
 
 export interface FindAllUprReportOptions {
   /**
-   * When set, only reports prepared by this user are returned. The caller owns the policy
-   * decision (who may see everything); the repository only applies the restriction.
+   * Who is listing. Their own reports are always included; other users' reports only when
+   * their status is in othersVisibleStatuses (none if empty). The caller owns the policy
+   * decision; the repository only applies it.
    */
-  preparedById?: string;
+  viewer: {
+    userId: string;
+    othersVisibleStatuses: readonly UprStatus[];
+  };
 }
 
 export class UprReportRepository extends EntityRepository<UPRReport> {
@@ -26,7 +31,7 @@ export class UprReportRepository extends EntityRepository<UPRReport> {
    */
   async findAllPaginated(
     query: QueryUprReportDto,
-    options: FindAllUprReportOptions = {},
+    options: FindAllUprReportOptions,
   ): Promise<[UPRReport[], number]> {
     const {
       page = 1,
@@ -39,8 +44,19 @@ export class UprReportRepository extends EntityRepository<UPRReport> {
       office_name,
     } = query;
 
-    const where: FilterQuery<UPRReport> = {};
-    if (options.preparedById) where.prepared_by = options.preparedById;
+    const { userId, othersVisibleStatuses } = options.viewer;
+
+    // Visibility: own reports in any status, OR other users' reports in an allowed status.
+    // The other filters below are ANDed with it.
+    const where: FilterQuery<UPRReport> =
+      othersVisibleStatuses.length > 0
+        ? {
+            $or: [
+              { prepared_by: userId },
+              { status: { $in: [...othersVisibleStatuses] } },
+            ],
+          }
+        : { prepared_by: userId };
     if (status) where.status = status;
     if (fiscal_year !== undefined) where.fiscal_year = fiscal_year;
     if (quarter !== undefined) where.quarter = quarter;

@@ -33,9 +33,9 @@ import {
 import { UprReportRepository } from '../repository/upr-report.repository';
 import { JwtPayload } from '../../common/interfaces';
 import {
-  canViewAllReports,
   findModifiableReport,
   findViewableReport,
+  othersVisibleStatuses,
 } from '../utils/upr-report-access';
 
 // The report fields a PUT may change. Anything else on the entity (status, prepared_by,
@@ -78,9 +78,10 @@ export class MeReportService {
   /**
    * List UPR reports, one page at a time.
    *
-   * Admin and SuperAdmin see every report; anyone else sees only the reports they prepared.
-   * The restriction is applied in the query, so total and totalPages count only what the
-   * user may see.
+   * Everyone sees the reports they prepared, in any status. Admin and SuperAdmin also see
+   * other users' reports that are SUBMITTED, UNDER_REVIEW or APPROVED. The rule is applied in the query,
+   * so total and totalPages count only what the user may see, and the status filter in the
+   * query string can only narrow it further.
    *
    * The repository does the querying and returns entities. This method maps them to
    * UprReportResponseDto so the API never exposes the entity (or the preparer's whole user
@@ -93,7 +94,12 @@ export class MeReportService {
     const { page = 1, limit = 20 } = query;
     const [reports, total] = await this.uprReportRepository.findAllPaginated(
       query,
-      { preparedById: canViewAllReports(user) ? undefined : user.sub },
+      {
+        viewer: {
+          userId: user.sub,
+          othersVisibleStatuses: othersVisibleStatuses(user),
+        },
+      },
     );
 
     return createPaginatedResponse(
@@ -105,8 +111,9 @@ export class MeReportService {
   }
 
   /**
-   * One UPR report by id, with its preparer. Admin/SuperAdmin may read any report; anyone
-   * else only one they prepared (403).
+   * One UPR report by id, with its preparer. Its preparer may always read it; Admin and
+   * SuperAdmin may read other users' reports only when SUBMITTED, UNDER_REVIEW or APPROVED (403
+   * otherwise).
    *
    * Soft-deleted reports are hidden by the notDeleted filter, so they are a 404.
    */
@@ -300,7 +307,7 @@ export class MeReportService {
    * plain list that has to come back in its own `sort_order` — the order the rows carry is the
    * order they were given on the form, and it is what the printed table has to show.
    *
-   * Same read rule as findOne: Admin/SuperAdmin any report, anyone else only their own.
+   * Same read rule as findOne.
    */
   async generateReport(
     reportId: string,
