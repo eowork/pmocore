@@ -19,23 +19,25 @@ const props = withDefaults(defineProps<{
   noun: string
   placeholder?: string
   emptyHint?: string
+  initial?: TextItem[] | null
 }>(), {
   itemType: undefined,
   subtitle: '',
   color: 'primary',
   placeholder: '',
   emptyHint: '',
+  initial: null,
 })
 const emit = defineEmits<{ count: [n: number] }>()
 
-const { items, loading, busyId, load, save, remove, move } = useUprSection<TextItem>(
+const { items, loading, busyId, init, save, remove, move } = useUprSection<TextItem>(
   props.section,
   () => props.reportId,
   props.itemType ? { item_type: props.itemType } : {},
 )
 
-watch(items, v => emit('count', v.length))
-onMounted(load)
+watch(items, v => emit('count', v.length), { immediate: true })
+onMounted(() => init(props.initial))
 
 const dialog = ref(false)
 const saving = ref(false)

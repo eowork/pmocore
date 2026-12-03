@@ -2,14 +2,14 @@
 /** UPR Part — Initiatives / Activities Conducted (title, date, description, Drive link). */
 import type { UprInitiative } from '~/composables/useUpr'
 
-const props = defineProps<{ reportId: string; editable: boolean }>()
+const props = defineProps<{ reportId: string; editable: boolean; initial?: UprInitiative[] | null }>()
 const emit = defineEmits<{ count: [n: number] }>()
 
-const { items, loading, busyId, load, save, remove, move } =
+const { items, loading, busyId, init, save, remove, move } =
   useUprSection<UprInitiative>('initiatives', () => props.reportId)
 
-watch(items, v => emit('count', v.length))
-onMounted(load)
+watch(items, v => emit('count', v.length), { immediate: true })
+onMounted(() => init(props.initial))
 
 const dialog = ref(false)
 const saving = ref(false)

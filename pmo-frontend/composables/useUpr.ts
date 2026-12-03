@@ -92,7 +92,16 @@ export interface UprFutureGoal {
   sort_order: number
 }
 
-export type UprSection = 'initiatives' | 'best-practices' | 'challenges-opportunities' | 'future-goals'
+/** GET /upr-report/:id/full — challenges and opportunities come pre-split. */
+export interface UprReportFull extends UprReport {
+  initiatives: UprInitiative[]
+  best_practices: UprBestPractice[]
+  challenges: UprChallengeOpportunity[]
+  opportunities: UprChallengeOpportunity[]
+  future_goals: UprFutureGoal[]
+}
+
+export type UprSection ='initiatives' | 'best-practices' | 'challenges-opportunities' | 'future-goals'
 
 export const UPR_STATUS_META: Record<UprStatus, { label: string; color: string; icon: string }> = {
   DRAFT: { label: 'Draft', color: 'grey', icon: 'mdi-pencil-outline' },
@@ -136,18 +145,21 @@ export function useUpr() {
   const listReports = (query: UprReportQuery = {}) =>
     api.get<Paginated<UprReport>>(`/api/upr-report${qs(query as Record<string, unknown>)}`)
 
-  // There is no GET /upr-report/:id yet, so a single report is read from the list
-  // endpoint. Section endpoints 404 on an unknown report, which the detail page also uses.
-  async function getReport(id: string): Promise<UprReport | null> {
-    let page = 1
-    for (;;) {
-      const res = await listReports({ page, limit: 100 })
-      const hit = res.data.find(r => r.id === id)
-      if (hit) return hit
-      if (page >= (res.meta?.totalPages ?? 1)) return null
-      page++
+  // Both resolve to null on 404 (unknown or soft-deleted report); other errors propagate.
+  async function nullOn404<T>(p: Promise<T>): Promise<T | null> {
+    try {
+      return await p
+    } catch (err: any) {
+      if (err?.statusCode === 404) return null
+      throw err
     }
   }
+
+  /** Report header only — GET /upr-report/:id. */
+  const getReport = (id: string) => nullOn404(api.get<UprReport>(`/api/upr-report/${id}`))
+
+  /** Report header plus every section in form order — GET /upr-report/:id/full. */
+  const getFullReport = (id: string) => nullOn404(api.get<UprReportFull>(`/api/upr-report/${id}/full`))
 
   const createReport = (input: UprReportInput) => api.post<UprReport>('/api/upr-report', input)
   const updateReport = (id: string, input: Partial<UprReportInput>) =>
@@ -188,6 +200,7 @@ export function useUpr() {
     listSection,
     listReports,
     getReport,
+    getFullReport,
     createReport,
     updateReport,
     deleteReport,
@@ -227,6 +240,17 @@ export function useUprSection<T extends { id: string; sort_order: number }>(
     } finally {
       loading.value = false
     }
+  }
+
+  /** Uses rows already fetched (e.g. from GET /upr-report/:id/full) instead of a request. */
+  function seed(rows: T[]) {
+    items.value = [...rows].sort((a, b) => a.sort_order - b.sort_order)
+  }
+
+  /** Seeds when initial rows were provided, otherwise fetches the section. */
+  function init(initial?: T[] | null) {
+    if (initial) seed(initial)
+    else load()
   }
 
   async function save(body: Record<string, unknown>, id?: string | null): Promise<boolean> {
@@ -277,5 +301,5 @@ export function useUprSection<T extends { id: string; sort_order: number }>(
     }
   }
 
-  return { items, loading, busyId, load, save, remove, move }
+  return { items, loading, busyId, load, seed, init, save, remove, move }
 }
