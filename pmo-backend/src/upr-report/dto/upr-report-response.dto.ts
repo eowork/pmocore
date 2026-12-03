@@ -1,10 +1,14 @@
 import { ApiProperty, ApiPropertyOptional } from '@nestjs/swagger';
 import { wrap } from '@mikro-orm/core';
 import type { UPRReport } from '../../database/entities/upr-report.entity';
+import type { User } from '../../database/entities/user.entity';
 import { UprStatus } from '../enums';
 
-/** The preparer as the list shows it. Only public fields; never the whole User row. */
-export class UprReportPreparedByDto {
+/**
+ * A user linked to a report (creator, preparer or approver). Only public fields; never the
+ * whole User row.
+ */
+export class UprReportUserDto {
   @ApiProperty({ format: 'uuid' })
   id!: string;
 
@@ -16,6 +20,20 @@ export class UprReportPreparedByDto {
 
   @ApiPropertyOptional()
   email?: string;
+
+  /**
+   * If the user row was not loaded (not populated, or soft-deleted and filtered out), only
+   * its id is returned.
+   */
+  static fromUser(user: User): UprReportUserDto {
+    const loaded = wrap(user).isInitialized();
+    return {
+      id: user.id,
+      first_name: loaded ? user.firstName : undefined,
+      last_name: loaded ? user.lastName : undefined,
+      email: loaded ? user.email : undefined,
+    };
+  }
 }
 
 /** One UPR report row in the API response. */
@@ -41,8 +59,21 @@ export class UprReportResponseDto {
   @ApiProperty({ enum: UprStatus })
   status!: UprStatus;
 
-  @ApiProperty({ type: UprReportPreparedByDto })
-  prepared_by!: UprReportPreparedByDto;
+  @ApiProperty({
+    type: UprReportUserDto,
+    description: 'The account that created (owns) the report',
+  })
+  created_by!: UprReportUserDto;
+
+  @ApiProperty({ type: UprReportUserDto, description: 'The preparer' })
+  prepared_by!: UprReportUserDto;
+
+  @ApiPropertyOptional({
+    type: UprReportUserDto,
+    nullable: true,
+    description: 'The user who approves the report; null if none is assigned',
+  })
+  approved_by!: UprReportUserDto | null;
 
   @ApiProperty()
   created_at!: Date;
@@ -53,13 +84,10 @@ export class UprReportResponseDto {
   /**
    * Maps an entity to the response shape.
    *
-   * prepared_by is populated by the repository. If the user row could not be loaded (for
-   * example it was soft-deleted and filtered out), only its id is returned.
+   * Users that were not populated come back with their id only (see
+   * UprReportUserDto.fromUser).
    */
   static fromEntity(report: UPRReport): UprReportResponseDto {
-    const user = report.prepared_by;
-    const userLoaded = !!user && wrap(user).isInitialized();
-
     return {
       id: report.id,
       office_name: report.office_name,
@@ -68,12 +96,11 @@ export class UprReportResponseDto {
       unit_office_profile: report.unit_office_profile,
       quality_objective: report.quality_objective,
       status: report.status,
-      prepared_by: {
-        id: user?.id,
-        first_name: userLoaded ? user.firstName : undefined,
-        last_name: userLoaded ? user.lastName : undefined,
-        email: userLoaded ? user.email : undefined,
-      },
+      created_by: UprReportUserDto.fromUser(report.created_by),
+      prepared_by: UprReportUserDto.fromUser(report.prepared_by),
+      approved_by: report.approved_by
+        ? UprReportUserDto.fromUser(report.approved_by)
+        : null,
       created_at: report.created_at,
       updated_at: report.updated_at ?? null,
     };

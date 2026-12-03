@@ -4,6 +4,7 @@ import {
   IsInt,
   IsNotEmpty,
   IsString,
+  IsUUID,
   Max,
   MaxLength,
   Min,
@@ -17,8 +18,12 @@ const trim = ({ value }: { value: unknown }) =>
 /**
  * Body for POST /upr-report.
  *
- * Only the report header. status always starts as DRAFT and prepared_by is the signed-in
+ * Only the report header. status always starts as DRAFT and created_by is the signed-in
  * user, so neither is accepted from the client.
+ *
+ * prepared_by and approved_by are user ids. The preparer can see the report; the approver is
+ * the one allowed to approve it. Both must be existing, active users, and the approver must
+ * be a different user from the preparer and from the creator (no self-approval).
  */
 export class CreateUprReportDto {
   @ApiProperty({ maxLength: 150, example: 'Project Management Office' })
@@ -53,4 +58,12 @@ export class CreateUprReportDto {
   @IsString()
   @IsNotEmpty()
   quality_objective!: string;
+
+  @ApiProperty({ format: 'uuid', description: 'User id of the preparer' })
+  @IsUUID()
+  prepared_by!: string;
+
+  @ApiProperty({ format: 'uuid', description: 'User id of the approver' })
+  @IsUUID()
+  approved_by!: string;
 }

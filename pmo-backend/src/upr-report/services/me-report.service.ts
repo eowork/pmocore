@@ -39,13 +39,15 @@ import {
 } from '../utils/upr-status-workflow';
 import { JwtPayload } from '../../common/interfaces';
 import {
+  APPROVER_VISIBLE_UPR_STATUSES,
   assertCanViewReport,
   findModifiableReport,
   findViewableReport,
   othersVisibleStatuses,
 } from '../utils/upr-report-access';
+import { UPR_REPORT_USERS } from '../utils/upr-report-users';
 
-// The report fields a PUT may change. Anything else on the entity (status, prepared_by,
+// The report fields a PUT may change. Anything else on the entity (status, created_by,
 // timestamps) is never copied from the request.
 const UPDATABLE_FIELDS = [
   'office_name',
@@ -53,6 +55,7 @@ const UPDATABLE_FIELDS = [
   'quarter',
   'unit_office_profile',
   'quality_objective',
+  'prepared_by',
 ] as const satisfies readonly (keyof UpdateUprReportDto & keyof UPRReport)[];
 
 /** One AcroForm field as the inspection endpoint reports it. */
@@ -85,10 +88,14 @@ export class MeReportService {
   /**
    * List UPR reports, one page at a time.
    *
-   * Everyone sees the reports they prepared, in any status. Admin and SuperAdmin also see
-   * other users' reports that are SUBMITTED, UNDER_REVIEW or APPROVED. The rule is applied in the query,
-   * so total and totalPages count only what the user may see, and the status filter in the
-   * query string can only narrow it further.
+   * A report is listed when the signed-in user:
+   *   1. created it (created_by), in any status;
+   *   2. is its preparer (prepared_by), in any status;
+   *   3. is its approver (approved_by) and it is SUBMITTED, UNDER_REVIEW or APPROVED;
+   *   4. is an Admin or SuperAdmin and it is APPROVED.
+   * The rule is applied in the query, so total and
+   * totalPages count only what the user may see, and the status filter in the query string
+   * can only narrow it further. assertCanViewReport applies the same rule to one report.
    *
    * The repository does the querying and returns entities. This method maps them to
    * UprReportResponseDto so the API never exposes the entity (or the preparer's whole user
@@ -104,6 +111,7 @@ export class MeReportService {
       {
         viewer: {
           userId: user.sub,
+          approverVisibleStatuses: APPROVER_VISIBLE_UPR_STATUSES,
           othersVisibleStatuses: othersVisibleStatuses(user),
         },
       },
@@ -118,9 +126,9 @@ export class MeReportService {
   }
 
   /**
-   * One UPR report by id, with its preparer. Its preparer may always read it; Admin and
-   * SuperAdmin may read other users' reports only when SUBMITTED, UNDER_REVIEW or APPROVED (403
-   * otherwise).
+   * One UPR report by id, with its users. Same rule as findAll: its creator and preparer
+   * always; its approver once SUBMITTED, UNDER_REVIEW or APPROVED; Admin and SuperAdmin once
+   * APPROVED (403 otherwise).
    *
    * Soft-deleted reports are hidden by the notDeleted filter, so they are a 404.
    */
@@ -129,9 +137,12 @@ export class MeReportService {
     user: JwtPayload,
   ): Promise<UprReportResponseDto> {
     return UprReportResponseDto.fromEntity(
-      await findViewableReport(this.uprReportRepository, reportId, user, [
-        'prepared_by',
-      ]),
+      await findViewableReport(
+        this.uprReportRepository,
+        reportId,
+        user,
+        UPR_REPORT_USERS,
+      ),
     );
   }
 
@@ -151,7 +162,7 @@ export class MeReportService {
       this.uprReportRepository,
       reportId,
       user,
-      ['prepared_by'],
+      UPR_REPORT_USERS,
     );
     const em = this.uprReportRepository.getEntityManager();
 
@@ -179,19 +190,50 @@ export class MeReportService {
    * Create a UPR report header for the signed-in user.
    *
    * Everything goes through the repository's own EntityManager. The report starts as DRAFT
-   * and prepared_by is the caller, never a value from the request body.
+   * and created_by is the caller, never a value from the request body.
+   *
+   * prepared_by and approved_by come from the body and must be existing, active users
+   * (400 otherwise). The approver may not be the preparer or the creator (400), so nobody
+   * approves their own report.
    */
   async create(
     dto: CreateUprReportDto,
-    preparedById: string,
+    createdById: string,
   ): Promise<UprReportResponseDto> {
     const em = this.uprReportRepository.getEntityManager();
 
     // Loading the user (rather than em.getReference) both checks it exists and gives the
-    // response the preparer's name without a second query after the insert.
-    const preparedBy = await em.findOne(User, { id: preparedById });
+    // response the creator's name without a second query after the insert.
+    const createdBy = await em.findOne(User, { id: createdById });
+    if (!createdBy) {
+      throw new NotFoundException(`User ${createdById} not found`);
+    }
+
+    if (
+      dto.approved_by === dto.prepared_by ||
+      dto.approved_by === createdById
+    ) {
+      throw new BadRequestException(
+        'The approver must be a different user from the preparer and the creator',
+      );
+    }
+
+    // One query for both users. The notDeleted filter leaves out soft-deleted accounts.
+    const assigned = await em.find(User, {
+      id: { $in: [dto.prepared_by, dto.approved_by] },
+      isActive: true,
+    });
+    const preparedBy = assigned.find((u) => u.id === dto.prepared_by);
+    const approvedBy = assigned.find((u) => u.id === dto.approved_by);
     if (!preparedBy) {
-      throw new NotFoundException(`User ${preparedById} not found`);
+      throw new BadRequestException(
+        `prepared_by: user ${dto.prepared_by} does not exist or is inactive`,
+      );
+    }
+    if (!approvedBy) {
+      throw new BadRequestException(
+        `approved_by: user ${dto.approved_by} does not exist or is inactive`,
+      );
     }
 
     const report = this.uprReportRepository.create({
@@ -201,7 +243,9 @@ export class MeReportService {
       unit_office_profile: dto.unit_office_profile,
       quality_objective: dto.quality_objective,
       status: UprStatus.DRAFT,
+      created_by: createdBy,
       prepared_by: preparedBy,
+      approved_by: approvedBy,
     });
 
     // The creation is the first history entry (null -> DRAFT). Both rows are written in the
@@ -209,7 +253,7 @@ export class MeReportService {
     const created = em.create(UprReportStatusHistory, {
       report,
       to_status: UprStatus.DRAFT,
-      changed_by: preparedBy,
+      changed_by: createdBy,
     });
 
     // persist() queues the inserts; flushReport() writes them.
@@ -230,13 +274,13 @@ export class MeReportService {
     dto: UpdateUprReportDto,
     user: JwtPayload,
   ): Promise<UprReportResponseDto> {
-    // 404 / 403 / 409 from the shared UPR access rules. prepared_by is populated for the
-    // response body.
+    // 404 / 403 / 409 from the shared UPR access rules. The report's users are populated for
+    // the response body.
     const report = await findModifiableReport(
       this.uprReportRepository,
       reportId,
       user,
-      ['prepared_by'],
+      UPR_REPORT_USERS,
     );
 
     // Copy only the updatable fields the client actually sent.
@@ -303,7 +347,10 @@ export class MeReportService {
    * utils/upr-status-workflow.ts.
    *
    * The status change and its history entry are written in one transaction: either both
-   * are saved or neither is.
+   * are saved or neither is. start-review, approve and return may only be done by the
+   * report's assigned approver (approved_by), checked in assertCanTransition; an admin role
+   * is not enough. The approver is assigned when the report is created, so approving only
+   * changes the status.
    *
    * 404 if the report is missing or soft-deleted, 403 / 409 from assertCanTransition, and
    * 409 if another request changed the status between the check and the update.
@@ -312,15 +359,16 @@ export class MeReportService {
     reportId: string,
     action: UprStatusAction,
     user: JwtPayload,
-    remarks?: string,
+    input: { remarks?: string } = {},
   ): Promise<UprReportResponseDto> {
+    const { remarks } = input;
     return this.uprReportRepository
       .getEntityManager()
       .transactional(async (em) => {
         const reportRepo = em.getRepository(UPRReport);
         const report = await reportRepo.findOne(
           { id: reportId },
-          { populate: ['prepared_by'] },
+          { populate: [...UPR_REPORT_USERS] },
         );
         if (!report) {
           throw new NotFoundException(`UPR report ${reportId} not found`);
@@ -352,7 +400,7 @@ export class MeReportService {
         // The status update bypassed the identity map, so reload the row to return its new
         // state. transactional() flushes the history entry and commits after this returns.
         const updated = await em.refreshOrFail(report, {
-          populate: ['prepared_by'],
+          populate: [...UPR_REPORT_USERS],
         });
         return UprReportResponseDto.fromEntity(updated);
       });
@@ -410,7 +458,7 @@ export class MeReportService {
       this.uprReportRepository,
       reportId,
       user,
-      ['prepared_by'],
+      UPR_REPORT_USERS,
     );
 
     const where = { report: basic_information };

@@ -12,7 +12,11 @@ const props = defineProps<{
   /** Report parts with at least one entry, shown as a warning before submitting. */
   filledParts?: number
 }>()
-const emit = defineEmits<{ done: [report: UprReport] }>()
+const emit = defineEmits<{
+  done: [report: UprReport]
+  /** 409: the status changed since the page loaded (e.g. another reviewer acted first). */
+  conflict: []
+}>()
 const open = defineModel<boolean>({ default: false })
 
 const upr = useUpr()
@@ -89,11 +93,20 @@ async function confirm() {
   if (!valid) return
   saving.value = true
   try {
-    const updated = await upr.changeStatus(props.report.id, props.action, remarks.value.trim() || undefined)
+    const updated = await upr.changeStatus(props.report.id, props.action, {
+      remarks: remarks.value.trim() || undefined,
+    })
     toast.success(meta.value!.success)
     emit('done', updated)
     open.value = false
   } catch (err: any) {
+    if (err?.statusCode === 409) {
+      // The action no longer applies; close and let the page show the report as it now is.
+      toast.warning('This report was changed by someone else. Showing its latest status.')
+      emit('conflict')
+      open.value = false
+      return
+    }
     toast.error(err?.message || 'Failed to update report status')
   } finally {
     saving.value = false
