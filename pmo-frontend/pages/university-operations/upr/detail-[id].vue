@@ -71,10 +71,7 @@ async function loadReport() {
   } finally {
     loading.value = false
   }
-  if (report.value) {
-    await autoStartReview()
-    loadHistory()
-  }
+  if (report.value) loadHistory()
 }
 
 // ── Review workflow ─────────────────────────────────────────────────
@@ -100,23 +97,6 @@ const latestReturn = computed(() =>
   [...history.value].reverse().find(e => e.to_status === 'RETURNED') ?? null,
 )
 
-// A reviewer opening a SUBMITTED report starts the review: SUBMITTED -> UNDER_REVIEW, recorded
-// in the history under their name. If another reviewer got there first the API answers 409
-// and the page simply shows the report as it now is.
-async function autoStartReview() {
-  if (!report.value || !actions.value.includes('start-review')) return
-  try {
-    report.value = await upr.changeStatus(report.value.id, 'start-review')
-    toast.info('Review started — this report is now under your review')
-  } catch (err: any) {
-    if (err?.statusCode === 409) {
-      report.value = (await upr.getReport(reportId.value).catch(() => null)) ?? report.value
-    } else {
-      toast.error(err?.message || 'Could not start the review')
-    }
-  }
-}
-
 const actionDialog = ref(false)
 const pendingAction = ref<UprStatusAction | null>(null)
 function openAction(action: UprStatusAction) {
@@ -125,6 +105,22 @@ function openAction(action: UprStatusAction) {
 }
 function onStatusChanged(updated: UprReport) {
   report.value = { ...report.value!, ...updated }
+  loadHistory()
+}
+// 409 from a workflow action: someone else changed the status first (e.g. another reviewer
+// started the review). Re-read the header so the buttons and notices match the new status.
+async function onStatusConflict() {
+  try {
+    const fresh = await upr.getReport(reportId.value)
+    if (fresh) report.value = fresh
+    else notFound.value = true
+  } catch (err: any) {
+    // e.g. 403: the report is no longer visible to this user in its new status.
+    if (err?.statusCode === 403) {
+      forbidden.value = true
+      notFound.value = true
+    }
+  }
   loadHistory()
 }
 
@@ -295,9 +291,34 @@ onMounted(() => {
     </v-card>
 
     <template v-else-if="report">
+      <!-- Reviewer: submitted report waiting for someone to start the review -->
+      <v-alert
+        v-if="actions.includes('start-review')"
+        type="info"
+        variant="tonal"
+        density="compact"
+        icon="mdi-clipboard-search-outline"
+        class="mb-4"
+      >
+        <div class="d-flex flex-wrap align-center ga-2">
+          <span class="flex-grow-1">
+            {{ preparedByName(report) }} submitted this report for review. Start the review to
+            approve it or return it for revision.
+          </span>
+          <v-btn
+            color="orange"
+            size="small"
+            variant="flat"
+            prepend-icon="mdi-clipboard-search-outline"
+            @click="openAction('start-review')"
+          >
+            Start Review
+          </v-btn>
+        </div>
+      </v-alert>
       <!-- Reviewer notice -->
       <v-alert
-        v-if="isReviewer && report.status === 'UNDER_REVIEW'"
+        v-else-if="isReviewer && report.status === 'UNDER_REVIEW'"
         type="info"
         variant="tonal"
         density="compact"
@@ -523,6 +544,7 @@ onMounted(() => {
       :action="pendingAction"
       :filled-parts="completedParts"
       @done="onStatusChanged"
+      @conflict="onStatusConflict"
     />
 
     <!-- Edit header -->
