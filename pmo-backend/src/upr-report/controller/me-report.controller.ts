@@ -113,10 +113,17 @@ export class MeReportController {
 
   @Get()
   @Roles('Admin', 'Staff')
-  @ApiOperation({ summary: 'List UPR reports (paginated)' })
+  @ApiOperation({
+    summary: 'List UPR reports (paginated)',
+    description:
+      'Admin and SuperAdmin see every report; other users only the reports they prepared.',
+  })
   @ApiOkResponse({ type: UprReportListResponseDto })
-  getAllUprReport(@Query() query: QueryUprReportDto) {
-    return this.service.findAll(query);
+  getAllUprReport(
+    @Query() query: QueryUprReportDto,
+    @CurrentUser() user: JwtPayload,
+  ) {
+    return this.service.findAll(query, user);
   }
 
   // Declared after the static GET routes (test-generate) so they are matched first.
@@ -125,9 +132,15 @@ export class MeReportController {
   @ApiOperation({ summary: 'Get specific UPR report' })
   @ApiParam({ name: 'id', description: 'UPR Report Id' })
   @ApiOkResponse({ type: UprReportResponseDto })
+  @ApiForbiddenResponse({
+    description: 'Not Admin/SuperAdmin and did not prepare this report',
+  })
   @ApiNotFoundResponse({ description: 'Report not found' })
-  getUprReport(@Param('id', ParseUUIDPipe) id: string) {
-    return this.service.findOne(id);
+  getUprReport(
+    @Param('id', ParseUUIDPipe) id: string,
+    @CurrentUser() user: JwtPayload,
+  ) {
+    return this.service.findOne(id, user);
   }
 
   @Get(':id/full')
@@ -139,9 +152,15 @@ export class MeReportController {
   })
   @ApiParam({ name: 'id', description: 'UPR Report Id' })
   @ApiOkResponse({ type: UprReportFullResponseDto })
+  @ApiForbiddenResponse({
+    description: 'Not Admin/SuperAdmin and did not prepare this report',
+  })
   @ApiNotFoundResponse({ description: 'Report not found' })
-  getUprReportFull(@Param('id', ParseUUIDPipe) id: string) {
-    return this.service.findFull(id);
+  getUprReportFull(
+    @Param('id', ParseUUIDPipe) id: string,
+    @CurrentUser() user: JwtPayload,
+  ) {
+    return this.service.findFull(id, user);
   }
 
   @Post()

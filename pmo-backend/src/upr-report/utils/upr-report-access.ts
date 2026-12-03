@@ -9,17 +9,41 @@ import type { UprReportRepository } from '../repository/upr-report.repository';
 import { UprStatus } from '../enums';
 
 /**
- * Write-access rules for a UPR report and everything that belongs to it (initiatives,
+ * Access rules for a UPR report and everything that belongs to it (initiatives,
  * best practices, challenges/opportunities, future goals and attachments).
  *
- * A change to any section is a change to the report, so every service checks the parent
- * report with these helpers instead of repeating the rules:
+ * Every service checks the parent report with these helpers instead of repeating the rules.
  *
+ * Read:
+ *   - Admin, SuperAdmin (role or is_superadmin flag) see every report.
+ *   - Everyone else sees only the reports they prepared.                        -> 403
+ *
+ * Write (a change to any section is a change to the report):
  *   1. Only the user who prepared the report (prepared_by) may change it.        -> 403
  *   2. Only while the report is DRAFT or RETURNED; after submission it is locked. -> 409
- *
- * Reading is not restricted here.
  */
+
+// Roles that may read every UPR report, not just their own. Spelled as in the JWT roles
+// claim (the same names the @Roles decorators use).
+export const UPR_FULL_READ_ROLES: readonly string[] = ['SuperAdmin', 'Admin'];
+
+/** True when the user may read every report: superadmin flag, or a full-read role. */
+export function canViewAllReports(user: JwtPayload): boolean {
+  return (
+    user.is_superadmin === true ||
+    (user.roles ?? []).some((role) => UPR_FULL_READ_ROLES.includes(role))
+  );
+}
+
+/** 403 unless the user may read this report: full-read access, or they prepared it. */
+export function assertCanViewReport(report: UPRReport, user: JwtPayload): void {
+  if (canViewAllReports(user)) return;
+
+  // prepared_by.id is the foreign key value; no populate is needed for this check.
+  if (report.prepared_by?.id !== user.sub) {
+    throw new ForbiddenException('You can only view UPR reports you prepared');
+  }
+}
 
 // A report can only be changed while it is with its preparer. Once submitted it is locked
 // until a reviewer returns it.

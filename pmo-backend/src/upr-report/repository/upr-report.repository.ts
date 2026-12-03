@@ -8,6 +8,14 @@ function escapeLike(value: string): string {
   return value.replace(/[\\%_]/g, (char) => `\\${char}`);
 }
 
+export interface FindAllUprReportOptions {
+  /**
+   * When set, only reports prepared by this user are returned. The caller owns the policy
+   * decision (who may see everything); the repository only applies the restriction.
+   */
+  preparedById?: string;
+}
+
 export class UprReportRepository extends EntityRepository<UPRReport> {
   /**
    * One page of UPR reports plus the total match count, for pagination.
@@ -18,6 +26,7 @@ export class UprReportRepository extends EntityRepository<UPRReport> {
    */
   async findAllPaginated(
     query: QueryUprReportDto,
+    options: FindAllUprReportOptions = {},
   ): Promise<[UPRReport[], number]> {
     const {
       page = 1,
@@ -31,6 +40,7 @@ export class UprReportRepository extends EntityRepository<UPRReport> {
     } = query;
 
     const where: FilterQuery<UPRReport> = {};
+    if (options.preparedById) where.prepared_by = options.preparedById;
     if (status) where.status = status;
     if (fiscal_year !== undefined) where.fiscal_year = fiscal_year;
     if (quarter !== undefined) where.quarter = quarter;
