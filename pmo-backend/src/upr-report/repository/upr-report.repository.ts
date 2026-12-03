@@ -75,4 +75,24 @@ export class UprReportRepository extends EntityRepository<UPRReport> {
       offset: (page - 1) * limit,
     });
   }
+
+  /**
+   * Move a report to status `to`, but only if it is still in one of `from`. A single
+   * conditional UPDATE (WHERE id = ? AND status IN (...)), so when two requests race for the
+   * same report only one succeeds. Returns false when no row matched: the report was
+   * deleted or its status changed since it was read.
+   *
+   * nativeUpdate bypasses the entity's onUpdate hook, so updated_at is set here.
+   */
+  async transitionStatus(
+    id: string,
+    from: readonly UprStatus[],
+    to: UprStatus,
+  ): Promise<boolean> {
+    const affected = await this.nativeUpdate(
+      { id, status: { $in: [...from] } },
+      { status: to, updated_at: new Date() },
+    );
+    return affected > 0;
+  }
 }
