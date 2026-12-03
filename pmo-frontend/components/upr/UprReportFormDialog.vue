@@ -5,6 +5,7 @@
  */
 import type { UprReport, UprReportInput } from '~/composables/useUpr'
 import { QUARTER_OPTIONS } from '~/composables/useUpr'
+import { useFiscalYearStore } from '~/stores/fiscalYear'
 
 const props = defineProps<{
   report?: UprReport | null
@@ -34,8 +35,56 @@ const rules = {
   max150: (v: string) => !v || v.length <= 150 || 'Maximum 150 characters',
 }
 
+// ── Inline fiscal year creation ─────────────────────────────────────
+// POST /university-operations/config/fiscal-years is Admin/SuperAdmin only, so the same rule
+// as the University Operations page decides who sees "Add fiscal year".
+const fiscalYearStore = useFiscalYearStore()
+const { isAdmin, isSuperAdmin, canAdd } = usePermissions()
+const canCreateFiscalYear = computed(() => isSuperAdmin.value || (isAdmin.value && canAdd('operations')))
+
+const fyMenu = ref(false)
+const addingFy = ref(false)
+const creatingFy = ref(false)
+const newFy = ref<number | null>(null)
+const newFyRef = ref()
+
+const fyRules = [
+  (v: number | null) => (v !== null && Number.isInteger(Number(v))) || 'Enter a year',
+  (v: number | null) => (Number(v) >= 2020 && Number(v) <= 2099) || 'Must be between 2020 and 2099',
+  (v: number | null) => !props.fiscalYearOptions.includes(Number(v)) || 'This fiscal year already exists',
+]
+
+function startAddFy() {
+  fyMenu.value = false
+  // Suggest the year after the latest one, or the current year when none exist.
+  const latest = props.fiscalYearOptions.length ? Math.max(...props.fiscalYearOptions) : new Date().getFullYear() - 1
+  newFy.value = latest + 1
+  addingFy.value = true
+  nextTick(() => newFyRef.value?.focus())
+}
+
+async function createFy() {
+  // VTextField.validate() resolves to the list of error messages.
+  const errors: string[] = await newFyRef.value.validate()
+  if (errors.length || newFy.value === null) return
+  const year = Number(newFy.value)
+  creatingFy.value = true
+  try {
+    // Refreshes the shared options (the parent passes them in from this store) and selects it.
+    await fiscalYearStore.createFiscalYear(year)
+    form.fiscal_year = year
+    addingFy.value = false
+    toast.success(`Fiscal year ${year} created`)
+  } catch (err: any) {
+    toast.error(err?.statusCode === 409 ? `Fiscal year ${year} already exists` : err?.message || 'Failed to create fiscal year')
+  } finally {
+    creatingFy.value = false
+  }
+}
+
 watch(open, (val) => {
   if (!val) return
+  addingFy.value = false
   const r = props.report
   form.office_name = r?.office_name ?? ''
   form.fiscal_year = r?.fiscal_year ?? props.defaultFiscalYear ?? new Date().getFullYear()
@@ -46,6 +95,11 @@ watch(open, (val) => {
 })
 
 async function submit() {
+  // The new-year field sits inside the form; settle it first so its rules don't block saving.
+  if (addingFy.value) {
+    toast.info('Create or cancel the new fiscal year first')
+    return
+  }
   const { valid } = await formRef.value.validate()
   if (!valid) return
   saving.value = true
@@ -97,13 +151,27 @@ async function submit() {
             <v-col cols="12" sm="6">
               <v-select
                 v-model="form.fiscal_year"
+                v-model:menu="fyMenu"
                 label="Fiscal Year *"
                 :items="fiscalYearOptions"
                 prepend-inner-icon="mdi-calendar"
                 variant="outlined"
                 density="comfortable"
+                :disabled="addingFy"
                 :rules="[rules.required]"
-              />
+                :hint="canCreateFiscalYear ? '' : 'Year not listed? Ask an Admin to add it.'"
+                :persistent-hint="!canCreateFiscalYear"
+              >
+                <template v-if="canCreateFiscalYear" #append-item>
+                  <v-divider class="my-1" />
+                  <v-list-item
+                    prepend-icon="mdi-calendar-plus"
+                    title="Add fiscal year…"
+                    base-color="success"
+                    @click="startAddFy"
+                  />
+                </template>
+              </v-select>
             </v-col>
             <v-col cols="12" sm="6">
               <v-select
@@ -116,6 +184,39 @@ async function submit() {
                 :rules="[rules.required]"
               />
             </v-col>
+            <!-- Inline "Add fiscal year" (Admin/SuperAdmin) -->
+            <v-expand-transition>
+              <v-col v-if="addingFy" cols="12" class="pt-0">
+                <v-sheet rounded="lg" color="green-lighten-5" class="pa-3">
+                  <div class="text-caption font-weight-medium text-success mb-2">
+                    <v-icon size="small" start>mdi-calendar-plus</v-icon>
+                    New fiscal year — available to every University Operations module
+                  </div>
+                  <div class="d-flex align-start ga-2">
+                    <v-text-field
+                      ref="newFyRef"
+                      v-model.number="newFy"
+                      type="number"
+                      label="Fiscal Year"
+                      min="2020"
+                      max="2099"
+                      density="compact"
+                      variant="outlined"
+                      bg-color="white"
+                      :rules="fyRules"
+                      style="max-width: 200px"
+                      @keydown.enter.prevent="createFy"
+                    />
+                    <v-btn color="success" variant="flat" :loading="creatingFy" class="mt-1" @click="createFy">
+                      Create
+                    </v-btn>
+                    <v-btn variant="text" :disabled="creatingFy" class="mt-1" @click="addingFy = false">
+                      Cancel
+                    </v-btn>
+                  </div>
+                </v-sheet>
+              </v-col>
+            </v-expand-transition>
             <v-col cols="12">
               <v-textarea
                 v-model="form.unit_office_profile"
