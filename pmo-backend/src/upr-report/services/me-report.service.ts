@@ -31,8 +31,13 @@ import {
   UprReportResponseDto,
 } from '../dto';
 import { UprReportRepository } from '../repository/upr-report.repository';
+import {
+  assertCanTransition,
+  UprStatusAction,
+} from '../utils/upr-status-workflow';
 import { JwtPayload } from '../../common/interfaces';
 import {
+  assertCanViewReport,
   findModifiableReport,
   findViewableReport,
   othersVisibleStatuses,
@@ -280,6 +285,50 @@ export class MeReportService {
         await em.nativeUpdate(UprFutureGoal, children, { deletedAt });
         await em.nativeUpdate(UprAttachment, children, { deletedAt });
       });
+  }
+
+  /**
+   * Apply a status workflow action (submit, start-review, approve, return) to a report and
+   * return it in its new state. The rules (who may do it, from which statuses) live in
+   * utils/upr-status-workflow.ts.
+   *
+   * 404 if the report is missing or soft-deleted, 403 / 409 from assertCanTransition, and
+   * 409 if another request changed the status between the check and the update.
+   */
+  async changeStatus(
+    reportId: string,
+    action: UprStatusAction,
+    user: JwtPayload,
+  ): Promise<UprReportResponseDto> {
+    const report = await this.uprReportRepository.findOne(
+      { id: reportId },
+      { populate: ['prepared_by'] },
+    );
+    if (!report) {
+      throw new NotFoundException(`UPR report ${reportId} not found`);
+    }
+
+    // A user who may not even view the report gets the same 403 as on GET, so the
+    // workflow errors below never reveal the status of a report hidden from them.
+    assertCanViewReport(report, user);
+    const { from, to } = assertCanTransition(report, user, action);
+
+    const applied = await this.uprReportRepository.transitionStatus(
+      reportId,
+      from,
+      to,
+    );
+    if (!applied) {
+      throw new ConflictException(
+        'The UPR report changed while this request was being handled; reload it and try again',
+      );
+    }
+
+    // The update bypassed the identity map, so reload the row to return its new state.
+    const updated = await this.uprReportRepository
+      .getEntityManager()
+      .refreshOrFail(report, { populate: ['prepared_by'] });
+    return UprReportResponseDto.fromEntity(updated);
   }
 
   /**

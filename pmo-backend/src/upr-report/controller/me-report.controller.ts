@@ -197,4 +197,107 @@ export class MeReportController {
   ): Promise<void> {
     return this.service.remove(id, user);
   }
+
+  @Post(':id/submit')
+  @Roles('Admin', 'Staff')
+  @HttpCode(HttpStatus.OK)
+  @ApiOperation({
+    summary: 'Submit a UPR report for review (report preparer only)',
+    description:
+      'DRAFT or RETURNED -> SUBMITTED. The report is locked for editing from here on.',
+  })
+  @ApiParam({ name: 'id', description: 'UPR Report Id' })
+  @ApiOkResponse({ type: UprReportResponseDto })
+  @ApiForbiddenResponse({
+    description: 'The current user did not prepare this report',
+  })
+  @ApiNotFoundResponse({ description: 'Report not found' })
+  @ApiConflictResponse({
+    description:
+      'The report is not DRAFT or RETURNED, or it changed during the request',
+  })
+  submitUprReport(
+    @Param('id', ParseUUIDPipe) id: string,
+    @CurrentUser() user: JwtPayload,
+  ) {
+    return this.service.changeStatus(id, 'submit', user);
+  }
+
+  @Post(':id/start-review')
+  @Roles('Admin', 'SuperAdmin')
+  @HttpCode(HttpStatus.OK)
+  @ApiOperation({
+    summary: 'Start reviewing a UPR report (Admin/SuperAdmin)',
+    description:
+      'SUBMITTED -> UNDER_REVIEW. Reviewers cannot review their own report.',
+  })
+  @ApiParam({ name: 'id', description: 'UPR Report Id' })
+  @ApiOkResponse({ type: UprReportResponseDto })
+  @ApiForbiddenResponse({
+    description:
+      'Not an Admin/SuperAdmin, or the reviewer prepared this report',
+  })
+  @ApiNotFoundResponse({ description: 'Report not found' })
+  @ApiConflictResponse({
+    description:
+      'The report is not SUBMITTED, or it changed during the request',
+  })
+  startReviewUprReport(
+    @Param('id', ParseUUIDPipe) id: string,
+    @CurrentUser() user: JwtPayload,
+  ) {
+    return this.service.changeStatus(id, 'start-review', user);
+  }
+
+  @Post(':id/approve')
+  @Roles('Admin', 'SuperAdmin')
+  @HttpCode(HttpStatus.OK)
+  @ApiOperation({
+    summary: 'Approve a UPR report (Admin/SuperAdmin)',
+    description:
+      'UNDER_REVIEW -> APPROVED. Final; an approved report cannot be changed.',
+  })
+  @ApiParam({ name: 'id', description: 'UPR Report Id' })
+  @ApiOkResponse({ type: UprReportResponseDto })
+  @ApiForbiddenResponse({
+    description:
+      'Not an Admin/SuperAdmin, or the reviewer prepared this report',
+  })
+  @ApiNotFoundResponse({ description: 'Report not found' })
+  @ApiConflictResponse({
+    description:
+      'The report is not UNDER_REVIEW, or it changed during the request',
+  })
+  approveUprReport(
+    @Param('id', ParseUUIDPipe) id: string,
+    @CurrentUser() user: JwtPayload,
+  ) {
+    return this.service.changeStatus(id, 'approve', user);
+  }
+
+  @Post(':id/return')
+  @Roles('Admin', 'SuperAdmin')
+  @HttpCode(HttpStatus.OK)
+  @ApiOperation({
+    summary: 'Return a UPR report to its preparer (Admin/SuperAdmin)',
+    description:
+      'UNDER_REVIEW -> RETURNED. The preparer can edit it again and resubmit.',
+  })
+  @ApiParam({ name: 'id', description: 'UPR Report Id' })
+  @ApiOkResponse({ type: UprReportResponseDto })
+  @ApiForbiddenResponse({
+    description:
+      'Not an Admin/SuperAdmin, or the reviewer prepared this report',
+  })
+  @ApiNotFoundResponse({ description: 'Report not found' })
+  @ApiConflictResponse({
+    description:
+      'The report is not UNDER_REVIEW, or it changed during the request',
+  })
+  returnUprReport(
+    @Param('id', ParseUUIDPipe) id: string,
+    @CurrentUser() user: JwtPayload,
+  ) {
+    return this.service.changeStatus(id, 'return', user);
+  }
 }
