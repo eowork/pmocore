@@ -27,6 +27,7 @@ import {
   CreateUprReportDto,
   QueryUprReportDto,
   UpdateUprReportDto,
+  UprReportFullResponseDto,
   UprReportResponseDto,
 } from '../dto';
 import { UprReportRepository } from '../repository/upr-report.repository';
@@ -179,6 +180,59 @@ export class MeReportService {
       page,
       limit,
     );
+  }
+
+  /**
+   * One UPR report by id, with its preparer. Read access is open to Admin/Staff, like the
+   * list; only changes are limited to the preparer.
+   *
+   * Soft-deleted reports are hidden by the notDeleted filter, so they are a 404.
+   */
+  async findOne(reportId: string): Promise<UprReportResponseDto> {
+    return UprReportResponseDto.fromEntity(await this.findReport(reportId));
+  }
+
+  /**
+   * One UPR report with every section, each in form order, in one response.
+   *
+   * Each section is loaded through its own custom repository's findByReport (the same
+   * queries as the section list endpoints), so the ordering rules live in one place.
+   * Soft-deleted sections are left out by their notDeleted filters.
+   */
+  async findFull(reportId: string): Promise<UprReportFullResponseDto> {
+    const report = await this.findReport(reportId);
+    const em = this.uprReportRepository.getEntityManager();
+
+    const [
+      initiatives,
+      best_practices,
+      challenges_opportunities,
+      future_goals,
+    ] = await Promise.all([
+      em.getRepository(UprInitiative).findByReport(reportId),
+      em.getRepository(UprBestPractices).findByReport(reportId),
+      em.getRepository(UprChallengesOpportunities).findByReport(reportId),
+      em.getRepository(UprFutureGoal).findByReport(reportId),
+    ]);
+
+    return UprReportFullResponseDto.fromEntities(report, {
+      initiatives,
+      best_practices,
+      challenges_opportunities,
+      future_goals,
+    });
+  }
+
+  /** The report with its preparer, or 404 (soft-deleted reports are filtered out). */
+  private async findReport(reportId: string): Promise<UPRReport> {
+    const report = await this.uprReportRepository.findOne(
+      { id: reportId },
+      { populate: ['prepared_by'] },
+    );
+    if (!report) {
+      throw new NotFoundException(`UPR report ${reportId} not found`);
+    }
+    return report;
   }
 
   /**
