@@ -54,9 +54,16 @@ export class BestPracticesController {
   })
   @ApiOkResponse({ type: [BestPracticeResponseDto] })
   @ApiBadRequestResponse({ description: 'report_id missing or not a UUID' })
+  @ApiForbiddenResponse({
+    description:
+      'Not the preparer, and not an admin viewing a SUBMITTED, UNDER_REVIEW or APPROVED report',
+  })
   @ApiNotFoundResponse({ description: 'Report not found' })
-  getBestPractices(@Query() query: QueryBestPracticeDto) {
-    return this.service.findByReport(query);
+  getBestPractices(
+    @Query() query: QueryBestPracticeDto,
+    @CurrentUser() user: JwtPayload,
+  ) {
+    return this.service.findByReport(query, user);
   }
 
   @Get(':id')
@@ -64,9 +71,16 @@ export class BestPracticesController {
   @ApiOperation({ summary: 'Get specific UPR best practice' })
   @ApiParam({ name: 'id', description: 'UPR best practice id' })
   @ApiOkResponse({ type: BestPracticeResponseDto })
+  @ApiForbiddenResponse({
+    description:
+      'Not the preparer, and not an admin viewing a SUBMITTED, UNDER_REVIEW or APPROVED report',
+  })
   @ApiNotFoundResponse({ description: 'Best practice not found' })
-  getBestPractice(@Param('id', ParseUUIDPipe) id: string) {
-    return this.service.findOne(id);
+  getBestPractice(
+    @Param('id', ParseUUIDPipe) id: string,
+    @CurrentUser() user: JwtPayload,
+  ) {
+    return this.service.findOne(id, user);
   }
 
   @Post()

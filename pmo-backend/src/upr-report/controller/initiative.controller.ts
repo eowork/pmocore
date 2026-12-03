@@ -54,9 +54,16 @@ export class InitiativeController {
   })
   @ApiOkResponse({ type: [InitiativeResponseDto] })
   @ApiBadRequestResponse({ description: 'report_id missing or not a UUID' })
+  @ApiForbiddenResponse({
+    description:
+      'Not the preparer, and not an admin viewing a SUBMITTED, UNDER_REVIEW or APPROVED report',
+  })
   @ApiNotFoundResponse({ description: 'Report not found' })
-  getUprInitiatives(@Query() query: QueryInitiativeDto) {
-    return this.service.findByReport(query);
+  getUprInitiatives(
+    @Query() query: QueryInitiativeDto,
+    @CurrentUser() user: JwtPayload,
+  ) {
+    return this.service.findByReport(query, user);
   }
 
   @Get(':id')
@@ -70,9 +77,16 @@ export class InitiativeController {
     description: 'Retrieves a specific UPR initiative by its ID',
   })
   @ApiOkResponse({ type: InitiativeResponseDto })
+  @ApiForbiddenResponse({
+    description:
+      'Not the preparer, and not an admin viewing a SUBMITTED, UNDER_REVIEW or APPROVED report',
+  })
   @ApiNotFoundResponse({ description: 'Initiative not found' })
-  getUprInitiative(@Param('id', ParseUUIDPipe) id: string) {
-    return this.service.findInitiative(id);
+  getUprInitiative(
+    @Param('id', ParseUUIDPipe) id: string,
+    @CurrentUser() user: JwtPayload,
+  ) {
+    return this.service.findInitiative(id, user);
   }
 
   @Post()

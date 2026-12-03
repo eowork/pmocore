@@ -21872,6 +21872,242 @@
           "enumItems": [],
           "mappedType": "uuid"
         },
+        "report_id": {
+          "name": "report_id",
+          "type": "uuid",
+          "unsigned": false,
+          "autoincrement": false,
+          "primary": false,
+          "nullable": false,
+          "unique": false,
+          "length": null,
+          "precision": null,
+          "scale": null,
+          "default": null,
+          "comment": null,
+          "enumItems": [],
+          "mappedType": "uuid"
+        },
+        "from_status": {
+          "name": "from_status",
+          "type": "upr_status_enum",
+          "unsigned": false,
+          "autoincrement": false,
+          "primary": false,
+          "nullable": true,
+          "unique": false,
+          "length": null,
+          "precision": null,
+          "scale": null,
+          "default": null,
+          "comment": null,
+          "enumItems": [
+            "DRAFT",
+            "SUBMITTED",
+            "UNDER_REVIEW",
+            "APPROVED",
+            "RETURNED"
+          ],
+          "mappedType": "unknown",
+          "nativeEnumName": "upr_status_enum"
+        },
+        "to_status": {
+          "name": "to_status",
+          "type": "upr_status_enum",
+          "unsigned": false,
+          "autoincrement": false,
+          "primary": false,
+          "nullable": false,
+          "unique": false,
+          "length": null,
+          "precision": null,
+          "scale": null,
+          "default": null,
+          "comment": null,
+          "enumItems": [
+            "DRAFT",
+            "SUBMITTED",
+            "UNDER_REVIEW",
+            "APPROVED",
+            "RETURNED"
+          ],
+          "mappedType": "unknown",
+          "nativeEnumName": "upr_status_enum"
+        },
+        "changed_by": {
+          "name": "changed_by",
+          "type": "uuid",
+          "unsigned": false,
+          "autoincrement": false,
+          "primary": false,
+          "nullable": false,
+          "unique": false,
+          "length": null,
+          "precision": null,
+          "scale": null,
+          "default": null,
+          "comment": null,
+          "enumItems": [],
+          "mappedType": "uuid"
+        },
+        "remarks": {
+          "name": "remarks",
+          "type": "text",
+          "unsigned": false,
+          "autoincrement": false,
+          "primary": false,
+          "nullable": true,
+          "unique": false,
+          "length": null,
+          "precision": null,
+          "scale": null,
+          "default": null,
+          "comment": null,
+          "enumItems": [],
+          "mappedType": "text"
+        },
+        "created_at": {
+          "name": "created_at",
+          "type": "timestamptz(6)",
+          "unsigned": false,
+          "autoincrement": false,
+          "primary": false,
+          "nullable": false,
+          "unique": false,
+          "length": 6,
+          "precision": null,
+          "scale": null,
+          "default": "now()",
+          "comment": null,
+          "enumItems": [],
+          "mappedType": "datetime"
+        }
+      },
+      "name": "upr_report_status_history",
+      "schema": "public",
+      "indexes": [
+        {
+          "columnNames": [
+            "changed_by"
+          ],
+          "composite": false,
+          "constraint": false,
+          "keyName": "upr_report_status_history_changed_by_index",
+          "unique": false,
+          "primary": false
+        },
+        {
+          "columnNames": [
+            "id"
+          ],
+          "composite": false,
+          "constraint": false,
+          "keyName": "upr_report_status_history_pkey",
+          "unique": true,
+          "primary": true
+        },
+        {
+          "columnNames": [
+            "report_id",
+            "created_at"
+          ],
+          "composite": true,
+          "constraint": false,
+          "keyName": "upr_report_status_history_report_id_created_at_index",
+          "unique": false,
+          "primary": false
+        }
+      ],
+      "checks": [],
+      "foreignKeys": {
+        "upr_report_status_history_changed_by_foreign": {
+          "columnNames": [
+            "changed_by"
+          ],
+          "constraintName": "upr_report_status_history_changed_by_foreign",
+          "localTableName": "public.upr_report_status_history",
+          "referencedTableName": "public.users",
+          "referencedColumnNames": [
+            "id"
+          ],
+          "updateRule": "cascade",
+          "deleteRule": "restrict"
+        },
+        "upr_report_status_history_report_id_foreign": {
+          "columnNames": [
+            "report_id"
+          ],
+          "constraintName": "upr_report_status_history_report_id_foreign",
+          "localTableName": "public.upr_report_status_history",
+          "referencedTableName": "public.upr_reports",
+          "referencedColumnNames": [
+            "id"
+          ],
+          "updateRule": "cascade",
+          "deleteRule": "cascade"
+        }
+      },
+      "nativeEnums": {
+        "challenge_opportunity_type_enum": {
+          "name": "challenge_opportunity_type_enum",
+          "schema": "public",
+          "items": [
+            "CHALLENGE",
+            "OPPORTUNITY"
+          ]
+        },
+        "media_type_enum": {
+          "name": "media_type_enum",
+          "schema": "public",
+          "items": [
+            "IMAGE",
+            "VIDEO",
+            "DOCUMENT",
+            "OTHER"
+          ]
+        },
+        "module_type": {
+          "name": "module_type",
+          "schema": "public",
+          "items": [
+            "CONSTRUCTION",
+            "REPAIR",
+            "OPERATIONS",
+            "ALL"
+          ]
+        },
+        "upr_status_enum": {
+          "name": "upr_status_enum",
+          "schema": "public",
+          "items": [
+            "DRAFT",
+            "SUBMITTED",
+            "UNDER_REVIEW",
+            "APPROVED",
+            "RETURNED"
+          ]
+        }
+      },
+      "comment": null
+    },
+    {
+      "columns": {
+        "id": {
+          "name": "id",
+          "type": "uuid",
+          "unsigned": false,
+          "autoincrement": false,
+          "primary": true,
+          "nullable": false,
+          "unique": false,
+          "length": null,
+          "precision": null,
+          "scale": null,
+          "default": "gen_random_uuid()",
+          "comment": null,
+          "enumItems": [],
+          "mappedType": "uuid"
+        },
         "office_name": {
           "name": "office_name",
           "type": "varchar(150)",

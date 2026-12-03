@@ -23,7 +23,10 @@ import {
   UpdateInitiativeDto,
 } from '../dto';
 import { JwtPayload } from '../../common/interfaces';
-import { findModifiableReport } from '../utils/upr-report-access';
+import {
+  findModifiableReport,
+  findViewableReport,
+} from '../utils/upr-report-access';
 import { moveToPosition, reorderByIds } from '../utils/sort-order';
 
 // Fields of UpdateInitiativeDto that may be cleared by sending null. Null for any other
@@ -46,7 +49,10 @@ export class InitiativeService {
    * a report soft-deletes its initiatives too, so an initiative of a deleted report is also
    * a 404.
    */
-  async findInitiative(id: string): Promise<InitiativeResponseDto> {
+  async findInitiative(
+    id: string,
+    user: JwtPayload,
+  ): Promise<InitiativeResponseDto> {
     const initiative = await this.initiativeRepo.findOne(
       { id },
       { populate: ['attachment'] },
@@ -54,6 +60,7 @@ export class InitiativeService {
     if (!initiative) {
       throw new NotFoundException(`UPR initiative ${id} not found`);
     }
+    await findViewableReport(this.uprRepo, initiative.report.id, user);
 
     return InitiativeResponseDto.fromEntity(initiative);
   }
@@ -66,11 +73,10 @@ export class InitiativeService {
    */
   async findByReport(
     query: QueryInitiativeDto,
+    user: JwtPayload,
   ): Promise<InitiativeResponseDto[]> {
-    const reportExists = await this.uprRepo.count({ id: query.report_id });
-    if (!reportExists) {
-      throw new NotFoundException(`UPR report ${query.report_id} not found`);
-    }
+    // 404 if the report is missing or deleted, 403 if the user may not view it.
+    await findViewableReport(this.uprRepo, query.report_id, user);
 
     const initiatives = await this.initiativeRepo.findByReport(query.report_id);
     return initiatives.map((initiative) =>

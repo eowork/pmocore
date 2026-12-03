@@ -37,8 +37,12 @@ import {
   CreateUprReportDto,
   QueryUprReportDto,
   UpdateUprReportDto,
+  UprReportFullResponseDto,
+  ReturnUprReportDto,
+  StatusChangeDto,
   UprReportListResponseDto,
   UprReportResponseDto,
+  UprReportStatusHistoryResponseDto,
 } from '../dto';
 
 @ApiTags('M&E Report')
@@ -48,41 +52,9 @@ import {
 export class MeReportController {
   constructor(private readonly service: MeReportService) {}
 
-  // Fills the template with a static sample. Temporary: there is no database
-  // behind the M&E report yet.
-  @Get('test-generate')
-  @Roles()
-  @ApiOperation({ summary: 'Generate the M&E PDF from static sample data' })
-  @ApiQuery({
-    name: 'flatten',
-    required: false,
-    enum: ['true', 'false'],
-    description:
-      'false keeps the AcroForm fields editable; anything else flattens them.',
-  })
-  // Swagger needs the media type and a binary schema to describe the body, and
-  // Swagger UI only offers a download link when Content-Disposition says
-  // attachment (or the type is application/octet-stream) — with inline it prints
-  // the raw PDF as text instead.
-  @ApiProduces('application/pdf')
-  @ApiOkResponse({
-    description: 'The filled M&E quarterly report',
-    content: {
-      'application/pdf': { schema: { type: 'string', format: 'binary' } },
-    },
-  })
-  @Header('Content-Type', 'application/pdf')
-  @Header(
-    'Content-Disposition',
-    'attachment; filename="me-quarterly-report-test.pdf"',
-  )
-  testGenerate(@Query('flatten') flatten?: string): Promise<StreamableFile> {
-    return this.service.generateTestReport(flatten !== 'false');
-  }
-
-  // The real thing: a stored report rendered onto the same template.
+  // A stored report rendered onto the M&E PDF template.
   @Get(':id/pdf')
-  @Roles()
+  @Roles('Admin', 'Staff')
   @ApiOperation({ summary: 'Generate the M&E PDF for a stored UPR report' })
   @ApiParam({ name: 'id', description: 'UPR report id' })
   @ApiQuery({
@@ -99,23 +71,74 @@ export class MeReportController {
       'application/pdf': { schema: { type: 'string', format: 'binary' } },
     },
   })
-  // Content-Disposition is deliberately not set here the way it is above: the renderer names
-  // the file after the report's year and quarter, and a header set on the route would win over
-  // the one the StreamableFile carries.
+  // Content-Disposition is deliberately not set on the route: the renderer names the file after
+  // the report's year and quarter, and a header set on the route would win over the one the
+  // StreamableFile carries.
+  @ApiForbiddenResponse({
+    description:
+      'Not the preparer, and not an admin viewing a SUBMITTED, UNDER_REVIEW or APPROVED report',
+  })
+  @ApiNotFoundResponse({ description: 'Report not found' })
   @Header('Content-Type', 'application/pdf')
   generate(
     @Param('id', ParseUUIDPipe) id: string,
+    @CurrentUser() user: JwtPayload,
     @Query('flatten') flatten?: string,
   ): Promise<StreamableFile> {
-    return this.service.generateReport(id, flatten !== 'false');
+    return this.service.generateReport(id, user, flatten !== 'false');
   }
 
   @Get()
   @Roles('Admin', 'Staff')
-  @ApiOperation({ summary: 'List UPR reports (paginated)' })
+  @ApiOperation({
+    summary: 'List UPR reports (paginated)',
+    description:
+      'Everyone sees the reports they prepared. Admin and SuperAdmin also see other users’ SUBMITTED, UNDER_REVIEW and APPROVED reports.',
+  })
   @ApiOkResponse({ type: UprReportListResponseDto })
-  getAllUprReport(@Query() query: QueryUprReportDto) {
-    return this.service.findAll(query);
+  getAllUprReport(
+    @Query() query: QueryUprReportDto,
+    @CurrentUser() user: JwtPayload,
+  ) {
+    return this.service.findAll(query, user);
+  }
+
+  @Get(':id')
+  @Roles('Admin', 'Staff')
+  @ApiOperation({ summary: 'Get specific UPR report' })
+  @ApiParam({ name: 'id', description: 'UPR Report Id' })
+  @ApiOkResponse({ type: UprReportResponseDto })
+  @ApiForbiddenResponse({
+    description:
+      'Not the preparer, and not an admin viewing a SUBMITTED, UNDER_REVIEW or APPROVED report',
+  })
+  @ApiNotFoundResponse({ description: 'Report not found' })
+  getUprReport(
+    @Param('id', ParseUUIDPipe) id: string,
+    @CurrentUser() user: JwtPayload,
+  ) {
+    return this.service.findOne(id, user);
+  }
+
+  @Get(':id/full')
+  @Roles('Admin', 'Staff')
+  @ApiOperation({
+    summary: 'Get a UPR report with all its sections',
+    description:
+      'The report plus its initiatives, best practices, challenges, opportunities and future goals, each in form order.',
+  })
+  @ApiParam({ name: 'id', description: 'UPR Report Id' })
+  @ApiOkResponse({ type: UprReportFullResponseDto })
+  @ApiForbiddenResponse({
+    description:
+      'Not the preparer, and not an admin viewing a SUBMITTED, UNDER_REVIEW or APPROVED report',
+  })
+  @ApiNotFoundResponse({ description: 'Report not found' })
+  getUprReportFull(
+    @Param('id', ParseUUIDPipe) id: string,
+    @CurrentUser() user: JwtPayload,
+  ) {
+    return this.service.findFull(id, user);
   }
 
   @Post()
@@ -176,5 +199,133 @@ export class MeReportController {
     @CurrentUser() user: JwtPayload,
   ): Promise<void> {
     return this.service.remove(id, user);
+  }
+
+  @Post(':id/submit')
+  @Roles('Admin', 'Staff')
+  @HttpCode(HttpStatus.OK)
+  @ApiOperation({
+    summary: 'Submit a UPR report for review (report preparer only)',
+    description:
+      'DRAFT or RETURNED -> SUBMITTED. The report is locked for editing from here on.',
+  })
+  @ApiParam({ name: 'id', description: 'UPR Report Id' })
+  @ApiOkResponse({ type: UprReportResponseDto })
+  @ApiForbiddenResponse({
+    description: 'The current user did not prepare this report',
+  })
+  @ApiNotFoundResponse({ description: 'Report not found' })
+  @ApiConflictResponse({
+    description:
+      'The report is not DRAFT or RETURNED, or it changed during the request',
+  })
+  submitUprReport(
+    @Param('id', ParseUUIDPipe) id: string,
+    @Body() dto: StatusChangeDto,
+    @CurrentUser() user: JwtPayload,
+  ) {
+    return this.service.changeStatus(id, 'submit', user, dto.remarks);
+  }
+
+  @Post(':id/start-review')
+  @Roles('Admin', 'SuperAdmin')
+  @HttpCode(HttpStatus.OK)
+  @ApiOperation({
+    summary: 'Start reviewing a UPR report (Admin/SuperAdmin)',
+    description:
+      'SUBMITTED -> UNDER_REVIEW. Reviewers cannot review their own report.',
+  })
+  @ApiParam({ name: 'id', description: 'UPR Report Id' })
+  @ApiOkResponse({ type: UprReportResponseDto })
+  @ApiForbiddenResponse({
+    description:
+      'Not an Admin/SuperAdmin, or the reviewer prepared this report',
+  })
+  @ApiNotFoundResponse({ description: 'Report not found' })
+  @ApiConflictResponse({
+    description:
+      'The report is not SUBMITTED, or it changed during the request',
+  })
+  startReviewUprReport(
+    @Param('id', ParseUUIDPipe) id: string,
+    @Body() dto: StatusChangeDto,
+    @CurrentUser() user: JwtPayload,
+  ) {
+    return this.service.changeStatus(id, 'start-review', user, dto.remarks);
+  }
+
+  @Post(':id/approve')
+  @Roles('Admin', 'SuperAdmin')
+  @HttpCode(HttpStatus.OK)
+  @ApiOperation({
+    summary: 'Approve a UPR report (Admin/SuperAdmin)',
+    description:
+      'UNDER_REVIEW -> APPROVED. Final; an approved report cannot be changed.',
+  })
+  @ApiParam({ name: 'id', description: 'UPR Report Id' })
+  @ApiOkResponse({ type: UprReportResponseDto })
+  @ApiForbiddenResponse({
+    description:
+      'Not an Admin/SuperAdmin, or the reviewer prepared this report',
+  })
+  @ApiNotFoundResponse({ description: 'Report not found' })
+  @ApiConflictResponse({
+    description:
+      'The report is not UNDER_REVIEW, or it changed during the request',
+  })
+  approveUprReport(
+    @Param('id', ParseUUIDPipe) id: string,
+    @Body() dto: StatusChangeDto,
+    @CurrentUser() user: JwtPayload,
+  ) {
+    return this.service.changeStatus(id, 'approve', user, dto.remarks);
+  }
+
+  @Post(':id/return')
+  @Roles('Admin', 'SuperAdmin')
+  @HttpCode(HttpStatus.OK)
+  @ApiOperation({
+    summary: 'Return a UPR report to its preparer (Admin/SuperAdmin)',
+    description:
+      'UNDER_REVIEW -> RETURNED. remarks is required. The preparer can edit it again and resubmit.',
+  })
+  @ApiParam({ name: 'id', description: 'UPR Report Id' })
+  @ApiOkResponse({ type: UprReportResponseDto })
+  @ApiForbiddenResponse({
+    description:
+      'Not an Admin/SuperAdmin, or the reviewer prepared this report',
+  })
+  @ApiNotFoundResponse({ description: 'Report not found' })
+  @ApiConflictResponse({
+    description:
+      'The report is not UNDER_REVIEW, or it changed during the request',
+  })
+  returnUprReport(
+    @Param('id', ParseUUIDPipe) id: string,
+    @Body() dto: ReturnUprReportDto,
+    @CurrentUser() user: JwtPayload,
+  ) {
+    return this.service.changeStatus(id, 'return', user, dto.remarks);
+  }
+
+  @Get(':id/history')
+  @Roles('Admin', 'Staff')
+  @ApiOperation({
+    summary: 'Status history of a UPR report',
+    description:
+      'Every status change, oldest first: who made it, from which status to which, remarks and when. The first entry is the creation (from_status null).',
+  })
+  @ApiParam({ name: 'id', description: 'UPR Report Id' })
+  @ApiOkResponse({ type: [UprReportStatusHistoryResponseDto] })
+  @ApiForbiddenResponse({
+    description:
+      'Not the preparer, and not an admin viewing a SUBMITTED, UNDER_REVIEW or APPROVED report',
+  })
+  @ApiNotFoundResponse({ description: 'Report not found' })
+  getUprReportHistory(
+    @Param('id', ParseUUIDPipe) id: string,
+    @CurrentUser() user: JwtPayload,
+  ) {
+    return this.service.findHistory(id, user);
   }
 }

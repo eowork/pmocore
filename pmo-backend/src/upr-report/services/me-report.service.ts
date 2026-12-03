@@ -18,20 +18,32 @@ import {
   UprFutureGoal,
   UprInitiative,
   UPRReport,
+  UprReportStatusHistory,
   User,
 } from '../../database/entities';
-import { renderPdfReport, Report } from '../utils/pdf-renderer';
-import { ChallengeOpportunityType, UprStatus } from '../enums';
+import { renderPdfReport } from '../utils/pdf-renderer';
+import { UprStatus } from '../enums';
 import { createPaginatedResponse, PaginatedResponse } from '../../common/dto';
 import {
   CreateUprReportDto,
   QueryUprReportDto,
   UpdateUprReportDto,
+  UprReportFullResponseDto,
   UprReportResponseDto,
+  UprReportStatusHistoryResponseDto,
 } from '../dto';
 import { UprReportRepository } from '../repository/upr-report.repository';
+import {
+  assertCanTransition,
+  UprStatusAction,
+} from '../utils/upr-status-workflow';
 import { JwtPayload } from '../../common/interfaces';
-import { findModifiableReport } from '../utils/upr-report-access';
+import {
+  assertCanViewReport,
+  findModifiableReport,
+  findViewableReport,
+  othersVisibleStatuses,
+} from '../utils/upr-report-access';
 
 // The report fields a PUT may change. Anything else on the entity (status, prepared_by,
 // timestamps) is never copied from the request.
@@ -61,95 +73,6 @@ export interface PdfFieldReport {
   fields: PdfFieldInfo[];
 }
 
-/**
- * Static sample used by the test-generate endpoint, shaped like a stored report so it goes
- * through the same renderer as a real one. It exists to exercise the template — a field that
- * moved or was renamed shows up here without needing a report in the database.
- */
-const SAMPLE_REPORT: Report = {
-  basic_information: {
-    office_name: 'Project Management Office',
-    fiscal_year: 2026,
-    quarter: 3,
-    unit_office_profile:
-      'The Project Management Office oversees planning, monitoring and evaluation of all university infrastructure and operations programs across the four campuses.',
-    quality_objective:
-      'Deliver 90% of programmed infrastructure projects on schedule and within the approved contract cost.',
-    prepared_by: { firstName: 'Juan', lastName: 'Dela Cruz' },
-    created_at: new Date('2026-10-12T00:00:00Z'),
-  },
-  initiatives: [
-    {
-      title: 'Quarterly Infrastructure Review',
-      date_conducted: new Date('2026-07-15T00:00:00Z'),
-      description:
-        'Review of physical and financial accomplishment for all ongoing construction projects.',
-      attachment: { original_filename: 'minutes-and-attendance.pdf' },
-    },
-    {
-      title: 'Operations Indicator Validation',
-      date_conducted: new Date('2026-08-08T00:00:00Z'),
-      description:
-        'Validation of campus-submitted quarterly data against supporting documents.',
-      drive_link: 'https://drive.example/validation-report',
-    },
-    {
-      title: 'Internal Quality Audit',
-      date_conducted: new Date('2026-09-22T00:00:00Z'),
-      description:
-        'Audit of document control and records retention for the office.',
-    },
-  ],
-  best_practices: [
-    {
-      description:
-        'Eighteen of twenty programmed projects reached their target physical accomplishment for the quarter.',
-    },
-    {
-      description:
-        'Disbursement reached 87% of the quarterly allotment, up from 74% last quarter.',
-    },
-    {
-      description:
-        'All four campuses submitted their operations indicators before the cut-off date.',
-    },
-  ],
-  challenge_opportunities: [
-    {
-      item_type: ChallengeOpportunityType.CHALLENGE,
-      description:
-        'Delayed delivery of structural steel pushed back two building projects by three weeks.',
-    },
-    {
-      item_type: ChallengeOpportunityType.CHALLENGE,
-      description:
-        'Incomplete supporting documents on first submission required repeated follow-up.',
-    },
-    {
-      item_type: ChallengeOpportunityType.OPPORTUNITY,
-      description:
-        'Framework agreements with pre-qualified suppliers can shorten procurement lead time.',
-    },
-    {
-      item_type: ChallengeOpportunityType.OPPORTUNITY,
-      description:
-        'A checklist built into the submission form would catch missing documents at entry.',
-    },
-  ],
-  future_goals: [
-    {
-      initiative: 'Digitized progress reporting for construction projects',
-      target_date_of_completion: '2026-12-31',
-      outcomes: ['Reporting turnaround reduced from ten days to three days'],
-    },
-    {
-      initiative: 'Campus-level data entry for operations indicators',
-      target_date_of_completion: '2027-03-31',
-      outcomes: ['Each campus accountable for its own quarterly figures'],
-    },
-  ],
-};
-
 @Injectable()
 export class MeReportService {
   private readonly logger = new Logger(MeReportService.name);
@@ -162,16 +85,29 @@ export class MeReportService {
   /**
    * List UPR reports, one page at a time.
    *
+   * Everyone sees the reports they prepared, in any status. Admin and SuperAdmin also see
+   * other users' reports that are SUBMITTED, UNDER_REVIEW or APPROVED. The rule is applied in the query,
+   * so total and totalPages count only what the user may see, and the status filter in the
+   * query string can only narrow it further.
+   *
    * The repository does the querying and returns entities. This method maps them to
    * UprReportResponseDto so the API never exposes the entity (or the preparer's whole user
    * row) directly.
    */
   async findAll(
     query: QueryUprReportDto,
+    user: JwtPayload,
   ): Promise<PaginatedResponse<UprReportResponseDto>> {
     const { page = 1, limit = 20 } = query;
-    const [reports, total] =
-      await this.uprReportRepository.findAllPaginated(query);
+    const [reports, total] = await this.uprReportRepository.findAllPaginated(
+      query,
+      {
+        viewer: {
+          userId: user.sub,
+          othersVisibleStatuses: othersVisibleStatuses(user),
+        },
+      },
+    );
 
     return createPaginatedResponse(
       reports.map((report) => UprReportResponseDto.fromEntity(report)),
@@ -179,6 +115,64 @@ export class MeReportService {
       page,
       limit,
     );
+  }
+
+  /**
+   * One UPR report by id, with its preparer. Its preparer may always read it; Admin and
+   * SuperAdmin may read other users' reports only when SUBMITTED, UNDER_REVIEW or APPROVED (403
+   * otherwise).
+   *
+   * Soft-deleted reports are hidden by the notDeleted filter, so they are a 404.
+   */
+  async findOne(
+    reportId: string,
+    user: JwtPayload,
+  ): Promise<UprReportResponseDto> {
+    return UprReportResponseDto.fromEntity(
+      await findViewableReport(this.uprReportRepository, reportId, user, [
+        'prepared_by',
+      ]),
+    );
+  }
+
+  /**
+   * One UPR report with every section, each in form order, in one response.
+   *
+   * Each section is loaded through its own custom repository's findByReport (the same
+   * queries as the section list endpoints), so the ordering rules live in one place.
+   * Soft-deleted sections are left out by their notDeleted filters. Same read rule as
+   * findOne; the sections are only loaded once the user is allowed to see the report.
+   */
+  async findFull(
+    reportId: string,
+    user: JwtPayload,
+  ): Promise<UprReportFullResponseDto> {
+    const report = await findViewableReport(
+      this.uprReportRepository,
+      reportId,
+      user,
+      ['prepared_by'],
+    );
+    const em = this.uprReportRepository.getEntityManager();
+
+    const [
+      initiatives,
+      best_practices,
+      challenges_opportunities,
+      future_goals,
+    ] = await Promise.all([
+      em.getRepository(UprInitiative).findByReport(reportId),
+      em.getRepository(UprBestPractices).findByReport(reportId),
+      em.getRepository(UprChallengesOpportunities).findByReport(reportId),
+      em.getRepository(UprFutureGoal).findByReport(reportId),
+    ]);
+
+    return UprReportFullResponseDto.fromEntities(report, {
+      initiatives,
+      best_practices,
+      challenges_opportunities,
+      future_goals,
+    });
   }
 
   /**
@@ -210,8 +204,16 @@ export class MeReportService {
       prepared_by: preparedBy,
     });
 
-    // persist() queues the insert and returns the EntityManager; flushReport() writes it.
-    em.persist(report);
+    // The creation is the first history entry (null -> DRAFT). Both rows are written in the
+    // same flush, so a report never exists without its history.
+    const created = em.create(UprReportStatusHistory, {
+      report,
+      to_status: UprStatus.DRAFT,
+      changed_by: preparedBy,
+    });
+
+    // persist() queues the inserts; flushReport() writes them.
+    em.persist([report, created]);
     await this.flushReport(report);
 
     return UprReportResponseDto.fromEntity(report);
@@ -296,6 +298,83 @@ export class MeReportService {
   }
 
   /**
+   * Apply a status workflow action (submit, start-review, approve, return) to a report and
+   * return it in its new state. The rules (who may do it, from which statuses) live in
+   * utils/upr-status-workflow.ts.
+   *
+   * The status change and its history entry are written in one transaction: either both
+   * are saved or neither is.
+   *
+   * 404 if the report is missing or soft-deleted, 403 / 409 from assertCanTransition, and
+   * 409 if another request changed the status between the check and the update.
+   */
+  async changeStatus(
+    reportId: string,
+    action: UprStatusAction,
+    user: JwtPayload,
+    remarks?: string,
+  ): Promise<UprReportResponseDto> {
+    return this.uprReportRepository
+      .getEntityManager()
+      .transactional(async (em) => {
+        const reportRepo = em.getRepository(UPRReport);
+        const report = await reportRepo.findOne(
+          { id: reportId },
+          { populate: ['prepared_by'] },
+        );
+        if (!report) {
+          throw new NotFoundException(`UPR report ${reportId} not found`);
+        }
+
+        // A user who may not even view the report gets the same 403 as on GET, so the
+        // workflow errors below never reveal the status of a report hidden from them.
+        assertCanViewReport(report, user);
+        const { from, to } = assertCanTransition(report, user, action);
+        const previous = report.status;
+
+        const applied = await reportRepo.transitionStatus(reportId, from, to);
+        if (!applied) {
+          throw new ConflictException(
+            'The UPR report changed while this request was being handled; reload it and try again',
+          );
+        }
+
+        em.persist(
+          em.create(UprReportStatusHistory, {
+            report,
+            from_status: previous,
+            to_status: to,
+            changed_by: em.getReference(User, user.sub),
+            remarks: remarks || undefined,
+          }),
+        );
+
+        // The status update bypassed the identity map, so reload the row to return its new
+        // state. transactional() flushes the history entry and commits after this returns.
+        const updated = await em.refreshOrFail(report, {
+          populate: ['prepared_by'],
+        });
+        return UprReportResponseDto.fromEntity(updated);
+      });
+  }
+
+  /**
+   * A report's status history, oldest first. Same read rule as GET /upr-report/:id.
+   */
+  async findHistory(
+    reportId: string,
+    user: JwtPayload,
+  ): Promise<UprReportStatusHistoryResponseDto[]> {
+    await findViewableReport(this.uprReportRepository, reportId, user);
+
+    const entries = await this.uprReportRepository
+      .getEntityManager()
+      .getRepository(UprReportStatusHistory)
+      .findByReport(reportId);
+    return entries.map((e) => UprReportStatusHistoryResponseDto.fromEntity(e));
+  }
+
+  /**
    * Flush pending changes through the repository's EntityManager, turning a clash on
    * uq_upr_reports_office_period (one live report per office per fiscal year and quarter)
    * into a 409 instead of the generic one from the exception filter.
@@ -319,19 +398,20 @@ export class MeReportService {
    * The sections are fetched separately rather than through `populate` because each one is a
    * plain list that has to come back in its own `sort_order` — the order the rows carry is the
    * order they were given on the form, and it is what the printed table has to show.
+   *
+   * Same read rule as findOne.
    */
   async generateReport(
     reportId: string,
+    user: JwtPayload,
     flatten = true,
   ): Promise<StreamableFile> {
-    const basic_information = await this.em.findOne(
-      UPRReport,
-      { id: reportId },
-      { populate: ['prepared_by'] },
+    const basic_information = await findViewableReport(
+      this.uprReportRepository,
+      reportId,
+      user,
+      ['prepared_by'],
     );
-    if (!basic_information) {
-      throw new NotFoundException(`UPR report ${reportId} not found`);
-    }
 
     const where = { report: basic_information };
     const orderBy = { sort_order: QueryOrder.ASC } as const;
@@ -356,17 +436,5 @@ export class MeReportService {
       },
       flatten,
     );
-  }
-
-  /**
-   * Fill the template with the static sample above and hand back the PDF.
-   *
-   * It goes through renderPdfReport, the same path a stored report takes, so this endpoint
-   * exercises the real field mapping, font and sizing rather than a second copy of them that
-   * could drift. Flattening is on by default so the result reads as a finished report; pass
-   * flatten=false to get a document whose form fields are still editable.
-   */
-  async generateTestReport(flatten = true): Promise<StreamableFile> {
-    return renderPdfReport(SAMPLE_REPORT, flatten);
   }
 }
