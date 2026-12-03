@@ -38,8 +38,11 @@ import {
   QueryUprReportDto,
   UpdateUprReportDto,
   UprReportFullResponseDto,
+  ReturnUprReportDto,
+  StatusChangeDto,
   UprReportListResponseDto,
   UprReportResponseDto,
+  UprReportStatusHistoryResponseDto,
 } from '../dto';
 
 @ApiTags('M&E Report')
@@ -218,9 +221,10 @@ export class MeReportController {
   })
   submitUprReport(
     @Param('id', ParseUUIDPipe) id: string,
+    @Body() dto: StatusChangeDto,
     @CurrentUser() user: JwtPayload,
   ) {
-    return this.service.changeStatus(id, 'submit', user);
+    return this.service.changeStatus(id, 'submit', user, dto.remarks);
   }
 
   @Post(':id/start-review')
@@ -244,9 +248,10 @@ export class MeReportController {
   })
   startReviewUprReport(
     @Param('id', ParseUUIDPipe) id: string,
+    @Body() dto: StatusChangeDto,
     @CurrentUser() user: JwtPayload,
   ) {
-    return this.service.changeStatus(id, 'start-review', user);
+    return this.service.changeStatus(id, 'start-review', user, dto.remarks);
   }
 
   @Post(':id/approve')
@@ -270,9 +275,10 @@ export class MeReportController {
   })
   approveUprReport(
     @Param('id', ParseUUIDPipe) id: string,
+    @Body() dto: StatusChangeDto,
     @CurrentUser() user: JwtPayload,
   ) {
-    return this.service.changeStatus(id, 'approve', user);
+    return this.service.changeStatus(id, 'approve', user, dto.remarks);
   }
 
   @Post(':id/return')
@@ -281,7 +287,7 @@ export class MeReportController {
   @ApiOperation({
     summary: 'Return a UPR report to its preparer (Admin/SuperAdmin)',
     description:
-      'UNDER_REVIEW -> RETURNED. The preparer can edit it again and resubmit.',
+      'UNDER_REVIEW -> RETURNED. remarks is required. The preparer can edit it again and resubmit.',
   })
   @ApiParam({ name: 'id', description: 'UPR Report Id' })
   @ApiOkResponse({ type: UprReportResponseDto })
@@ -296,8 +302,30 @@ export class MeReportController {
   })
   returnUprReport(
     @Param('id', ParseUUIDPipe) id: string,
+    @Body() dto: ReturnUprReportDto,
     @CurrentUser() user: JwtPayload,
   ) {
-    return this.service.changeStatus(id, 'return', user);
+    return this.service.changeStatus(id, 'return', user, dto.remarks);
+  }
+
+  @Get(':id/history')
+  @Roles('Admin', 'Staff')
+  @ApiOperation({
+    summary: 'Status history of a UPR report',
+    description:
+      'Every status change, oldest first: who made it, from which status to which, remarks and when. The first entry is the creation (from_status null).',
+  })
+  @ApiParam({ name: 'id', description: 'UPR Report Id' })
+  @ApiOkResponse({ type: [UprReportStatusHistoryResponseDto] })
+  @ApiForbiddenResponse({
+    description:
+      'Not the preparer, and not an admin viewing a SUBMITTED, UNDER_REVIEW or APPROVED report',
+  })
+  @ApiNotFoundResponse({ description: 'Report not found' })
+  getUprReportHistory(
+    @Param('id', ParseUUIDPipe) id: string,
+    @CurrentUser() user: JwtPayload,
+  ) {
+    return this.service.findHistory(id, user);
   }
 }

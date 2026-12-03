@@ -13,3 +13,4 @@ export * from './best-practice.dto';
 export * from './challenge-opportunity.dto';
 export * from './future-goal.dto';
 export * from './upr-report-full-response.dto';
+export * from './status-change.dto';
