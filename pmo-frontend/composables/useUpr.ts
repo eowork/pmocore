@@ -1,0 +1,281 @@
+// Unified Performance Report (UPR) — typed client for the NestJS upr-report module.
+//
+// Endpoints (all under /api):
+//   GET/POST        /upr-report                 (list is paginated: { data, meta })
+//   PUT/DELETE      /upr-report/:id             (preparer only, DRAFT/RETURNED only)
+//   GET             /upr-report/:id/pdf         (filled M&E quarterly report)
+//   GET/POST        /upr/<section>?report_id=   (sections return plain arrays)
+//   PUT/DELETE      /upr/<section>/:id
+//   PATCH           /upr/<section>/:id/move     ({ position }, 1-based)
+//
+// The backend enforces the edit rules; canEditReport() mirrors them only so the UI can hide
+// controls that would be rejected anyway.
+
+export type UprStatus = 'DRAFT' | 'SUBMITTED' | 'UNDER_REVIEW' | 'APPROVED' | 'RETURNED'
+export type ChallengeOpportunityType = 'CHALLENGE' | 'OPPORTUNITY'
+
+export interface UprReport {
+  id: string
+  office_name: string
+  fiscal_year: number
+  quarter: number
+  unit_office_profile: string
+  quality_objective: string
+  status: UprStatus
+  prepared_by: { id: string; first_name?: string; last_name?: string; email?: string }
+  created_at: string
+  updated_at: string | null
+}
+
+export interface UprReportInput {
+  office_name: string
+  fiscal_year: number
+  quarter: number
+  unit_office_profile: string
+  quality_objective: string
+}
+
+export interface UprReportQuery {
+  page?: number
+  limit?: number
+  sort?: string
+  order?: 'asc' | 'desc'
+  status?: UprStatus | null
+  fiscal_year?: number | null
+  quarter?: number | null
+  office_name?: string | null
+}
+
+export interface Paginated<T> {
+  data: T[]
+  meta: { total: number; page: number; limit: number; totalPages: number }
+}
+
+export interface UprInitiative {
+  id: string
+  report_id: string
+  title: string
+  date_conducted: string | null
+  description: string
+  drive_link: string | null
+  sort_order: number
+  attachment: {
+    id: string
+    original_filename: string
+    mime_type: string | null
+    file_size: number
+    attachment_type: string
+  } | null
+}
+
+export interface UprBestPractice {
+  id: string
+  report_id: string
+  description: string
+  sort_order: number
+}
+
+export interface UprChallengeOpportunity {
+  id: string
+  report_id: string
+  item_type: ChallengeOpportunityType
+  description: string
+  sort_order: number
+}
+
+export interface UprFutureGoal {
+  id: string
+  report_id: string
+  initiative: string
+  target_date_of_completion: string | null
+  outcomes: string[]
+  sort_order: number
+}
+
+export type UprSection = 'initiatives' | 'best-practices' | 'challenges-opportunities' | 'future-goals'
+
+export const UPR_STATUS_META: Record<UprStatus, { label: string; color: string; icon: string }> = {
+  DRAFT: { label: 'Draft', color: 'grey', icon: 'mdi-pencil-outline' },
+  SUBMITTED: { label: 'Submitted', color: 'info', icon: 'mdi-send-outline' },
+  UNDER_REVIEW: { label: 'Under Review', color: 'orange', icon: 'mdi-clipboard-clock-outline' },
+  APPROVED: { label: 'Approved', color: 'success', icon: 'mdi-check-decagram' },
+  RETURNED: { label: 'Returned', color: 'error', icon: 'mdi-undo-variant' },
+}
+
+export const UPR_EDITABLE_STATUSES: UprStatus[] = ['DRAFT', 'RETURNED']
+
+export const QUARTER_OPTIONS = [
+  { title: 'Q1 (Jan – Mar)', value: 1 },
+  { title: 'Q2 (Apr – Jun)', value: 2 },
+  { title: 'Q3 (Jul – Sep)', value: 3 },
+  { title: 'Q4 (Oct – Dec)', value: 4 },
+]
+
+export function preparedByName(report: Pick<UprReport, 'prepared_by'> | null | undefined): string {
+  const p = report?.prepared_by
+  if (!p) return '—'
+  const name = [p.first_name, p.last_name].filter(Boolean).join(' ')
+  return name || p.email || '—'
+}
+
+function qs(params: Record<string, unknown>): string {
+  const search = new URLSearchParams()
+  for (const [key, value] of Object.entries(params)) {
+    if (value === null || value === undefined || value === '') continue
+    search.set(key, String(value))
+  }
+  const s = search.toString()
+  return s ? `?${s}` : ''
+}
+
+export function useUpr() {
+  const api = useApi()
+  const authStore = useAuthStore()
+
+  // ── Report header ────────────────────────────────────────────────
+  const listReports = (query: UprReportQuery = {}) =>
+    api.get<Paginated<UprReport>>(`/api/upr-report${qs(query as Record<string, unknown>)}`)
+
+  // There is no GET /upr-report/:id yet, so a single report is read from the list
+  // endpoint. Section endpoints 404 on an unknown report, which the detail page also uses.
+  async function getReport(id: string): Promise<UprReport | null> {
+    let page = 1
+    for (;;) {
+      const res = await listReports({ page, limit: 100 })
+      const hit = res.data.find(r => r.id === id)
+      if (hit) return hit
+      if (page >= (res.meta?.totalPages ?? 1)) return null
+      page++
+    }
+  }
+
+  const createReport = (input: UprReportInput) => api.post<UprReport>('/api/upr-report', input)
+  const updateReport = (id: string, input: Partial<UprReportInput>) =>
+    api.put<UprReport>(`/api/upr-report/${id}`, input)
+  const deleteReport = (id: string) => api.del<void>(`/api/upr-report/${id}`)
+  const downloadPdf = (report: UprReport) =>
+    api.download(
+      `/api/upr-report/${report.id}/pdf`,
+      `UPR-${report.office_name.replace(/\s+/g, '_')}-FY${report.fiscal_year}-Q${report.quarter}.pdf`,
+    )
+
+  function canEditReport(report: UprReport | null | undefined): boolean {
+    if (!report) return false
+    return (
+      UPR_EDITABLE_STATUSES.includes(report.status) &&
+      report.prepared_by?.id === authStore.user?.id
+    )
+  }
+
+  // ── Sections (generic) ───────────────────────────────────────────
+  function listSection<T>(section: UprSection, reportId: string, extra: Record<string, unknown> = {}) {
+    return api.get<T[]>(`/api/upr/${section}${qs({ report_id: reportId, ...extra })}`)
+  }
+  function createSectionItem<T>(section: UprSection, body: Record<string, unknown>) {
+    return api.post<T>(`/api/upr/${section}`, body)
+  }
+  function updateSectionItem<T>(section: UprSection, id: string, body: Record<string, unknown>) {
+    return api.put<T>(`/api/upr/${section}/${id}`, body)
+  }
+  function deleteSectionItem(section: UprSection, id: string) {
+    return api.del<void>(`/api/upr/${section}/${id}`)
+  }
+  function moveSectionItem(section: UprSection, id: string, position: number) {
+    return api.patch<unknown>(`/api/upr/${section}/${id}/move`, { position })
+  }
+
+  return {
+    listSection,
+    listReports,
+    getReport,
+    createReport,
+    updateReport,
+    deleteReport,
+    downloadPdf,
+    canEditReport,
+    createSectionItem,
+    updateSectionItem,
+    deleteSectionItem,
+    moveSectionItem,
+  }
+}
+
+/**
+ * List state + CRUD for one UPR section of one report. Each section component owns one of
+ * these; `filter` narrows the list (e.g. item_type for challenges vs opportunities) so the
+ * move position sent to the API matches the list the user sees.
+ */
+export function useUprSection<T extends { id: string; sort_order: number }>(
+  section: UprSection,
+  reportId: MaybeRefOrGetter<string>,
+  filter: Record<string, unknown> = {},
+) {
+  const upr = useUpr()
+  const toast = useToast()
+
+  const items = ref<T[]>([]) as Ref<T[]>
+  const loading = ref(false)
+  const busyId = ref<string | null>(null)
+
+  async function load() {
+    loading.value = true
+    try {
+      const rows = await upr.listSection<T>(section, toValue(reportId), filter)
+      items.value = [...rows].sort((a, b) => a.sort_order - b.sort_order)
+    } catch (err: any) {
+      toast.error(err?.message || 'Failed to load section')
+    } finally {
+      loading.value = false
+    }
+  }
+
+  async function save(body: Record<string, unknown>, id?: string | null): Promise<boolean> {
+    try {
+      if (id) await upr.updateSectionItem<T>(section, id, body)
+      else await upr.createSectionItem<T>(section, { report_id: toValue(reportId), ...filter, ...body })
+      toast.success(id ? 'Entry updated' : 'Entry added')
+      await load()
+      return true
+    } catch (err: any) {
+      toast.error(err?.message || 'Failed to save entry')
+      return false
+    }
+  }
+
+  async function remove(item: T): Promise<boolean> {
+    busyId.value = item.id
+    try {
+      await upr.deleteSectionItem(section, item.id)
+      toast.success('Entry removed')
+      await load()
+      return true
+    } catch (err: any) {
+      toast.error(err?.message || 'Failed to remove entry')
+      return false
+    } finally {
+      busyId.value = null
+    }
+  }
+
+  /** Moves the item one step up (-1) or down (+1). Positions are 1-based. */
+  async function move(item: T, delta: -1 | 1) {
+    const index = items.value.findIndex(i => i.id === item.id)
+    const target = index + delta
+    if (index < 0 || target < 0 || target >= items.value.length) return
+    busyId.value = item.id
+    // Optimistic swap so the row moves immediately; reload restores truth on failure.
+    const next = [...items.value]
+    ;[next[index], next[target]] = [next[target], next[index]]
+    items.value = next
+    try {
+      await upr.moveSectionItem(section, item.id, target + 1)
+    } catch (err: any) {
+      toast.error(err?.message || 'Failed to reorder')
+      await load()
+    } finally {
+      busyId.value = null
+    }
+  }
+
+  return { items, loading, busyId, load, save, remove, move }
+}
