@@ -21988,16 +21988,6 @@
       "indexes": [
         {
           "columnNames": [
-            "id"
-          ],
-          "composite": false,
-          "constraint": false,
-          "keyName": "upr_report_status_history_pkey",
-          "unique": true,
-          "primary": true
-        },
-        {
-          "columnNames": [
             "changed_by"
           ],
           "composite": false,
@@ -22005,6 +21995,16 @@
           "keyName": "upr_report_status_history_changed_by_index",
           "unique": false,
           "primary": false
+        },
+        {
+          "columnNames": [
+            "id"
+          ],
+          "composite": false,
+          "constraint": false,
+          "keyName": "upr_report_status_history_pkey",
+          "unique": true,
+          "primary": true
         },
         {
           "columnNames": [
