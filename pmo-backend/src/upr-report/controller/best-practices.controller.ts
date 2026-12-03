@@ -55,7 +55,8 @@ export class BestPracticesController {
   @ApiOkResponse({ type: [BestPracticeResponseDto] })
   @ApiBadRequestResponse({ description: 'report_id missing or not a UUID' })
   @ApiForbiddenResponse({
-    description: 'Not Admin/SuperAdmin and did not prepare the report',
+    description:
+      'Not the preparer, and not an admin viewing a SUBMITTED, UNDER_REVIEW or APPROVED report',
   })
   @ApiNotFoundResponse({ description: 'Report not found' })
   getBestPractices(
@@ -71,7 +72,8 @@ export class BestPracticesController {
   @ApiParam({ name: 'id', description: 'UPR best practice id' })
   @ApiOkResponse({ type: BestPracticeResponseDto })
   @ApiForbiddenResponse({
-    description: 'Not Admin/SuperAdmin and did not prepare the report',
+    description:
+      'Not the preparer, and not an admin viewing a SUBMITTED, UNDER_REVIEW or APPROVED report',
   })
   @ApiNotFoundResponse({ description: 'Best practice not found' })
   getBestPractice(

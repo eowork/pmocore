@@ -55,7 +55,8 @@ export class FutureGoalController {
   @ApiOkResponse({ type: [FutureGoalResponseDto] })
   @ApiBadRequestResponse({ description: 'report_id missing or not a UUID' })
   @ApiForbiddenResponse({
-    description: 'Not Admin/SuperAdmin and did not prepare the report',
+    description:
+      'Not the preparer, and not an admin viewing a SUBMITTED, UNDER_REVIEW or APPROVED report',
   })
   @ApiNotFoundResponse({ description: 'Report not found' })
   getFutureGoals(
@@ -71,7 +72,8 @@ export class FutureGoalController {
   @ApiParam({ name: 'id', description: 'UPR future goal id' })
   @ApiOkResponse({ type: FutureGoalResponseDto })
   @ApiForbiddenResponse({
-    description: 'Not Admin/SuperAdmin and did not prepare the report',
+    description:
+      'Not the preparer, and not an admin viewing a SUBMITTED, UNDER_REVIEW or APPROVED report',
   })
   @ApiNotFoundResponse({ description: 'Future goal not found' })
   getFutureGoal(

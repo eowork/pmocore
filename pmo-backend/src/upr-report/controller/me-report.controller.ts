@@ -72,7 +72,8 @@ export class MeReportController {
   // the report's year and quarter, and a header set on the route would win over the one the
   // StreamableFile carries.
   @ApiForbiddenResponse({
-    description: 'Not Admin/SuperAdmin and did not prepare this report',
+    description:
+      'Not the preparer, and not an admin viewing a SUBMITTED, UNDER_REVIEW or APPROVED report',
   })
   @ApiNotFoundResponse({ description: 'Report not found' })
   @Header('Content-Type', 'application/pdf')
@@ -89,7 +90,7 @@ export class MeReportController {
   @ApiOperation({
     summary: 'List UPR reports (paginated)',
     description:
-      'Admin and SuperAdmin see every report; other users only the reports they prepared.',
+      'Everyone sees the reports they prepared. Admin and SuperAdmin also see other users’ SUBMITTED, UNDER_REVIEW and APPROVED reports.',
   })
   @ApiOkResponse({ type: UprReportListResponseDto })
   getAllUprReport(
@@ -105,7 +106,8 @@ export class MeReportController {
   @ApiParam({ name: 'id', description: 'UPR Report Id' })
   @ApiOkResponse({ type: UprReportResponseDto })
   @ApiForbiddenResponse({
-    description: 'Not Admin/SuperAdmin and did not prepare this report',
+    description:
+      'Not the preparer, and not an admin viewing a SUBMITTED, UNDER_REVIEW or APPROVED report',
   })
   @ApiNotFoundResponse({ description: 'Report not found' })
   getUprReport(
@@ -125,7 +127,8 @@ export class MeReportController {
   @ApiParam({ name: 'id', description: 'UPR Report Id' })
   @ApiOkResponse({ type: UprReportFullResponseDto })
   @ApiForbiddenResponse({
-    description: 'Not Admin/SuperAdmin and did not prepare this report',
+    description:
+      'Not the preparer, and not an admin viewing a SUBMITTED, UNDER_REVIEW or APPROVED report',
   })
   @ApiNotFoundResponse({ description: 'Report not found' })
   getUprReportFull(
