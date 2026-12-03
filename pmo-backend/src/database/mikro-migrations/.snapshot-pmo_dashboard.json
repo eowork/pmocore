@@ -22277,50 +22277,40 @@
         },
         "prepared_by": {
           "name": "prepared_by",
-          "type": "varchar(255)",
+          "type": "uuid",
           "unsigned": false,
           "autoincrement": false,
           "primary": false,
-          "nullable": true,
+          "nullable": false,
           "unique": false,
-          "length": 255,
+          "length": null,
           "precision": null,
           "scale": null,
           "default": null,
           "comment": null,
           "enumItems": [],
-          "mappedType": "string"
+          "mappedType": "uuid"
         },
         "approved_by": {
           "name": "approved_by",
-          "type": "varchar(255)",
+          "type": "uuid",
           "unsigned": false,
           "autoincrement": false,
           "primary": false,
           "nullable": true,
           "unique": false,
-          "length": 255,
+          "length": null,
           "precision": null,
           "scale": null,
           "default": null,
           "comment": null,
           "enumItems": [],
-          "mappedType": "string"
+          "mappedType": "uuid"
         }
       },
       "name": "upr_reports",
       "schema": "public",
       "indexes": [
-        {
-          "columnNames": [
-            "id"
-          ],
-          "composite": false,
-          "constraint": false,
-          "keyName": "upr_reports_pkey",
-          "unique": true,
-          "primary": true
-        },
         {
           "columnNames": [
             "created_by"
@@ -22330,6 +22320,36 @@
           "keyName": "upr_reports_created_by_index",
           "unique": false,
           "primary": false
+        },
+        {
+          "columnNames": [
+            "prepared_by"
+          ],
+          "composite": false,
+          "constraint": false,
+          "keyName": "upr_reports_prepared_by_index",
+          "unique": false,
+          "primary": false
+        },
+        {
+          "columnNames": [
+            "approved_by"
+          ],
+          "composite": false,
+          "constraint": false,
+          "keyName": "upr_reports_approved_by_index",
+          "unique": false,
+          "primary": false
+        },
+        {
+          "columnNames": [
+            "id"
+          ],
+          "composite": false,
+          "constraint": false,
+          "keyName": "upr_reports_pkey",
+          "unique": true,
+          "primary": true
         },
         {
           "columnNames": [
@@ -22359,6 +22379,32 @@
             "created_by"
           ],
           "constraintName": "upr_reports_created_by_foreign",
+          "localTableName": "public.upr_reports",
+          "referencedTableName": "public.users",
+          "referencedColumnNames": [
+            "id"
+          ],
+          "updateRule": "cascade",
+          "deleteRule": "restrict"
+        },
+        "upr_reports_prepared_by_foreign": {
+          "columnNames": [
+            "prepared_by"
+          ],
+          "constraintName": "upr_reports_prepared_by_foreign",
+          "localTableName": "public.upr_reports",
+          "referencedTableName": "public.users",
+          "referencedColumnNames": [
+            "id"
+          ],
+          "updateRule": "cascade",
+          "deleteRule": "restrict"
+        },
+        "upr_reports_approved_by_foreign": {
+          "columnNames": [
+            "approved_by"
+          ],
+          "constraintName": "upr_reports_approved_by_foreign",
           "localTableName": "public.upr_reports",
           "referencedTableName": "public.users",
           "referencedColumnNames": [

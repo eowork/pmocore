@@ -31,10 +31,9 @@ export interface ReportBasicInformation {
   unit_office_profile: string;
   quality_objective: string;
   status?: string;
-  /** Printed preparer name; the creator's account name is the fallback. */
-  prepared_by?: string | null;
-  /** Printed approver name. */
-  approved_by?: string | null;
+  /** The preparer; the creator is the fallback if the preparer's name is not loaded. */
+  prepared_by?: { firstName?: string; lastName?: string } | null;
+  approved_by?: { firstName?: string; lastName?: string } | null;
   created_by?: { firstName?: string; lastName?: string } | null;
   created_at?: Date;
   updated_at?: Date | null;
@@ -132,8 +131,9 @@ function toFormFields(
   capacity: RowCapacity,
 ): { fields: FormFields; dropped: string[] } {
   const basic = report.basic_information;
-  const preparedName = basic.prepared_by?.trim() || fullName(basic.created_by);
-  const approvedName = basic.approved_by?.trim() ?? '';
+  const preparedName =
+    fullName(basic.prepared_by) || fullName(basic.created_by);
+  const approvedName = fullName(basic.approved_by);
   const fields: FormFields = {
     s1_fiscal_year: String(basic.fiscal_year),
     prepared_name: preparedName,
@@ -152,8 +152,9 @@ function toFormFields(
     designation_date_1: formatDate(basic.updated_at ?? basic.created_at),
   };
 
-  // The approver's name prints whenever it is filled in. The signature line only prints once
-  // the report is APPROVED, so a draft never carries an approval it has not been given.
+  // approved_by is the user assigned as approver when the report was created. Their name
+  // prints as soon as one is assigned; the signature line only prints once the report is
+  // APPROVED, so a draft never carries an approval it has not been given.
   // approved_designation_office and designation_date_2 stay blank for now.
   if (approvedName) {
     fields.approved_name = approvedName;

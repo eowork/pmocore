@@ -24,9 +24,9 @@ export interface UprReport {
   status: UprStatus
   /** The account that owns the report. */
   created_by: { id: string; first_name?: string; last_name?: string; email?: string }
-  /** Printed names, typed by the user. */
-  prepared_by: string | null
-  approved_by: string | null
+  /** The preparer and the approver (null if none is assigned). */
+  prepared_by: { id: string; first_name?: string; last_name?: string; email?: string }
+  approved_by: { id: string; first_name?: string; last_name?: string; email?: string } | null
   created_at: string
   updated_at: string | null
 }
@@ -38,7 +38,6 @@ export interface UprReportInput {
   unit_office_profile: string
   quality_objective: string
   prepared_by?: string
-  approved_by?: string
 }
 
 export interface UprReportQuery {
@@ -140,10 +139,9 @@ export const QUARTER_OPTIONS = [
 ]
 
 export function preparedByName(
-  report: Pick<UprReport, 'prepared_by' | 'created_by'> | null | undefined,
+  report: Pick<UprReport, 'prepared_by'> | null | undefined,
 ): string {
-  if (report?.prepared_by) return report.prepared_by
-  const p = report?.created_by
+  const p = report?.prepared_by
   if (!p) return '—'
   const name = [p.first_name, p.last_name].filter(Boolean).join(' ')
   return name || p.email || '—'
@@ -204,15 +202,24 @@ export function useUpr() {
 
   // ── Review workflow ──────────────────────────────────────────────
   // POST bodies: { remarks? } for submit/start-review/approve; return requires remarks.
-  const changeStatus = (id: string, action: UprStatusAction, remarks?: string) =>
-    api.post<UprReport>(`/api/upr-report/${id}/${action}`, remarks ? { remarks } : {})
+  const changeStatus = (
+    id: string,
+    action: UprStatusAction,
+    body: { remarks?: string } = {},
+  ) => api.post<UprReport>(`/api/upr-report/${id}/${action}`, body)
 
   const getHistory = (id: string) =>
     api.get<UprStatusHistoryEntry[]>(`/api/upr-report/${id}/history`)
 
-  /** Admin/SuperAdmin who did not prepare the report — nobody reviews their own work. */
+  /**
+   * The assigned approver or an Admin/SuperAdmin, and neither the creator nor the preparer —
+   * nobody reviews their own work.
+   */
   function isReviewerOf(report: UprReport | null | undefined): boolean {
-    return !!report && isAdmin.value && report.created_by?.id !== authStore.user?.id
+    if (!report) return false
+    const me = authStore.user?.id
+    if (report.created_by?.id === me || report.prepared_by?.id === me) return false
+    return isAdmin.value || report.approved_by?.id === me
   }
 
   /** The action this user may take on the report right now, per the workflow table. */

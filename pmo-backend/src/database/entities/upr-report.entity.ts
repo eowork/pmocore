@@ -68,13 +68,26 @@ export class UPRReport {
   })
   created_by!: User;
 
-  // Printed names, typed by the user (with titles and extensions, e.g. "Juan Dela Cruz, PhD").
-  // Plain text on purpose: they are what goes on the form, not links to accounts.
-  @Property({ type: 'string', length: 255, nullable: true })
-  prepared_by?: string;
+  // The user named as preparer on the form. Can see the report even if someone else created
+  // it. restrict for the same reason as created_by.
+  @Index()
+  @ManyToOne(() => User, {
+    fieldName: 'prepared_by',
+    deleteRule: 'restrict',
+    updateRule: 'cascade',
+  })
+  prepared_by!: User;
 
-  @Property({ type: 'string', length: 255, nullable: true })
-  approved_by?: string;
+  // The user named as approver. Allowed to approve this report even without an admin role.
+  // null until one is assigned.
+  @Index()
+  @ManyToOne(() => User, {
+    fieldName: 'approved_by',
+    nullable: true,
+    deleteRule: 'restrict',
+    updateRule: 'cascade',
+  })
+  approved_by?: User;
 
   @Property({ columnType: 'timestamptz', defaultRaw: 'now()' })
   created_at: Date = new Date();
