@@ -16,7 +16,9 @@ import type { UprReportUserRelation } from './upr-report-users';
  * Every service checks the parent report with these helpers instead of repeating the rules.
  *
  * Read:
- *   - The users on the report (created_by, prepared_by, approved_by) see it in any status.
+ *   - The creator (created_by) and the preparer (prepared_by) see it in any status.
+ *   - The assigned approver (approved_by) sees it once it is SUBMITTED, UNDER_REVIEW or
+ *     APPROVED; drafts and returned reports are not theirs to look at yet.
  *   - Admin, SuperAdmin (role or is_superadmin flag) also see any other report, but only
  *     once its assigned approver has APPROVED it. Until then it stays with the users on
  *     the report.                                                              -> 403
@@ -29,6 +31,13 @@ import type { UprReportUserRelation } from './upr-report-users';
 // Roles that may read other users' reports (in ADMIN_VISIBLE_UPR_STATUSES). Spelled as in
 // the JWT roles claim (the same names the @Roles decorators use).
 export const UPR_ADMIN_ROLES: readonly string[] = ['SuperAdmin', 'Admin'];
+
+// Statuses in which the assigned approver may read the report: from submission on.
+export const APPROVER_VISIBLE_UPR_STATUSES: readonly UprStatus[] = [
+  UprStatus.SUBMITTED,
+  UprStatus.UNDER_REVIEW,
+  UprStatus.APPROVED,
+];
 
 // Statuses in which an admin may read a report they are not on: only once it is approved.
 export const ADMIN_VISIBLE_UPR_STATUSES: readonly UprStatus[] = [
@@ -68,13 +77,25 @@ export function isReportApprover(report: UPRReport, user: JwtPayload): boolean {
 }
 
 /**
- * 403 unless the user is on this report (creator, preparer or approver), or is an admin and
- * the report is in ADMIN_VISIBLE_UPR_STATUSES. The list query applies the same rule.
+ * 403 unless the user created or prepares this report, is its approver and it is in
+ * APPROVER_VISIBLE_UPR_STATUSES, or is an admin and it is in ADMIN_VISIBLE_UPR_STATUSES.
+ * The list query applies the same rule.
  */
 export function assertCanViewReport(report: UPRReport, user: JwtPayload): void {
-  if (isReportAuthor(report, user) || isReportApprover(report, user)) return;
+  if (isReportAuthor(report, user)) return;
+  if (
+    isReportApprover(report, user) &&
+    APPROVER_VISIBLE_UPR_STATUSES.includes(report.status)
+  ) {
+    return;
+  }
   if (othersVisibleStatuses(user).includes(report.status)) return;
 
+  if (isReportApprover(report, user)) {
+    throw new ForbiddenException(
+      'This UPR report has not been submitted for your approval yet',
+    );
+  }
   throw new ForbiddenException(
     isUprAdmin(user)
       ? 'Only APPROVED UPR reports of other users can be viewed'

@@ -56,7 +56,7 @@ export class BestPracticesController {
   @ApiBadRequestResponse({ description: 'report_id missing or not a UUID' })
   @ApiForbiddenResponse({
     description:
-      'Not the creator, preparer or approver, and not an admin viewing an APPROVED report',
+      'Not the creator or preparer, not the approver of a SUBMITTED, UNDER_REVIEW or APPROVED report, and not an admin viewing an APPROVED report',
   })
   @ApiNotFoundResponse({ description: 'Report not found' })
   getBestPractices(
@@ -73,7 +73,7 @@ export class BestPracticesController {
   @ApiOkResponse({ type: BestPracticeResponseDto })
   @ApiForbiddenResponse({
     description:
-      'Not the creator, preparer or approver, and not an admin viewing an APPROVED report',
+      'Not the creator or preparer, not the approver of a SUBMITTED, UNDER_REVIEW or APPROVED report, and not an admin viewing an APPROVED report',
   })
   @ApiNotFoundResponse({ description: 'Best practice not found' })
   getBestPractice(

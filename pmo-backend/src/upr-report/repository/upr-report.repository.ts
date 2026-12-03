@@ -12,12 +12,14 @@ function escapeLike(value: string): string {
 
 export interface FindAllUprReportOptions {
   /**
-   * Who is listing. Reports they are part of (created_by, prepared_by or approved_by) are
-   * always included; any other report only when its status is in othersVisibleStatuses
-   * (none if empty). The caller owns the policy decision; the repository only applies it.
+   * Who is listing. Reports they created or prepare are always included; reports they are
+   * the approver of when the status is in approverVisibleStatuses; any other report when
+   * its status is in othersVisibleStatuses (none if empty). The caller owns the policy
+   * decision; the repository only applies it.
    */
   viewer: {
     userId: string;
+    approverVisibleStatuses: readonly UprStatus[];
     othersVisibleStatuses: readonly UprStatus[];
   };
 }
@@ -45,15 +47,25 @@ export class UprReportRepository extends EntityRepository<UPRReport> {
       office_name,
     } = query;
 
-    const { userId, othersVisibleStatuses } = options.viewer;
+    const { userId, approverVisibleStatuses, othersVisibleStatuses } =
+      options.viewer;
 
-    // Visibility: reports the user is part of, in any status, OR any report in the
-    // other-visible statuses. The other filters below are ANDed with it.
+    // Visibility, any of:
+    //   1. the user created the report;
+    //   2. the user is its preparer;
+    //   3. the user is its approver and the status is approver-visible;
+    //   4. the status is other-visible (admins: APPROVED).
+    // The other filters below are ANDed with it.
     const visibility: FilterQuery<UPRReport>[] = [
       { created_by: userId },
       { prepared_by: userId },
-      { approved_by: userId },
     ];
+    if (approverVisibleStatuses.length > 0) {
+      visibility.push({
+        approved_by: userId,
+        status: { $in: [...approverVisibleStatuses] },
+      });
+    }
     if (othersVisibleStatuses.length > 0) {
       visibility.push({ status: { $in: [...othersVisibleStatuses] } });
     }

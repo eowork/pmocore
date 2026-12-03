@@ -39,6 +39,7 @@ import {
 } from '../utils/upr-status-workflow';
 import { JwtPayload } from '../../common/interfaces';
 import {
+  APPROVER_VISIBLE_UPR_STATUSES,
   assertCanViewReport,
   findModifiableReport,
   findViewableReport,
@@ -87,9 +88,12 @@ export class MeReportService {
   /**
    * List UPR reports, one page at a time.
    *
-   * A user sees every report they are part of (created_by, prepared_by or approved_by), in
-   * any status. Admin and SuperAdmin also see every other report, but only once its
-   * approver has APPROVED it. The rule is applied in the query, so total and
+   * A report is listed when the signed-in user:
+   *   1. created it (created_by), in any status;
+   *   2. is its preparer (prepared_by), in any status;
+   *   3. is its approver (approved_by) and it is SUBMITTED, UNDER_REVIEW or APPROVED;
+   *   4. is an Admin or SuperAdmin and it is APPROVED.
+   * The rule is applied in the query, so total and
    * totalPages count only what the user may see, and the status filter in the query string
    * can only narrow it further. assertCanViewReport applies the same rule to one report.
    *
@@ -107,6 +111,7 @@ export class MeReportService {
       {
         viewer: {
           userId: user.sub,
+          approverVisibleStatuses: APPROVER_VISIBLE_UPR_STATUSES,
           othersVisibleStatuses: othersVisibleStatuses(user),
         },
       },
@@ -121,9 +126,9 @@ export class MeReportService {
   }
 
   /**
-   * One UPR report by id, with its users. Its creator, preparer and approver may always read
-   * it; Admin and SuperAdmin may read any other report only once it is APPROVED (403
-   * otherwise).
+   * One UPR report by id, with its users. Same rule as findAll: its creator and preparer
+   * always; its approver once SUBMITTED, UNDER_REVIEW or APPROVED; Admin and SuperAdmin once
+   * APPROVED (403 otherwise).
    *
    * Soft-deleted reports are hidden by the notDeleted filter, so they are a 404.
    */

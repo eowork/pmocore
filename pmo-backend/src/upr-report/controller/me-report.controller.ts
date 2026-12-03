@@ -76,7 +76,7 @@ export class MeReportController {
   // StreamableFile carries.
   @ApiForbiddenResponse({
     description:
-      'Not the creator, preparer or approver, and not an admin viewing an APPROVED report',
+      'Not the creator or preparer, not the approver of a SUBMITTED, UNDER_REVIEW or APPROVED report, and not an admin viewing an APPROVED report',
   })
   @ApiNotFoundResponse({ description: 'Report not found' })
   @Header('Content-Type', 'application/pdf')
@@ -93,7 +93,7 @@ export class MeReportController {
   @ApiOperation({
     summary: 'List UPR reports (paginated)',
     description:
-      'Everyone sees the reports they are part of (created_by, prepared_by or approved_by), in any status. Admin and SuperAdmin also see every other report once it is APPROVED.',
+      'Lists a report when you created it or are its preparer (any status), are its approver and it is SUBMITTED, UNDER_REVIEW or APPROVED, or are an Admin/SuperAdmin and it is APPROVED.',
   })
   @ApiOkResponse({ type: UprReportListResponseDto })
   getAllUprReport(
@@ -110,7 +110,7 @@ export class MeReportController {
   @ApiOkResponse({ type: UprReportResponseDto })
   @ApiForbiddenResponse({
     description:
-      'Not the creator, preparer or approver, and not an admin viewing an APPROVED report',
+      'Not the creator or preparer, not the approver of a SUBMITTED, UNDER_REVIEW or APPROVED report, and not an admin viewing an APPROVED report',
   })
   @ApiNotFoundResponse({ description: 'Report not found' })
   getUprReport(
@@ -131,7 +131,7 @@ export class MeReportController {
   @ApiOkResponse({ type: UprReportFullResponseDto })
   @ApiForbiddenResponse({
     description:
-      'Not the creator, preparer or approver, and not an admin viewing an APPROVED report',
+      'Not the creator or preparer, not the approver of a SUBMITTED, UNDER_REVIEW or APPROVED report, and not an admin viewing an APPROVED report',
   })
   @ApiNotFoundResponse({ description: 'Report not found' })
   getUprReportFull(
@@ -330,7 +330,7 @@ export class MeReportController {
   @ApiOkResponse({ type: [UprReportStatusHistoryResponseDto] })
   @ApiForbiddenResponse({
     description:
-      'Not the creator, preparer or approver, and not an admin viewing an APPROVED report',
+      'Not the creator or preparer, not the approver of a SUBMITTED, UNDER_REVIEW or APPROVED report, and not an admin viewing an APPROVED report',
   })
   @ApiNotFoundResponse({ description: 'Report not found' })
   getUprReportHistory(
