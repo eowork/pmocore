@@ -32,7 +32,11 @@ import {
 } from '../dto';
 import { UprReportRepository } from '../repository/upr-report.repository';
 import { JwtPayload } from '../../common/interfaces';
-import { findModifiableReport } from '../utils/upr-report-access';
+import {
+  assertCanViewReport,
+  canViewAllReports,
+  findModifiableReport,
+} from '../utils/upr-report-access';
 
 // The report fields a PUT may change. Anything else on the entity (status, prepared_by,
 // timestamps) is never copied from the request.
@@ -163,16 +167,23 @@ export class MeReportService {
   /**
    * List UPR reports, one page at a time.
    *
+   * Admin and SuperAdmin see every report; anyone else sees only the reports they prepared.
+   * The restriction is applied in the query, so total and totalPages count only what the
+   * user may see.
+   *
    * The repository does the querying and returns entities. This method maps them to
    * UprReportResponseDto so the API never exposes the entity (or the preparer's whole user
    * row) directly.
    */
   async findAll(
     query: QueryUprReportDto,
+    user: JwtPayload,
   ): Promise<PaginatedResponse<UprReportResponseDto>> {
     const { page = 1, limit = 20 } = query;
-    const [reports, total] =
-      await this.uprReportRepository.findAllPaginated(query);
+    const [reports, total] = await this.uprReportRepository.findAllPaginated(
+      query,
+      { preparedById: canViewAllReports(user) ? undefined : user.sub },
+    );
 
     return createPaginatedResponse(
       reports.map((report) => UprReportResponseDto.fromEntity(report)),
@@ -183,13 +194,18 @@ export class MeReportService {
   }
 
   /**
-   * One UPR report by id, with its preparer. Read access is open to Admin/Staff, like the
-   * list; only changes are limited to the preparer.
+   * One UPR report by id, with its preparer. Admin/SuperAdmin may read any report; anyone
+   * else only one they prepared (403).
    *
    * Soft-deleted reports are hidden by the notDeleted filter, so they are a 404.
    */
-  async findOne(reportId: string): Promise<UprReportResponseDto> {
-    return UprReportResponseDto.fromEntity(await this.findReport(reportId));
+  async findOne(
+    reportId: string,
+    user: JwtPayload,
+  ): Promise<UprReportResponseDto> {
+    return UprReportResponseDto.fromEntity(
+      await this.findViewableReport(reportId, user),
+    );
   }
 
   /**
@@ -197,10 +213,14 @@ export class MeReportService {
    *
    * Each section is loaded through its own custom repository's findByReport (the same
    * queries as the section list endpoints), so the ordering rules live in one place.
-   * Soft-deleted sections are left out by their notDeleted filters.
+   * Soft-deleted sections are left out by their notDeleted filters. Same read rule as
+   * findOne; the sections are only loaded once the user is allowed to see the report.
    */
-  async findFull(reportId: string): Promise<UprReportFullResponseDto> {
-    const report = await this.findReport(reportId);
+  async findFull(
+    reportId: string,
+    user: JwtPayload,
+  ): Promise<UprReportFullResponseDto> {
+    const report = await this.findViewableReport(reportId, user);
     const em = this.uprReportRepository.getEntityManager();
 
     const [
@@ -223,8 +243,14 @@ export class MeReportService {
     });
   }
 
-  /** The report with its preparer, or 404 (soft-deleted reports are filtered out). */
-  private async findReport(reportId: string): Promise<UPRReport> {
+  /**
+   * The report with its preparer, after the read check: 404 if it does not exist or is
+   * soft-deleted, 403 if the user may not view it.
+   */
+  private async findViewableReport(
+    reportId: string,
+    user: JwtPayload,
+  ): Promise<UPRReport> {
     const report = await this.uprReportRepository.findOne(
       { id: reportId },
       { populate: ['prepared_by'] },
@@ -232,6 +258,7 @@ export class MeReportService {
     if (!report) {
       throw new NotFoundException(`UPR report ${reportId} not found`);
     }
+    assertCanViewReport(report, user);
     return report;
   }
 
