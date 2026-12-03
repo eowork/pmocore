@@ -20,8 +20,8 @@ import {
   UPRReport,
   User,
 } from '../../database/entities';
-import { renderPdfReport, Report } from '../utils/pdf-renderer';
-import { ChallengeOpportunityType, UprStatus } from '../enums';
+import { renderPdfReport } from '../utils/pdf-renderer';
+import { UprStatus } from '../enums';
 import { createPaginatedResponse, PaginatedResponse } from '../../common/dto';
 import {
   CreateUprReportDto,
@@ -33,9 +33,9 @@ import {
 import { UprReportRepository } from '../repository/upr-report.repository';
 import { JwtPayload } from '../../common/interfaces';
 import {
-  assertCanViewReport,
   canViewAllReports,
   findModifiableReport,
+  findViewableReport,
 } from '../utils/upr-report-access';
 
 // The report fields a PUT may change. Anything else on the entity (status, prepared_by,
@@ -65,95 +65,6 @@ export interface PdfFieldReport {
   count: number;
   fields: PdfFieldInfo[];
 }
-
-/**
- * Static sample used by the test-generate endpoint, shaped like a stored report so it goes
- * through the same renderer as a real one. It exists to exercise the template — a field that
- * moved or was renamed shows up here without needing a report in the database.
- */
-const SAMPLE_REPORT: Report = {
-  basic_information: {
-    office_name: 'Project Management Office',
-    fiscal_year: 2026,
-    quarter: 3,
-    unit_office_profile:
-      'The Project Management Office oversees planning, monitoring and evaluation of all university infrastructure and operations programs across the four campuses.',
-    quality_objective:
-      'Deliver 90% of programmed infrastructure projects on schedule and within the approved contract cost.',
-    prepared_by: { firstName: 'Juan', lastName: 'Dela Cruz' },
-    created_at: new Date('2026-10-12T00:00:00Z'),
-  },
-  initiatives: [
-    {
-      title: 'Quarterly Infrastructure Review',
-      date_conducted: new Date('2026-07-15T00:00:00Z'),
-      description:
-        'Review of physical and financial accomplishment for all ongoing construction projects.',
-      attachment: { original_filename: 'minutes-and-attendance.pdf' },
-    },
-    {
-      title: 'Operations Indicator Validation',
-      date_conducted: new Date('2026-08-08T00:00:00Z'),
-      description:
-        'Validation of campus-submitted quarterly data against supporting documents.',
-      drive_link: 'https://drive.example/validation-report',
-    },
-    {
-      title: 'Internal Quality Audit',
-      date_conducted: new Date('2026-09-22T00:00:00Z'),
-      description:
-        'Audit of document control and records retention for the office.',
-    },
-  ],
-  best_practices: [
-    {
-      description:
-        'Eighteen of twenty programmed projects reached their target physical accomplishment for the quarter.',
-    },
-    {
-      description:
-        'Disbursement reached 87% of the quarterly allotment, up from 74% last quarter.',
-    },
-    {
-      description:
-        'All four campuses submitted their operations indicators before the cut-off date.',
-    },
-  ],
-  challenge_opportunities: [
-    {
-      item_type: ChallengeOpportunityType.CHALLENGE,
-      description:
-        'Delayed delivery of structural steel pushed back two building projects by three weeks.',
-    },
-    {
-      item_type: ChallengeOpportunityType.CHALLENGE,
-      description:
-        'Incomplete supporting documents on first submission required repeated follow-up.',
-    },
-    {
-      item_type: ChallengeOpportunityType.OPPORTUNITY,
-      description:
-        'Framework agreements with pre-qualified suppliers can shorten procurement lead time.',
-    },
-    {
-      item_type: ChallengeOpportunityType.OPPORTUNITY,
-      description:
-        'A checklist built into the submission form would catch missing documents at entry.',
-    },
-  ],
-  future_goals: [
-    {
-      initiative: 'Digitized progress reporting for construction projects',
-      target_date_of_completion: '2026-12-31',
-      outcomes: ['Reporting turnaround reduced from ten days to three days'],
-    },
-    {
-      initiative: 'Campus-level data entry for operations indicators',
-      target_date_of_completion: '2027-03-31',
-      outcomes: ['Each campus accountable for its own quarterly figures'],
-    },
-  ],
-};
 
 @Injectable()
 export class MeReportService {
@@ -204,7 +115,9 @@ export class MeReportService {
     user: JwtPayload,
   ): Promise<UprReportResponseDto> {
     return UprReportResponseDto.fromEntity(
-      await this.findViewableReport(reportId, user),
+      await findViewableReport(this.uprReportRepository, reportId, user, [
+        'prepared_by',
+      ]),
     );
   }
 
@@ -220,7 +133,12 @@ export class MeReportService {
     reportId: string,
     user: JwtPayload,
   ): Promise<UprReportFullResponseDto> {
-    const report = await this.findViewableReport(reportId, user);
+    const report = await findViewableReport(
+      this.uprReportRepository,
+      reportId,
+      user,
+      ['prepared_by'],
+    );
     const em = this.uprReportRepository.getEntityManager();
 
     const [
@@ -241,25 +159,6 @@ export class MeReportService {
       challenges_opportunities,
       future_goals,
     });
-  }
-
-  /**
-   * The report with its preparer, after the read check: 404 if it does not exist or is
-   * soft-deleted, 403 if the user may not view it.
-   */
-  private async findViewableReport(
-    reportId: string,
-    user: JwtPayload,
-  ): Promise<UPRReport> {
-    const report = await this.uprReportRepository.findOne(
-      { id: reportId },
-      { populate: ['prepared_by'] },
-    );
-    if (!report) {
-      throw new NotFoundException(`UPR report ${reportId} not found`);
-    }
-    assertCanViewReport(report, user);
-    return report;
   }
 
   /**
@@ -400,19 +299,20 @@ export class MeReportService {
    * The sections are fetched separately rather than through `populate` because each one is a
    * plain list that has to come back in its own `sort_order` — the order the rows carry is the
    * order they were given on the form, and it is what the printed table has to show.
+   *
+   * Same read rule as findOne: Admin/SuperAdmin any report, anyone else only their own.
    */
   async generateReport(
     reportId: string,
+    user: JwtPayload,
     flatten = true,
   ): Promise<StreamableFile> {
-    const basic_information = await this.em.findOne(
-      UPRReport,
-      { id: reportId },
-      { populate: ['prepared_by'] },
+    const basic_information = await findViewableReport(
+      this.uprReportRepository,
+      reportId,
+      user,
+      ['prepared_by'],
     );
-    if (!basic_information) {
-      throw new NotFoundException(`UPR report ${reportId} not found`);
-    }
 
     const where = { report: basic_information };
     const orderBy = { sort_order: QueryOrder.ASC } as const;
@@ -437,17 +337,5 @@ export class MeReportService {
       },
       flatten,
     );
-  }
-
-  /**
-   * Fill the template with the static sample above and hand back the PDF.
-   *
-   * It goes through renderPdfReport, the same path a stored report takes, so this endpoint
-   * exercises the real field mapping, font and sizing rather than a second copy of them that
-   * could drift. Flattening is on by default so the result reads as a finished report; pass
-   * flatten=false to get a document whose form fields are still editable.
-   */
-  async generateTestReport(flatten = true): Promise<StreamableFile> {
-    return renderPdfReport(SAMPLE_REPORT, flatten);
   }
 }

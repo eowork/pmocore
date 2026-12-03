@@ -16,7 +16,10 @@ import {
   UpdateFutureGoalDto,
 } from '../dto';
 import { JwtPayload } from '../../common/interfaces';
-import { findModifiableReport } from '../utils/upr-report-access';
+import {
+  findModifiableReport,
+  findViewableReport,
+} from '../utils/upr-report-access';
 import { moveToPosition, reorderByIds } from '../utils/sort-order';
 
 // Fields of UpdateFutureGoalDto that may be cleared by sending null. Null for any other
@@ -43,19 +46,20 @@ export class FutureGoalService {
    */
   async findByReport(
     query: QueryFutureGoalDto,
+    user: JwtPayload,
   ): Promise<FutureGoalResponseDto[]> {
-    const reportExists = await this.uprRepo.count({ id: query.report_id });
-    if (!reportExists) {
-      throw new NotFoundException(`UPR report ${query.report_id} not found`);
-    }
+    // 404 if the report is missing or deleted, 403 if the user may not view it.
+    await findViewableReport(this.uprRepo, query.report_id, user);
 
     const goals = await this.goalRepo.findByReport(query.report_id);
     return goals.map((g) => FutureGoalResponseDto.fromEntity(g));
   }
 
   /** One future goal by id. Soft-deleted ones are a 404. */
-  async findOne(id: string): Promise<FutureGoalResponseDto> {
-    return FutureGoalResponseDto.fromEntity(await this.findEntity(id));
+  async findOne(id: string, user: JwtPayload): Promise<FutureGoalResponseDto> {
+    const goal = await this.findEntity(id);
+    await findViewableReport(this.uprRepo, goal.report.id, user);
+    return FutureGoalResponseDto.fromEntity(goal);
   }
 
   /** Add a future goal to a report, at the end of its list unless sort_order is given. */

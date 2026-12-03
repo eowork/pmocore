@@ -16,7 +16,10 @@ import {
   UpdateBestPracticeDto,
 } from '../dto';
 import { JwtPayload } from '../../common/interfaces';
-import { findModifiableReport } from '../utils/upr-report-access';
+import {
+  findModifiableReport,
+  findViewableReport,
+} from '../utils/upr-report-access';
 import { moveToPosition, reorderByIds } from '../utils/sort-order';
 
 /**
@@ -39,19 +42,23 @@ export class BestPracticesService {
    */
   async findByReport(
     query: QueryBestPracticeDto,
+    user: JwtPayload,
   ): Promise<BestPracticeResponseDto[]> {
-    const reportExists = await this.uprRepo.count({ id: query.report_id });
-    if (!reportExists) {
-      throw new NotFoundException(`UPR report ${query.report_id} not found`);
-    }
+    // 404 if the report is missing or deleted, 403 if the user may not view it.
+    await findViewableReport(this.uprRepo, query.report_id, user);
 
     const practices = await this.practiceRepo.findByReport(query.report_id);
     return practices.map((p) => BestPracticeResponseDto.fromEntity(p));
   }
 
   /** One best practice by id. Soft-deleted ones are a 404. */
-  async findOne(id: string): Promise<BestPracticeResponseDto> {
-    return BestPracticeResponseDto.fromEntity(await this.findEntity(id));
+  async findOne(
+    id: string,
+    user: JwtPayload,
+  ): Promise<BestPracticeResponseDto> {
+    const practice = await this.findEntity(id);
+    await findViewableReport(this.uprRepo, practice.report.id, user);
+    return BestPracticeResponseDto.fromEntity(practice);
   }
 
   /** Add a best practice to a report, at the end of its list unless sort_order is given. */
