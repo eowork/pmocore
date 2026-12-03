@@ -37,7 +37,13 @@ export interface UprReportInput {
   quarter: number
   unit_office_profile: string
   quality_objective: string
-  prepared_by?: string
+  /** User id of the preparer. Required on create; may be changed on edit. */
+  prepared_by: string
+  /**
+   * User id of the approver. Required on create, never sent on edit (the backend ignores it
+   * there). Must differ from the preparer and the creator.
+   */
+  approved_by?: string
 }
 
 export interface UprReportQuery {
