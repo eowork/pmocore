@@ -13,17 +13,17 @@ import {
 } from 'class-validator';
 import { BooleanQuery, PaginationDto } from '../../common/dto';
 import type { SystemModule } from '../../database/entities/system-module.entity';
-
-// Lowercase words joined by '-' or '_', e.g. "university-operations". The code is the key the
-// application refers to a module by, so it is normalised to lowercase before validation.
-const CODE_PATTERN = /^[a-z0-9]+(?:[-_][a-z0-9]+)*$/;
-
-const trim = ({ value }: { value: unknown }) =>
-  typeof value === 'string' ? value.trim() : value;
+import {
+  CODE_PATTERN,
+  CODE_PATTERN_MESSAGE,
+  PaginationMetaDto,
+  toLowerTrimmed,
+  trimmed,
+} from './shared.dto';
 
 export class CreateSystemModuleDto {
   @ApiProperty({ maxLength: 100, example: 'University Operations' })
-  @Transform(trim)
+  @Transform(trimmed)
   @IsString()
   @IsNotEmpty()
   @MaxLength(100)
@@ -35,20 +35,15 @@ export class CreateSystemModuleDto {
     description:
       'Unique key: lowercase letters and digits, words joined by "-" or "_"',
   })
-  @Transform(({ value }) =>
-    typeof value === 'string' ? value.trim().toLowerCase() : value,
-  )
+  @Transform(toLowerTrimmed)
   @IsString()
   @MaxLength(100)
-  @Matches(CODE_PATTERN, {
-    message:
-      'code must be lowercase letters and digits, words joined by "-" or "_"',
-  })
+  @Matches(CODE_PATTERN, { message: CODE_PATTERN_MESSAGE })
   code!: string;
 
   @ApiPropertyOptional({ nullable: true })
   @IsOptional()
-  @Transform(trim)
+  @Transform(trimmed)
   @IsString()
   description?: string | null;
 
@@ -145,25 +140,11 @@ export class SystemModuleResponseDto {
   }
 }
 
-class SystemModulePaginationMetaDto {
-  @ApiProperty()
-  total!: number;
-
-  @ApiProperty()
-  page!: number;
-
-  @ApiProperty()
-  limit!: number;
-
-  @ApiProperty()
-  totalPages!: number;
-}
-
 /** Swagger shape of PaginatedResponse<SystemModuleResponseDto>. */
 export class SystemModuleListResponseDto {
   @ApiProperty({ type: [SystemModuleResponseDto] })
   data!: SystemModuleResponseDto[];
 
-  @ApiProperty({ type: SystemModulePaginationMetaDto })
-  meta!: SystemModulePaginationMetaDto;
+  @ApiProperty({ type: PaginationMetaDto })
+  meta!: PaginationMetaDto;
 }

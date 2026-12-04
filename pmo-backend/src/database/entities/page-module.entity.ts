@@ -1,17 +1,24 @@
 import {
   Entity,
+  EntityRepositoryType,
   Index,
   ManyToOne,
   PrimaryKey,
   Property,
 } from '@mikro-orm/core';
+import { PageModuleRepository } from '../../access-control/repository/page-module.repository';
 import { SystemModule } from './system-module.entity';
 
 /**
  * A page inside a system module. Users are granted pages through user_page_assignments.
  */
-@Entity({ tableName: 'page_modules' })
+@Entity({
+  tableName: 'page_modules',
+  repository: () => PageModuleRepository,
+})
 export class PageModule {
+  [EntityRepositoryType]?: PageModuleRepository;
+
   @PrimaryKey({ type: 'uuid', defaultRaw: 'gen_random_uuid()' })
   id!: string;
 
@@ -34,7 +41,7 @@ export class PageModule {
   route!: string;
 
   @Property({ type: 'text', columnType: 'text', nullable: true })
-  description?: string;
+  description?: string | null;
 
   @Property({ type: 'integer', default: 0 })
   sort_order: number = 0;
