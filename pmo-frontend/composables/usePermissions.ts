@@ -297,8 +297,10 @@ export function usePermissions() {
     // T-HOME-CMS-6 (TH6-5): Public Website / Homepage Management — SuperAdmin
     // (returned true above), or an explicit 'homepage' module override. An
     // Admin role alone no longer qualifies — mirrors canManageUsers' shape.
+    // The Public Website module assignment ('website' in module_assignments) also qualifies;
+    // which of its pages open is then decided by page_grants (canViewPage).
     if (normalizedId === "homepage") {
-      return moduleOverrides.value["homepage"] === true;
+      return moduleOverrides.value["homepage"] === true || hasModuleCode("website");
     }
 
     // Admin-only modules (User Management + reference-data management) — Admin/SuperAdmin only.
@@ -363,6 +365,18 @@ export function usePermissions() {
     const page = pageForPath(path, authStore.user?.pageRoutes ?? []);
     if (!page) return true;
     if (!hasModuleCode(page.module)) return false;
+    return authStore.user?.pageGrants?.[page.module]?.includes(page.code) ?? false;
+  }
+
+  /**
+   * Whether this path's page is explicitly granted to the user: it belongs to a page in
+   * page_routes, its module is in module_assignments, and its code is in page_grants. No role
+   * bypass — used to open admin-area pages (Pending Reviews, Activity Logs, Reference Data, User
+   * Management) to a non-admin who was granted them.
+   */
+  function isPageGranted(path: string): boolean {
+    const page = pageForPath(path, authStore.user?.pageRoutes ?? []);
+    if (!page || !hasModuleCode(page.module)) return false;
     return authStore.user?.pageGrants?.[page.module]?.includes(page.code) ?? false;
   }
 
@@ -544,6 +558,7 @@ export function usePermissions() {
     canViewModule,
     canViewPage,
     canOpenPath,
+    isPageGranted,
     moduleCodes,
     hasModuleCode,
     moduleOverrides,
