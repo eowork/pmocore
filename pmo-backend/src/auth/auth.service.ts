@@ -410,7 +410,10 @@ export class AuthService implements OnModuleInit {
       { userId: user.id },
       { filters: false },
     );
-    const module_assignments = moduleAssignments.map((m) => m.module);
+    // Legacy ModuleType list; assignments to modules without one (module null) are skipped.
+    const module_assignments = moduleAssignments.flatMap((m) =>
+      m.module ? [m.module] : [],
+    );
 
     // Pillar assignments
     let pillar_assignments: string[] = [];
@@ -539,7 +542,10 @@ export class AuthService implements OnModuleInit {
       { userId },
       { filters: false },
     );
-    const module_assignments = moduleAssignments.map((m) => m.module);
+    // Legacy ModuleType list; assignments to modules without one (module null) are skipped.
+    const module_assignments = moduleAssignments.flatMap((m) =>
+      m.module ? [m.module] : [],
+    );
 
     // Pillar assignments
     let pillar_assignments: string[] = [];
