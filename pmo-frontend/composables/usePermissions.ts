@@ -10,6 +10,7 @@
  * - Staff: CRU on assigned modules (no Delete)
  * - Viewer: Read-only access
  */
+import type { PageRoute } from '~/utils/adapters'
 
 export interface ModulePermissions {
   canView: boolean
@@ -133,6 +134,20 @@ export function gatedModuleForPath(path: string): string | null {
     ({ prefix }) => path === prefix || path.startsWith(prefix + '/'),
   )
   return hit?.module ?? null
+}
+
+/**
+ * The active page a path belongs to: the page whose route is the longest prefix of the path,
+ * so /coi/activity-logs resolves to Activity Logs rather than to /coi. Detail and edit paths
+ * (/coi/detail-123) fall under their page's route. Null when no page owns the path.
+ */
+export function pageForPath(path: string, pages: readonly PageRoute[]): PageRoute | null {
+  let best: PageRoute | null = null
+  for (const page of pages) {
+    const owns = path === page.route || path.startsWith(page.route + '/') || page.route === '/'
+    if (owns && (!best || page.route.length > best.route.length)) best = page
+  }
+  return best
 }
 
 export function usePermissions() {
@@ -303,6 +318,23 @@ export function usePermissions() {
     return keys.some(
       (k) => moduleOverrides.value[k] === true || !!moduleLevels.value[k],
     )
+  }
+
+  /**
+   * Page-level gate from user page assignments.
+   *
+   * Page grants only narrow access: when the user has page grants in the page's module, the
+   * page must be one of them; when they have none there, the module is not restricted at
+   * page level and the other guards decide. So users without page grants keep the access
+   * they had before page assignments existed. Admins and SuperAdmins bypass it, as they do
+   * the module gate. The backend remains the authority for the data itself.
+   */
+  function canViewPage(path: string): boolean {
+    if (isSuperAdmin.value || isAdmin.value) return true
+    const page = pageForPath(path, authStore.user?.pageRoutes ?? [])
+    if (!page) return true
+    const granted = authStore.user?.pageGrants?.[page.module]
+    return !granted || granted.includes(page.code)
   }
 
   /**
@@ -482,6 +514,7 @@ export function usePermissions() {
     // Module access (for sidebar filtering)
     canAccessModule,
     canViewModule,
+    canViewPage,
     moduleOverrides,
     moduleLevels,
     moduleAssignments,

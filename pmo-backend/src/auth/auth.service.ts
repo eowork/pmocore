@@ -24,7 +24,23 @@ import {
   UserModuleAssignment,
   UserPillarAssignment,
   PasswordResetRequest,
+  PageModule,
+  UserPageAssignment,
 } from '../database/entities';
+
+/**
+ * Page-level access sent with the user (login and /auth/me) for the frontend permission
+ * middleware.
+ *   page_routes: every active page of an active module, so the client can tell which page
+ *     a path belongs to (longest route prefix).
+ *   page_grants: per system module code, the codes of the pages granted to the user. Only
+ *     modules with at least one page grant are listed; a module that is not listed is not
+ *     restricted at page level. Page grants narrow access, they never widen it.
+ */
+export interface PageAccess {
+  page_routes: { code: string; route: string; module: string }[];
+  page_grants: Record<string, string[]>;
+}
 
 // T-LDAP-JIT: the subset of LDAP directory attributes attemptLdapAuth returns on a
 // successful bind, consumed by findOrCreateLdapUser to resolve/create the local account.
@@ -462,12 +478,43 @@ export class AuthService implements OnModuleInit {
         module_levels,
         module_assignments,
         pillar_assignments,
+        ...(await this.buildPageAccess(user.id)),
         rank_level: user.rank_level,
         campus: user.campus,
         must_change_password: user.must_change_password,
         profile_completed: user.profile_completed,
         role: roles.length > 0 ? { name: roles[0] } : undefined,
       },
+    };
+  }
+
+  private async buildPageAccess(userId: string): Promise<PageAccess> {
+    const [pages, grants] = await Promise.all([
+      this.em.find(
+        PageModule,
+        { is_active: true, module: { is_active: true } },
+        { populate: ['module'] },
+      ),
+      this.em.find(
+        UserPageAssignment,
+        { user_module_assignment: { userId } },
+        { populate: ['page_module', 'page_module.module'] },
+      ),
+    ]);
+
+    const page_grants: Record<string, string[]> = {};
+    for (const grant of grants) {
+      const page = grant.page_module;
+      (page_grants[page.module.code] ??= []).push(page.code);
+    }
+
+    return {
+      page_routes: pages.map((p) => ({
+        code: p.code,
+        route: p.route,
+        module: p.module.code,
+      })),
+      page_grants,
     };
   }
 
@@ -594,6 +641,7 @@ export class AuthService implements OnModuleInit {
       module_levels,
       module_assignments,
       pillar_assignments,
+      ...(await this.buildPageAccess(userId)),
       role: roles.length > 0 ? { name: roles[0].name } : undefined,
     };
   }

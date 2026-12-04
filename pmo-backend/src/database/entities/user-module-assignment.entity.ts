@@ -21,9 +21,14 @@ export class UserModuleAssignment {
   @Property({ columnType: 'uuid' })
   userId!: string;
 
-  @Enum({ items: () => ModuleType })
-  module!: ModuleType;
+  // Legacy. Replaced by system_module; kept in step for CONSTRUCTION, REPAIR and OPERATIONS
+  // while the old access checks still read it, null for every other module. See
+  // common/utils/legacy-module-type.ts.
+  @Enum({ items: () => ModuleType, nullable: true })
+  module?: ModuleType | null;
 
+  // The module the user is assigned to. Nullable only for rows created before system_modules
+  // existed whose legacy module has no system module (ALL); new rows always set it.
   @Index()
   @ManyToOne(() => SystemModule, {
     fieldName: 'module_id',
