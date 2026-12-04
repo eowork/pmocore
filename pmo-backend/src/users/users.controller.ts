@@ -34,9 +34,11 @@ import {
 import { JwtAuthGuard, RolesGuard } from '../auth/guards';
 import { Roles, CurrentUser } from '../auth/decorators';
 import { JwtPayload } from '../common/interfaces';
+import { PAGE, RequirePage, SkipPageGrant } from '../access-control/page-grant';
 
 @ApiTags('Users')
 @ApiBearerAuth('JWT-auth')
+@RequirePage(PAGE.USERS)
 @Controller('users')
 @UseGuards(JwtAuthGuard, RolesGuard)
 export class UsersController {
@@ -58,6 +60,7 @@ export class UsersController {
     return this.service.getRoles();
   }
 
+  @SkipPageGrant()
   @Get('eligible-for-assignment')
   @Roles()
   @ApiOperation({
@@ -74,6 +77,7 @@ export class UsersController {
     return this.service.findEligibleForAssignment(search);
   }
 
+  @SkipPageGrant()
   @Get('eligible-contractors')
   @Roles('Admin', 'Staff')
   @ApiOperation({
@@ -85,6 +89,7 @@ export class UsersController {
   }
 
   // Phase HQ: Password reset requests (must be before :id to avoid UUID parse)
+  @RequirePage(PAGE.PASSWORD_RESETS)
   @Get('password-reset-requests')
   @Roles('Admin')
   @ApiOperation({
@@ -96,6 +101,7 @@ export class UsersController {
     return this.service.getPasswordResetRequests(status);
   }
 
+  @RequirePage(PAGE.PASSWORD_RESETS)
   @Patch('password-reset-requests/:requestId/complete')
   @Roles('Admin')
   @HttpCode(HttpStatus.OK)
@@ -110,6 +116,7 @@ export class UsersController {
   }
 
   // PHASE BBCH (Track 5): deny a pending reset request (preserves history, audits the decision).
+  @RequirePage(PAGE.PASSWORD_RESETS)
   @Patch('password-reset-requests/:requestId/deny')
   @Roles('Admin')
   @HttpCode(HttpStatus.OK)
@@ -126,6 +133,7 @@ export class UsersController {
 
   // PHASE BBBA (BBBA-1f): identity-unification duplicate-candidate REPORT (read-only).
   // Must be before :id to avoid UUID parse. No merge action — review only (R-294).
+  @RequirePage(PAGE.IDENTITY_REVIEW)
   @Get('duplicate-candidates')
   @Roles('Admin')
   @ApiOperation({

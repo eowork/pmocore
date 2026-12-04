@@ -37,9 +37,11 @@ import {
   ReorderFutureGoalsDto,
   UpdateFutureGoalDto,
 } from '../dto';
+import { PAGE, RequirePage } from '../../access-control/page-grant';
 
 @ApiTags('M&E Future Goals')
 @ApiBearerAuth('JWT-auth')
+@RequirePage(PAGE.UPR)
 @Controller('upr/future-goals')
 // JwtAuthGuard is global (app.module); RolesGuard enforces @Roles on each route.
 @UseGuards(RolesGuard)

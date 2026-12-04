@@ -26,11 +26,14 @@ import {
   PasswordResetRequest,
   PageModule,
   UserPageAssignment,
+  SystemModule,
 } from '../database/entities';
 
 /**
- * Page-level access sent with the user (login and /auth/me) for the frontend permission
- * middleware.
+ * Module and page access sent with the user (login and /auth/me) for the frontend.
+ *   module_codes: codes of the active system modules the user is assigned to
+ *     (user_module_assignments.system_module), sorted by module order. Legacy ALL
+ *     assignments have no system module and add nothing here.
  *   page_routes: every active page of an active module, so the client can tell which page
  *     a path belongs to (longest route prefix).
  *   page_grants: per system module code, the codes of the pages granted to the user. Only
@@ -38,6 +41,7 @@ import {
  *     restricted at page level. Page grants narrow access, they never widen it.
  */
 export interface PageAccess {
+  module_codes: string[];
   page_routes: { code: string; route: string; module: string }[];
   page_grants: Record<string, string[]>;
 }
@@ -489,7 +493,12 @@ export class AuthService implements OnModuleInit {
   }
 
   private async buildPageAccess(userId: string): Promise<PageAccess> {
-    const [pages, grants] = await Promise.all([
+    const [assignments, pages, grants] = await Promise.all([
+      this.em.find(
+        UserModuleAssignment,
+        { userId, system_module: { is_active: true } },
+        { populate: ['system_module'] },
+      ),
       this.em.find(
         PageModule,
         { is_active: true, module: { is_active: true } },
@@ -508,7 +517,19 @@ export class AuthService implements OnModuleInit {
       (page_grants[page.module.code] ??= []).push(page.code);
     }
 
+    // Deduped (production may hold duplicate assignments) and in module order.
+    const modules = [
+      ...new Map(
+        assignments.flatMap((a) =>
+          a.system_module ? [[a.system_module.id, a.system_module]] : [],
+        ) as [string, SystemModule][],
+      ).values(),
+    ].sort(
+      (a, b) => a.sort_order - b.sort_order || a.name.localeCompare(b.name),
+    );
+
     return {
+      module_codes: modules.map((m) => m.code),
       page_routes: pages.map((p) => ({
         code: p.code,
         route: p.route,

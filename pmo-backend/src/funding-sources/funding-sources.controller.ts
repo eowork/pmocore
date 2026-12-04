@@ -22,6 +22,7 @@ import {
 import { JwtAuthGuard, RolesGuard } from '../auth/guards';
 import { Roles, CurrentUser } from '../auth/decorators';
 import { JwtPayload } from '../common/interfaces';
+import { PAGE, RequirePage } from '../access-control/page-grant';
 
 @ApiTags('Reference: Funding Sources')
 @ApiBearerAuth('JWT-auth')
@@ -54,6 +55,7 @@ export class FundingSourcesController {
 
   // --- Write Operations: Admin only ---
 
+  @RequirePage(PAGE.FUNDING_SOURCES)
   @Post()
   @Roles('Admin')
   @HttpCode(HttpStatus.CREATED)
@@ -62,6 +64,7 @@ export class FundingSourcesController {
     return this.service.create(dto, user.sub);
   }
 
+  @RequirePage(PAGE.FUNDING_SOURCES)
   @Patch(':id')
   @Roles('Admin')
   @ApiOperation({ summary: 'Update funding source (Admin only)' })
@@ -73,6 +76,7 @@ export class FundingSourcesController {
     return this.service.update(id, dto, user.sub);
   }
 
+  @RequirePage(PAGE.FUNDING_SOURCES)
   @Delete(':id')
   @Roles('Admin')
   @HttpCode(HttpStatus.NO_CONTENT)

@@ -24,12 +24,14 @@ import { JwtAuthGuard } from '../auth/guards';
 import { CurrentUser } from '../auth/decorators';
 import { JwtPayload } from '../common/interfaces';
 import { HomepageAccessGuard } from './homepage-access.guard';
+import { PAGE, RequirePage } from '../access-control/page-grant';
 
 // T-HOME-CMS (THC-3): admin CRUD for homepage content.
 // T-HOME-CMS-6 (TH6-5): tightened from any-Admin (@Roles('Admin')) to
 // SuperAdmin or an explicit 'homepage' module override — see HomepageAccessGuard.
 @ApiTags('Homepage Management')
 @ApiBearerAuth('JWT-auth')
+@RequirePage(PAGE.HOMEPAGE)
 @Controller('homepage')
 @UseGuards(JwtAuthGuard, HomepageAccessGuard)
 export class HomepageController {

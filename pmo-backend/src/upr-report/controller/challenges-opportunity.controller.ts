@@ -37,9 +37,11 @@ import {
   ReorderChallengesOpportunitiesDto,
   UpdateChallengeOpportunityDto,
 } from '../dto';
+import { PAGE, RequirePage } from '../../access-control/page-grant';
 
 @ApiTags('M&E Challenges and Opportunities')
 @ApiBearerAuth('JWT-auth')
+@RequirePage(PAGE.UPR)
 @Controller('upr/challenges-opportunities')
 // JwtAuthGuard is global (app.module); RolesGuard enforces @Roles on each route.
 @UseGuards(RolesGuard)
