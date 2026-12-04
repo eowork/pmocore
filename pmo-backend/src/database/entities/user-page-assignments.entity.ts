@@ -9,6 +9,7 @@ import {
 import { PageModule } from './page-module.entity';
 import { UserModuleAssignment } from './user-module-assignment.entity';
 import { User } from './user.entity';
+import { UserPageAssignmentRepository } from '../../access-control/repository/user-page-assignment.repository';
 
 /**
  * Grants one page of a module to a user, under the user's assignment to that module.
@@ -16,7 +17,10 @@ import { User } from './user.entity';
  * The database does not check that page_module.module is the same module as
  * user_module_assignment.system_module; the service that creates these rows must.
  */
-@Entity({ tableName: 'user_page_assignments' })
+@Entity({
+  tableName: 'user_page_assignments',
+  repository: () => UserPageAssignmentRepository,
+})
 @Unique({
   name: 'user_page_assignments_assignment_page_unique',
   properties: ['user_module_assignment', 'page_module'],
