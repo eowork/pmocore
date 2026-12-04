@@ -4,7 +4,7 @@
 // Module Scope -> user module assignments (/api/user-module-assignment): which system modules
 //   the user may see at all.
 // Page Access  -> user page assignments (/api/user/page-assignment): which pages of an assigned
-//   module the user may open. No page grants in a module = every page of it is open.
+//   module the user may open. A module assignment alone opens no page: only granted pages open.
 //   The Level column still writes the per-module CRUD level through the permission overrides
 //   (/api/users/:id/permissions), which decide add/edit/approve rights.
 // Pillar Access -> unchanged.
@@ -262,10 +262,10 @@ async function handlePageChange(mod: SystemModule, page: PageModule, checked: bo
       const grant = grantFor(page.id)
       if (grant) {
         await api.del(`/api/user/page-assignment/${grant.id}`)
-        // Removing the last grant lifts the restriction: every page of the module opens.
+        // Removing the last grant leaves the module with no page the user can open.
         toast.success(
           grantsInModule(mod.id).length === 1
-            ? `${page.name} removed — no page restrictions left, every ${mod.name} page is open`
+            ? `${page.name} removed — no ${mod.name} page is granted now`
             : `${page.name} page removed`,
         )
       }
@@ -305,49 +305,48 @@ async function grantAllPages() {
   }
 }
 
-// Show confirmation dialog for clearing page restrictions
+// Show confirmation dialog for revoking every page grant
 const revokeConfirmDialog = ref(false)
 function confirmRevokeAll() {
   revokeConfirmDialog.value = true
 }
 
-// Delete every page grant: each assigned module goes back to "all pages open".
-async function clearPageRestrictions() {
+// Delete every page grant: the user keeps their module assignments but can open no page.
+async function revokeAllPages() {
   revokeConfirmDialog.value = false
   pageBusy.value = true
   try {
     for (const grant of pageGrants.value) {
       await api.del(`/api/user/page-assignment/${grant.id}`)
     }
-    toast.success('Page restrictions cleared — every page of the assigned modules is open')
+    toast.success('All page grants revoked')
   } catch (err: unknown) {
     const apiError = err as { message?: string; status?: number }
-    toast.error(apiError.status === 429 ? 'Too many requests. Please wait and try again.' : (apiError.message || 'Failed to clear page restrictions'))
+    toast.error(apiError.status === 429 ? 'Too many requests. Please wait and try again.' : (apiError.message || 'Failed to revoke page grants'))
   } finally {
     pageBusy.value = false
     await fetchPageGrants()
   }
 }
 
-type AccessState = 'unassigned' | 'granted' | 'open' | 'restricted'
+// A page opens only when its module is assigned AND the page is granted.
+type AccessState = 'unassigned' | 'granted' | 'denied'
 
 function pageState(mod: SystemModule, page: PageModule): AccessState {
   if (!isModuleAssigned(mod.id)) return 'unassigned'
-  if (grantFor(page.id)) return 'granted'
-  return grantsInModule(mod.id).length ? 'restricted' : 'open'
+  return grantFor(page.id) ? 'granted' : 'denied'
 }
 
 const STATE_META: Record<AccessState, { label: string; color: string }> = {
   unassigned: { label: 'Not Assigned', color: 'grey' },
   granted: { label: 'Granted', color: 'success' },
-  open: { label: 'All Pages', color: 'info' },
-  restricted: { label: 'Not Granted', color: 'error' },
+  denied: { label: 'Not Granted', color: 'error' },
 }
 
 function moduleStatus(mod: SystemModule): { label: string; color: string } {
   if (!isModuleAssigned(mod.id)) return STATE_META.unassigned
   const granted = grantsInModule(mod.id).length
-  if (!granted) return STATE_META.open
+  if (!granted) return { label: 'No Pages', color: 'warning' }
   return { label: `${granted} of ${pagesOf(mod.id).filter(p => p.is_active).length} Pages`, color: 'success' }
 }
 
@@ -703,9 +702,9 @@ onMounted(async () => {
             <v-alert type="info" variant="tonal" density="compact" icon="mdi-shield-account" class="mb-4">
               <div class="text-subtitle-2 mb-1">Page Access</div>
               <div class="text-caption">
-                Choose which pages of each assigned module the user can open. A module with
-                <strong>no pages checked is fully open</strong>; once a page is checked, only
-                the checked pages are open. Assign the module in Module Scope first.
+                Choose which pages of each assigned module the user can open. Only
+                <strong>checked pages are open</strong> — an assigned module with no page
+                checked gives the user no page at all. Assign the module in Module Scope first.
                 The Level sets what the user can do in the module (Viewer, Contributor,
                 Approver, Manager).
               </div>
@@ -718,7 +717,7 @@ onMounted(async () => {
                   Grant All
                 </v-btn>
                 <v-btn size="small" variant="outlined" color="error" prepend-icon="mdi-close-circle-outline" :disabled="pageBusy || !pageGrants.length" @click="confirmRevokeAll">
-                  Clear Restrictions
+                  Revoke All
                 </v-btn>
                 <v-btn size="small" variant="outlined" prepend-icon="mdi-refresh" :disabled="permissionsLoading" @click="resetAllOverrides">
                   Reset Levels
@@ -817,12 +816,12 @@ onMounted(async () => {
               <strong>Status Legend:</strong>
               <v-chip size="x-small" color="grey" variant="tonal" class="ml-2">Not Assigned</v-chip>
               <span class="ml-1">= Module not assigned — hidden from the user</span>
-              <v-chip size="x-small" color="info" variant="tonal" class="ml-3">All Pages</v-chip>
-              <span class="ml-1">= No page restriction in the module</span>
               <v-chip size="x-small" color="success" variant="tonal" class="ml-3">Granted</v-chip>
-              <span class="ml-1">= Page explicitly granted</span>
+              <span class="ml-1">= User can open the page</span>
               <v-chip size="x-small" color="error" variant="tonal" class="ml-3">Not Granted</v-chip>
-              <span class="ml-1">= Other pages of the module are granted, not this one</span>
+              <span class="ml-1">= Module assigned, page not granted — user cannot open it</span>
+              <v-chip size="x-small" color="warning" variant="tonal" class="ml-3">No Pages</v-chip>
+              <span class="ml-1">= Module assigned without any page</span>
             </div>
           </v-card-text>
         </v-window-item>
@@ -875,27 +874,27 @@ onMounted(async () => {
       </v-window>
     </v-card>
 
-    <!-- Clear Page Restrictions Confirmation Dialog -->
+    <!-- Revoke All Page Grants Confirmation Dialog -->
     <v-dialog v-model="revokeConfirmDialog" max-width="450" persistent>
       <v-card>
         <v-card-title class="text-h6 text-error">
           <v-icon start color="error">mdi-alert-circle</v-icon>
-          Confirm Clear Page Restrictions
+          Confirm Revoke All Pages
         </v-card-title>
         <v-card-text>
           <p class="mb-2">
             Remove all <strong>{{ pageGrants.length }}</strong> page grants for this user?
           </p>
           <p class="text-body-2 text-grey-darken-1">
-            With no page grants, the user can open <strong>every page</strong> of the modules
-            assigned to them. To block a module, remove it in Module Scope instead.
+            The user keeps their module assignments but can no longer open
+            <strong>any page</strong> in them until pages are granted again.
           </p>
         </v-card-text>
         <v-card-actions>
           <v-spacer />
           <v-btn variant="text" @click="revokeConfirmDialog = false">Cancel</v-btn>
-          <v-btn color="error" variant="flat" @click="clearPageRestrictions">
-            Clear Restrictions
+          <v-btn color="error" variant="flat" @click="revokeAllPages">
+            Revoke All
           </v-btn>
         </v-card-actions>
       </v-card>

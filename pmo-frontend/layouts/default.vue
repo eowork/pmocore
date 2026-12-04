@@ -7,12 +7,12 @@ const api = useApi()
 const { canAccessAdmin, canManageUsers, canAccessModule, canViewModule, canViewPage, currentRole, isSuperAdmin, isContractor, canApprove } = usePermissions()
 
 /**
- * Page-level nav filter from user page assignments (page_routes / page_grants on the user).
+ * Page-level nav filter (module_assignments + page_grants on the user).
  *
- * A link is shown only if the user may open its page: inside a module where the user has page
- * grants, only the granted pages are listed; a module without grants is not restricted at page
- * level. Same rule as the PAGE GATE in middleware/permission.ts, so the sidebar never offers a
- * link the route guard would bounce. Admins and SuperAdmins see every page.
+ * A link is shown only if the user may open its page: its module is granted AND the page
+ * itself is in page_grants. A module assignment alone shows no page. Same rule as the PAGE
+ * GATE in middleware/permission.ts, so the sidebar never offers a link the route guard would
+ * bounce. Admins and SuperAdmins see every page.
  */
 const canSeePage = (to: string) => canViewPage(to)
 
@@ -30,15 +30,39 @@ const coiPages = computed(() =>
   ].filter(p => canSeePage(p.to)),
 )
 
+// Routed pages of each padlockable module, to tell whether any of them is granted.
+const MODULE_PAGE_ROUTES: Record<string, string[]> = {
+  university_operations: ['/university-operations', '/university-operations/upr'],
+  coi: ['/coi'],
+  repairs: ['/repairs'],
+  gad: ['/gad'],
+}
+
 /**
- * Whether a gated module is locked for this user.
+ * Why a module is locked for this user, or '' when it is open:
+ *   'module' — the module is not in module_assignments;
+ *   'pages'  — the module is assigned but none of its pages is in page_grants, so there is
+ *              nothing in it the user can open.
  *
  * Locked entries stay visible on purpose: hiding them leaves a user wondering where a module
  * went, whereas a padlock says the module exists and access can be requested. The route guard
  * in middleware/permission.ts enforces the same rule for anyone typing the URL.
  */
+function lockReason(moduleKey: string): '' | 'module' | 'pages' {
+  if (!canViewModule(moduleKey)) return 'module'
+  const routes = MODULE_PAGE_ROUTES[moduleKey]
+  if (routes && !routes.some(canSeePage)) return 'pages'
+  return ''
+}
+
 function isModuleLocked(moduleKey: string): boolean {
-  return !canViewModule(moduleKey)
+  return lockReason(moduleKey) !== ''
+}
+
+function lockTooltip(moduleKey: string): string {
+  return lockReason(moduleKey) === 'pages'
+    ? 'No page granted in this module — click to request access'
+    : 'Module not assigned to you — click to request access'
 }
 
 /** Request Access, pre-aimed at the module whose padlock was clicked. */
@@ -366,7 +390,7 @@ async function handleLogout() {
             <v-chip size="x-small" variant="tonal" color="grey" class="ml-2">Locked</v-chip>
           </template>
           <v-tooltip activator="parent" location="end">
-            Module not assigned to you — click to request access
+            {{ lockTooltip('university_operations') }}
           </v-tooltip>
         </v-list-item>
 
@@ -427,7 +451,7 @@ async function handleLogout() {
             <v-chip size="x-small" variant="tonal" color="grey" class="ml-2">Locked</v-chip>
           </template>
           <v-tooltip activator="parent" location="end">
-            Module not assigned to you — click to request access
+            {{ lockTooltip('coi') }}
           </v-tooltip>
         </v-list-item>
 
@@ -511,7 +535,7 @@ async function handleLogout() {
             </v-chip>
           </template>
           <v-tooltip v-if="isModuleLocked(item.key)" activator="parent" location="end">
-            Module not assigned to you — click to request access
+            {{ lockTooltip(item.key) }}
           </v-tooltip>
         </v-list-item>
       </v-list>

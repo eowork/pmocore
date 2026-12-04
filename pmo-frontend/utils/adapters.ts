@@ -104,6 +104,27 @@ export interface PageRoute {
   module: string;
 }
 
+/** One of the user's module assignments, as sent with the user (AuthModuleAssignment). */
+export interface BackendModuleAssignment {
+  /** user_module_assignments.id */
+  id: string;
+  /** system_modules.id */
+  module_id: string;
+  /** system_modules.code, e.g. 'operations' */
+  code: string;
+  name: string;
+  assigned_at: string;
+}
+
+/** A module the user is granted, in module order. */
+export interface UIModuleAssignment {
+  id: string;
+  moduleId: string;
+  code: string;
+  name: string;
+  assignedAt: string;
+}
+
 export interface BackendUser {
   id: string;
   email: string;
@@ -112,11 +133,9 @@ export interface BackendUser {
   is_superadmin: boolean;
   permissions: string[];
   module_overrides?: Record<string, boolean>;
-  module_levels?: Record<string, string>; // PHASE BBBC: per-module CRUD level
-  module_assignments?: string[];
   pillar_assignments?: string[]; // Phase HN: pillar-based tab access
   // Module and page access (see PageAccess in pmo-backend auth.service.ts)
-  module_codes?: string[];
+  module_assignments?: BackendModuleAssignment[];
   page_routes?: PageRoute[];
   page_grants?: Record<string, string[]>;
   rank_level?: number;
@@ -191,11 +210,9 @@ export interface UIUser {
   isSuperAdmin: boolean;
   permissions: string[];
   moduleOverrides: Record<string, boolean>;
-  moduleLevels: Record<string, string>; // PHASE BBBC: per-module CRUD level
-  moduleAssignments: string[];
+  /** The modules the user is granted (user module assignments), in module order. */
+  moduleAssignments: UIModuleAssignment[];
   pillarAssignments: string[]; // Phase HN: pillar-based tab access
-  /** Codes of the active system modules the user is assigned to, in module order. */
-  moduleCodes: string[];
   /** Every active page: its route, code and system module code. */
   pageRoutes: PageRoute[];
   /** Per system module code, the page codes granted; unlisted modules are not page-restricted. */
@@ -287,10 +304,14 @@ export function adaptUser(backend: BackendUser): UIUser {
     isSuperAdmin: backend.is_superadmin,
     permissions: backend.permissions || [],
     moduleOverrides: backend.module_overrides || {},
-    moduleLevels: backend.module_levels || {},
-    moduleAssignments: backend.module_assignments || [],
+    moduleAssignments: (backend.module_assignments || []).map((a) => ({
+      id: a.id,
+      moduleId: a.module_id,
+      code: a.code,
+      name: a.name,
+      assignedAt: a.assigned_at,
+    })),
     pillarAssignments: backend.pillar_assignments || [],
-    moduleCodes: backend.module_codes || [],
     pageRoutes: backend.page_routes || [],
     pageGrants: backend.page_grants || {},
     rankLevel: backend.rank_level ?? 100,
