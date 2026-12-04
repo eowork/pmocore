@@ -1,5 +1,13 @@
 <script setup lang="ts">
 // Phase HR-5: Dedicated Access Control page (Directive 184)
+//
+// Module Scope -> user module assignments (/api/user-module-assignment): which system modules
+//   the user may see at all.
+// Page Access  -> user page assignments (/api/user/page-assignment): which pages of an assigned
+//   module the user may open. No page grants in a module = every page of it is open.
+//   The Level column still writes the per-module CRUD level through the permission overrides
+//   (/api/users/:id/permissions), which decide add/edit/approve rights.
+// Pillar Access -> unchanged.
 definePageMeta({
   middleware: ['auth', 'permission'],
 })
@@ -17,14 +25,333 @@ if (!userId) {
 
 const loading = ref(true)
 const userDisplayName = ref('')
-// The 'users' module row only makes sense for Admin/SuperAdmin target users — a
+// The User Management module only makes sense for Admin/SuperAdmin target users — a
 // Staff/Viewer/Contractor account has no User Management screen to gate.
 const targetUserIsAdmin = ref(false)
 
 // Tab state
 const activeTab = ref('modules')
 
-// Permission overrides
+interface Paginated<T> { data: T[]; meta: { total: number } }
+
+// ── Catalogue: system modules and their pages ─────────────────────────
+interface SystemModule {
+  id: string
+  code: string
+  name: string
+  description: string | null
+  sort_order: number
+  is_active: boolean
+}
+
+interface PageModule {
+  id: string
+  code: string
+  name: string
+  route: string
+  description: string | null
+  sort_order: number
+  is_active: boolean
+  module: { id: string; code?: string; name?: string }
+}
+
+const systemModules = ref<SystemModule[]>([])
+const pageModules = ref<PageModule[]>([])
+
+async function fetchCatalogue() {
+  try {
+    const [mods, pages] = await Promise.all([
+      api.get<Paginated<SystemModule>>('/api/system-module?limit=100&sort=sort_order&order=asc'),
+      api.get<Paginated<PageModule>>('/api/page-module?limit=100&sort=sort_order&order=asc'),
+    ])
+    systemModules.value = mods.data.filter(m => m.is_active)
+    pageModules.value = pages.data
+  } catch (err: unknown) {
+    const apiError = err as { message?: string }
+    toast.error(apiError.message || 'Failed to load modules and pages')
+  }
+}
+
+// Modules offered for this user — User Management is hidden for a non-Admin target user.
+const visibleModules = computed(() =>
+  systemModules.value.filter(m => targetUserIsAdmin.value || m.code !== 'user_management'),
+)
+
+function pagesOf(moduleId: string): PageModule[] {
+  return pageModules.value.filter(p => p.module.id === moduleId)
+}
+
+// ── Module assignments (/api/user-module-assignment) ──────────────────
+interface ModuleAssignment {
+  id: string
+  system_module: { id: string; code?: string; name?: string } | null
+  /** 'ALL' marks a legacy all-modules row (no system module). */
+  legacy_module: string | null
+  assigned_at: string
+}
+
+const moduleAssignments = ref<ModuleAssignment[]>([])
+const modulesLoading = ref(false)
+const moduleBusy = ref(false)
+
+async function fetchModuleAssignments() {
+  if (!userId) return
+  try {
+    modulesLoading.value = true
+    const res = await api.get<Paginated<ModuleAssignment>>(
+      `/api/user-module-assignment?user_id=${userId}&limit=100`,
+    )
+    moduleAssignments.value = res.data
+  } catch {
+    // Don't show error toast - assignments may not exist yet
+  } finally {
+    modulesLoading.value = false
+  }
+}
+
+/** Legacy "All Modules" rows: they cover every module and lock the individual checkboxes. */
+const legacyAllRows = computed(() =>
+  moduleAssignments.value.filter(a => !a.system_module && a.legacy_module === 'ALL'),
+)
+const hasLegacyAll = computed(() => legacyAllRows.value.length > 0)
+
+function assignmentFor(moduleId: string): ModuleAssignment | undefined {
+  return moduleAssignments.value.find(a => a.system_module?.id === moduleId)
+}
+
+// Check if module is assigned
+function isModuleAssigned(moduleId: string): boolean {
+  return hasLegacyAll.value || !!assignmentFor(moduleId)
+}
+
+// Individual modules are locked while a legacy All Modules row exists.
+function isModuleDisabled(): boolean {
+  return hasLegacyAll.value || moduleBusy.value
+}
+
+/** All Modules: a legacy ALL row, or every visible module assigned one by one. */
+const allModulesChecked = computed(
+  () => hasLegacyAll.value
+    || (visibleModules.value.length > 0 && visibleModules.value.every(m => !!assignmentFor(m.id))),
+)
+
+const assignedModuleNames = computed(() => {
+  if (hasLegacyAll.value) return ['All Modules']
+  return moduleAssignments.value
+    .filter(a => a.system_module)
+    .map(a => a.system_module!.name || a.system_module!.code || a.system_module!.id)
+})
+
+// Handle module assignment change
+async function handleModuleChange(mod: SystemModule, checked: boolean) {
+  moduleBusy.value = true
+  try {
+    if (checked) {
+      await api.post('/api/user-module-assignment', { user_id: userId, module_id: mod.id })
+      toast.success(`${mod.name} module assigned`)
+    } else {
+      const assignment = assignmentFor(mod.id)
+      if (assignment) {
+        // The backend also deletes the user's page grants under this module.
+        await api.del(`/api/user-module-assignment/${assignment.id}`)
+        toast.success(`${mod.name} module removed`)
+      }
+    }
+  } catch (err: unknown) {
+    const apiError = err as { message?: string }
+    toast.error(apiError.message || 'Failed to update module assignment')
+  } finally {
+    moduleBusy.value = false
+    await Promise.all([fetchModuleAssignments(), fetchPageGrants()])
+  }
+}
+
+// All Modules: checking assigns every missing module; unchecking asks first, then removes
+// the legacy ALL row or every module assignment (and with it every page grant).
+const revokeModulesDialog = ref(false)
+
+async function handleAllModulesChange(checked: boolean) {
+  if (!checked) {
+    revokeModulesDialog.value = true
+    return
+  }
+  moduleBusy.value = true
+  try {
+    // Sequential, so a long list does not trip the rate limiter.
+    for (const mod of visibleModules.value) {
+      if (!assignmentFor(mod.id)) {
+        await api.post('/api/user-module-assignment', { user_id: userId, module_id: mod.id })
+      }
+    }
+    toast.success('All modules assigned')
+  } catch (err: unknown) {
+    const apiError = err as { message?: string; status?: number }
+    toast.error(apiError.status === 429 ? 'Too many requests. Please wait and try again.' : (apiError.message || 'Failed to assign all modules'))
+  } finally {
+    moduleBusy.value = false
+    await Promise.all([fetchModuleAssignments(), fetchPageGrants()])
+  }
+}
+
+async function revokeAllModuleAssignments() {
+  revokeModulesDialog.value = false
+  moduleBusy.value = true
+  try {
+    for (const a of moduleAssignments.value) {
+      await api.del(`/api/user-module-assignment/${a.id}`)
+    }
+    toast.success('All module assignments removed')
+  } catch (err: unknown) {
+    const apiError = err as { message?: string; status?: number }
+    toast.error(apiError.status === 429 ? 'Too many requests. Please wait and try again.' : (apiError.message || 'Failed to remove module assignments'))
+  } finally {
+    moduleBusy.value = false
+    await Promise.all([fetchModuleAssignments(), fetchPageGrants()])
+  }
+}
+
+// ── Page grants (/api/user/page-assignment) ───────────────────────────
+interface PageGrant {
+  id: string
+  user_module_assignment_id: string
+  page: { id: string; code: string; name: string; module: { id: string } }
+}
+
+const pageGrants = ref<PageGrant[]>([])
+const pagesLoading = ref(false)
+const pageBusy = ref(false)
+
+async function fetchPageGrants() {
+  if (!userId) return
+  try {
+    pagesLoading.value = true
+    const res = await api.get<Paginated<PageGrant>>(`/api/user/page-assignment?user_id=${userId}&limit=100`)
+    pageGrants.value = res.data
+  } catch {
+    // Don't show error toast - grants may not exist yet
+  } finally {
+    pagesLoading.value = false
+  }
+}
+
+function grantFor(pageId: string): PageGrant | undefined {
+  return pageGrants.value.find(g => g.page.id === pageId)
+}
+
+function grantsInModule(moduleId: string): PageGrant[] {
+  return pageGrants.value.filter(g => g.page.module.id === moduleId)
+}
+
+/** Page grants hang off a real module assignment; a legacy ALL row cannot hold them. */
+function canGrantPages(moduleId: string): boolean {
+  return !!assignmentFor(moduleId)
+}
+
+async function handlePageChange(mod: SystemModule, page: PageModule, checked: boolean) {
+  const assignment = assignmentFor(mod.id)
+  if (!assignment) return
+  pageBusy.value = true
+  try {
+    if (checked) {
+      await api.post('/api/user/page-assignment', {
+        user_module_assignment_id: assignment.id,
+        page_module_id: page.id,
+      })
+      toast.success(`${page.name} page granted`)
+    } else {
+      const grant = grantFor(page.id)
+      if (grant) {
+        await api.del(`/api/user/page-assignment/${grant.id}`)
+        // Removing the last grant lifts the restriction: every page of the module opens.
+        toast.success(
+          grantsInModule(mod.id).length === 1
+            ? `${page.name} removed — no page restrictions left, every ${mod.name} page is open`
+            : `${page.name} page removed`,
+        )
+      }
+    }
+  } catch (err: unknown) {
+    const apiError = err as { message?: string }
+    toast.error(apiError.message || 'Failed to update page access')
+  } finally {
+    pageBusy.value = false
+    await fetchPageGrants()
+  }
+}
+
+// Grant every active page of every assigned module.
+async function grantAllPages() {
+  pageBusy.value = true
+  try {
+    for (const mod of visibleModules.value) {
+      const assignment = assignmentFor(mod.id)
+      if (!assignment) continue
+      for (const page of pagesOf(mod.id)) {
+        if (page.is_active && !grantFor(page.id)) {
+          await api.post('/api/user/page-assignment', {
+            user_module_assignment_id: assignment.id,
+            page_module_id: page.id,
+          })
+        }
+      }
+    }
+    toast.success('All pages of the assigned modules granted')
+  } catch (err: unknown) {
+    const apiError = err as { message?: string; status?: number }
+    toast.error(apiError.status === 429 ? 'Too many requests. Please wait and try again.' : (apiError.message || 'Failed to grant all pages'))
+  } finally {
+    pageBusy.value = false
+    await fetchPageGrants()
+  }
+}
+
+// Show confirmation dialog for clearing page restrictions
+const revokeConfirmDialog = ref(false)
+function confirmRevokeAll() {
+  revokeConfirmDialog.value = true
+}
+
+// Delete every page grant: each assigned module goes back to "all pages open".
+async function clearPageRestrictions() {
+  revokeConfirmDialog.value = false
+  pageBusy.value = true
+  try {
+    for (const grant of pageGrants.value) {
+      await api.del(`/api/user/page-assignment/${grant.id}`)
+    }
+    toast.success('Page restrictions cleared — every page of the assigned modules is open')
+  } catch (err: unknown) {
+    const apiError = err as { message?: string; status?: number }
+    toast.error(apiError.status === 429 ? 'Too many requests. Please wait and try again.' : (apiError.message || 'Failed to clear page restrictions'))
+  } finally {
+    pageBusy.value = false
+    await fetchPageGrants()
+  }
+}
+
+type AccessState = 'unassigned' | 'granted' | 'open' | 'restricted'
+
+function pageState(mod: SystemModule, page: PageModule): AccessState {
+  if (!isModuleAssigned(mod.id)) return 'unassigned'
+  if (grantFor(page.id)) return 'granted'
+  return grantsInModule(mod.id).length ? 'restricted' : 'open'
+}
+
+const STATE_META: Record<AccessState, { label: string; color: string }> = {
+  unassigned: { label: 'Not Assigned', color: 'grey' },
+  granted: { label: 'Granted', color: 'success' },
+  open: { label: 'All Pages', color: 'info' },
+  restricted: { label: 'Not Granted', color: 'error' },
+}
+
+function moduleStatus(mod: SystemModule): { label: string; color: string } {
+  if (!isModuleAssigned(mod.id)) return STATE_META.unassigned
+  const granted = grantsInModule(mod.id).length
+  if (!granted) return STATE_META.open
+  return { label: `${granted} of ${pagesOf(mod.id).filter(p => p.is_active).length} Pages`, color: 'success' }
+}
+
+// ── Levels: permission overrides (/api/users/:id/permissions) ─────────
 interface PermissionOverride {
   id: string
   user_id: string
@@ -50,6 +377,19 @@ const UO_APPROVAL_RESTRICTED_KEYS = [
   'university-operations-financial',
 ]
 
+/**
+ * System module code -> the override keys its level is written to. Modules not listed have
+ * no CRUD level. University Operations writes the parent and both pillar sub-modules, the
+ * same cascade the old grant used, so the Physical/Financial pages follow the parent.
+ */
+const LEVEL_KEYS: Record<string, string[]> = {
+  operations: UO_APPROVAL_RESTRICTED_KEYS,
+  construction: ['coi'],
+  repair: ['repairs'],
+  reference_data: ['contractors', 'funding_sources'],
+  user_management: ['users'],
+}
+
 function getLevelOptions(moduleKey: string): string[] {
   if (UO_APPROVAL_RESTRICTED_KEYS.includes(moduleKey)) return ['Viewer', 'Contributor']
   return LEVEL_OPTIONS
@@ -57,71 +397,6 @@ function getLevelOptions(moduleKey: string): string[] {
 
 const permissionOverrides = ref<PermissionOverride[]>([])
 const permissionsLoading = ref(false)
-
-// Module assignments
-interface ModuleAssignment {
-  id: string
-  user_id: string
-  module: string
-  assigned_by: string | null
-  assigned_at: string
-}
-
-const moduleAssignments = ref<ModuleAssignment[]>([])
-const modulesLoading = ref(false)
-const selectedModules = ref<string[]>([])
-
-// Available module types for assignment
-const moduleTypes = [
-  { value: 'CONSTRUCTION', label: 'Infrastructure (COI)', description: 'Access to Infrastructure Projects' },
-  { value: 'REPAIR', label: 'Repair Projects', description: 'Access to Repair and Maintenance Projects' },
-  { value: 'OPERATIONS', label: 'University Operations', description: 'Access to University Operations/DBM metrics' },
-  { value: 'ALL', label: 'All Modules', description: 'Full access to all project modules' },
-]
-
-// Confirmation dialog for destructive actions
-const revokeConfirmDialog = ref(false)
-
-// Module definitions with display names
-const modules = [
-  { key: 'coi', name: 'Infrastructure Projects (COI)', description: 'Manage infrastructure project records' },
-  { key: 'repairs', name: 'Repair Projects', description: 'Manage repair and maintenance project records' },
-  { key: 'contractors', name: 'Contractors', description: 'Manage contractor reference data' },
-  { key: 'funding_sources', name: 'Funding Sources', description: 'Manage funding source reference data' },
-  { key: 'university_operations', name: 'University Operations', description: 'Manage university operations and DBM metrics' },
-  // Phase HU: Sub-module access control for Physical vs Financial (Directives 212–215)
-  { key: 'university-operations-physical', name: 'Univ Ops — Physical (BAR No. 1)', description: 'Access to Physical Accomplishment page', parentKey: 'university_operations' },
-  { key: 'university-operations-financial', name: 'Univ Ops — Financial (BAR No. 2)', description: 'Access to Financial Accomplishment page', parentKey: 'university_operations' },
-  { key: 'users', name: 'User Management', description: 'Manage user accounts and permissions (Admin only)' },
-]
-
-// Fetch user name for display
-async function fetchUserName() {
-  try {
-    loading.value = true
-    const response = await api.get<{
-      first_name: string
-      last_name: string
-      roles?: Array<{ name: string; is_superadmin: boolean }>
-    }>(`/api/users/${userId}`)
-    userDisplayName.value = `${response.first_name} ${response.last_name}`
-    targetUserIsAdmin.value = (response.roles ?? []).some(
-      r => r.is_superadmin || r.name === 'Admin' || r.name === 'SuperAdmin'
-    )
-  } catch {
-    userDisplayName.value = 'User'
-  } finally {
-    loading.value = false
-  }
-}
-
-// Page Access rows — 'users' (User Management) is meaningless for a non-Admin target
-// user, so hide it rather than let an admin grant page access to a screen the target
-// user's role can never reach (canAccessModule() gates 'users' on role, not override).
-const visibleModules = computed(() => {
-  if (targetUserIsAdmin.value) return modules
-  return modules.filter(m => m.key !== 'users')
-})
 
 // Fetch permission overrides
 async function fetchPermissions() {
@@ -137,50 +412,6 @@ async function fetchPermissions() {
   }
 }
 
-// Fetch module assignments
-async function fetchModuleAssignments() {
-  if (!userId) return
-  try {
-    modulesLoading.value = true
-    const response = await api.get<ModuleAssignment[]>(`/api/users/${userId}/modules`)
-    moduleAssignments.value = response
-    selectedModules.value = response.map(a => a.module)
-  } catch {
-    // Don't show error toast - assignments may not exist yet
-  } finally {
-    modulesLoading.value = false
-  }
-}
-
-// Handle module assignment change
-async function handleModuleChange(module: string, checked: boolean) {
-  try {
-    if (checked) {
-      await api.post(`/api/users/${userId}/modules`, { module })
-      toast.success(`${module} module assigned`)
-    } else {
-      await api.del(`/api/users/${userId}/modules/${module}`)
-      toast.success(`${module} module removed`)
-    }
-    await fetchModuleAssignments()
-  } catch (err: unknown) {
-    const apiError = err as { message?: string }
-    toast.error(apiError.message || 'Failed to update module assignment')
-    await fetchModuleAssignments()
-  }
-}
-
-// Check if module is assigned
-function isModuleAssigned(module: string): boolean {
-  if (selectedModules.value.includes('ALL') && module !== 'ALL') return true
-  return selectedModules.value.includes(module)
-}
-
-// Check if individual module checkbox should be disabled (when ALL is selected)
-function isModuleDisabled(module: string): boolean {
-  return module !== 'ALL' && selectedModules.value.includes('ALL')
-}
-
 // Check if module has override
 function hasOverride(moduleKey: string): boolean {
   return permissionOverrides.value.some(p => p.module_key === moduleKey)
@@ -192,20 +423,59 @@ function getOverrideAccess(moduleKey: string): boolean | null {
   return override ? override.can_access : null
 }
 
-// Get override CRUD level. Backend defaults a fresh grant to Viewer server-side
-// (users.service.ts), so mirror that fallback here for display purposes.
-function getOverrideLevel(moduleKey: string): string {
-  const override = permissionOverrides.value.find(p => p.module_key === moduleKey)
-  return override?.granted_level || 'Viewer'
+function levelKeysOf(mod: SystemModule): string[] {
+  return LEVEL_KEYS[mod.code] ?? []
 }
 
-// Check if module is checked.
-// Backend ModuleAccessGuard is default-DENY (PHASE BBBA): with no row in
-// user_permission_overrides the user has no module access. The checkbox must
-// mirror that, otherwise an ungranted module renders checked and the admin's
-// first click emits `false` — revoking instead of granting.
-function isModuleChecked(moduleKey: string): boolean {
-  return getOverrideAccess(moduleKey) === true
+/** The level shown for a module: its first key's granted level, or empty when none is set. */
+function getModuleLevel(mod: SystemModule): string | null {
+  const key = levelKeysOf(mod)[0]
+  if (!key) return null
+  const override = permissionOverrides.value.find(p => p.module_key === key)
+  return override?.can_access ? override.granted_level || 'Viewer' : null
+}
+
+// Handle CRUD level change for an assigned module (Layer 3 tier — Viewer/Contributor/Approver/Manager)
+async function handleLevelChange(mod: SystemModule, level: string | null) {
+  const keys = levelKeysOf(mod)
+  if (!keys.length) return
+  try {
+    if (level) {
+      await api.post(`/api/users/${userId}/permissions/bulk`, {
+        updates: keys.map(module_key => ({ module_key, can_access: true, granted_level: level })),
+      })
+      toast.success(`${level} level set for ${mod.name}`)
+    } else {
+      // Cleared: drop the overrides, so the module has no CRUD level (read-only).
+      await api.post(`/api/users/${userId}/permissions/bulk`, {
+        updates: keys.map(module_key => ({ module_key, can_access: null })),
+      })
+      toast.success(`${mod.name} level cleared`)
+    }
+  } catch (err: unknown) {
+    const apiError = err as { message?: string }
+    toast.error(apiError.message || 'Failed to update access level')
+  } finally {
+    await fetchPermissions()
+  }
+}
+
+// Reset all levels (overrides) of the visible modules
+async function resetAllOverrides() {
+  try {
+    const keys = visibleModules.value.flatMap(levelKeysOf).filter(hasOverride)
+    if (keys.length === 0) {
+      toast.info('No levels to reset')
+      return
+    }
+    const updates = keys.map(module_key => ({ module_key, can_access: null }))
+    await api.post(`/api/users/${userId}/permissions/bulk`, { updates })
+    toast.success('All levels cleared')
+    await fetchPermissions()
+  } catch (err: unknown) {
+    const apiError = err as { message?: string; status?: number }
+    toast.error(apiError.status === 429 ? 'Too many requests. Please wait and try again.' : (apiError.message || 'Failed to reset levels'))
+  }
 }
 
 // Phase HV: Pillar tab requires parent UO access AND at least one sub-module accessible (Directive 219)
@@ -222,129 +492,21 @@ watch(showPillarTab, (visible) => {
   }
 })
 
-// Handle checkbox change for a module
-async function handlePermissionChange(moduleKey: string, checked: boolean) {
+// Fetch user name for display
+async function fetchUserName() {
   try {
-    if (checked) {
-      // Granting always writes can_access=true. It must NOT delete the override:
-      // under default-deny a missing row means no access, so deleting a revoke
-      // row revokes rather than grants.
-      if (moduleKey === 'university_operations') {
-        // Inverse of the Directive 221 cascade below — without this, a parent
-        // revoked earlier can never be restored: the sub-module deny rows survive
-        // and University Operations stays inaccessible.
-        await api.post(`/api/users/${userId}/permissions/bulk`, {
-          updates: [
-            { module_key: 'university_operations', can_access: true },
-            { module_key: 'university-operations-physical', can_access: true },
-            { module_key: 'university-operations-financial', can_access: true },
-          ]
-        })
-        toast.success('University Operations and sub-modules granted')
-      } else {
-        await api.post(`/api/users/${userId}/permissions`, { module_key: moduleKey, can_access: true })
-        toast.success('Access granted')
-      }
-    } else {
-      // Phase HV: Directive 221 — cascade revoke to sub-modules when revoking parent UO
-      if (moduleKey === 'university_operations') {
-        await api.post(`/api/users/${userId}/permissions/bulk`, {
-          updates: [
-            { module_key: 'university_operations', can_access: false },
-            { module_key: 'university-operations-physical', can_access: false },
-            { module_key: 'university-operations-financial', can_access: false },
-          ]
-        })
-        toast.success('University Operations and sub-modules revoked')
-      } else {
-        await api.post(`/api/users/${userId}/permissions`, { module_key: moduleKey, can_access: false })
-        toast.success('Access revoked')
-      }
-    }
-    await fetchPermissions()
-  } catch (err: unknown) {
-    const apiError = err as { message?: string }
-    toast.error(apiError.message || 'Failed to update permission')
+    const response = await api.get<{
+      first_name: string
+      last_name: string
+      roles?: Array<{ name: string; is_superadmin: boolean }>
+    }>(`/api/users/${userId}`)
+    userDisplayName.value = `${response.first_name} ${response.last_name}`
+    targetUserIsAdmin.value = (response.roles ?? []).some(
+      r => r.is_superadmin || r.name === 'Admin' || r.name === 'SuperAdmin',
+    )
+  } catch {
+    userDisplayName.value = 'User'
   }
-}
-
-// Handle CRUD level change for a granted module (Layer 3 tier — Viewer/Contributor/Approver/Manager)
-async function handleLevelChange(moduleKey: string, level: string) {
-  try {
-    await api.post(`/api/users/${userId}/permissions`, { module_key: moduleKey, can_access: true, granted_level: level })
-    toast.success(`${level} level set`)
-    await fetchPermissions()
-  } catch (err: unknown) {
-    const apiError = err as { message?: string }
-    toast.error(apiError.message || 'Failed to update access level')
-    await fetchPermissions()
-  }
-}
-
-// Bulk grant all modules
-async function grantAllModules() {
-  try {
-    const updates = visibleModules.value.map(m => ({ module_key: m.key, can_access: true }))
-    await api.post(`/api/users/${userId}/permissions/bulk`, { updates })
-    toast.success('All modules granted')
-    await fetchPermissions()
-  } catch (err: unknown) {
-    const apiError = err as { message?: string; status?: number }
-    toast.error(apiError.status === 429 ? 'Too many requests. Please wait and try again.' : (apiError.message || 'Failed to grant all modules'))
-  }
-}
-
-// Show confirmation dialog for bulk revoke
-function confirmRevokeAll() {
-  revokeConfirmDialog.value = true
-}
-
-// Bulk revoke all modules
-async function revokeAllModules() {
-  revokeConfirmDialog.value = false
-  try {
-    const updates = visibleModules.value.map(m => ({ module_key: m.key, can_access: false }))
-    await api.post(`/api/users/${userId}/permissions/bulk`, { updates })
-    toast.success('All modules revoked')
-    await fetchPermissions()
-  } catch (err: unknown) {
-    const apiError = err as { message?: string; status?: number }
-    toast.error(apiError.status === 429 ? 'Too many requests. Please wait and try again.' : (apiError.message || 'Failed to revoke all modules'))
-  }
-}
-
-// Reset all overrides
-async function resetAllOverrides() {
-  try {
-    const modulesWithOverrides = visibleModules.value.filter(m => hasOverride(m.key))
-    if (modulesWithOverrides.length === 0) {
-      toast.info('No overrides to reset')
-      return
-    }
-    const updates = modulesWithOverrides.map(m => ({ module_key: m.key, can_access: null }))
-    await api.post(`/api/users/${userId}/permissions/bulk`, { updates })
-    toast.success('All overrides cleared — modules are no longer granted')
-    await fetchPermissions()
-  } catch (err: unknown) {
-    const apiError = err as { message?: string; status?: number }
-    toast.error(apiError.status === 429 ? 'Too many requests. Please wait and try again.' : (apiError.message || 'Failed to reset overrides'))
-  }
-}
-
-// Get permission state label.
-// No override is not "role default" — the backend denies module access without an
-// explicit grant, so label it for what it is.
-function getPermissionLabel(moduleKey: string): string {
-  const access = getOverrideAccess(moduleKey)
-  if (access === null) return 'Not Granted'
-  return access ? 'Granted' : 'Revoked'
-}
-
-// Get permission state color
-function getPermissionColor(moduleKey: string): string {
-  const access = getOverrideAccess(moduleKey)
-  if (access === null) return 'grey'
-  return access ? 'success' : 'error'
 }
 
 // --- Pillar Assignments (Phase HN, Directive 160) ---
@@ -398,7 +560,16 @@ function goToEditProfile() {
 }
 
 onMounted(async () => {
-  await Promise.all([fetchUserName(), fetchPermissions(), fetchModuleAssignments(), fetchPillarAssignments()])
+  loading.value = true
+  await Promise.all([
+    fetchUserName(),
+    fetchCatalogue(),
+    fetchPermissions(),
+    fetchModuleAssignments(),
+    fetchPageGrants(),
+    fetchPillarAssignments(),
+  ])
+  loading.value = false
 })
 </script>
 
@@ -442,75 +613,86 @@ onMounted(async () => {
         <v-window-item value="modules">
           <v-card-text class="pa-6">
             <v-alert type="info" variant="tonal" density="compact" icon="mdi-view-module" class="mb-4">
-              <div class="text-subtitle-2 mb-1">Admin Responsibility Scope</div>
+              <div class="text-subtitle-2 mb-1">Module Scope</div>
               <div class="text-caption">
-                Assign which project modules this Admin user is responsible for managing.
-                This controls which pending reviews they can see and approve. Only applicable to Admin role users.
-                Selecting "All Modules" grants management responsibility for all project types.
+                Assign which modules this user can see. A module that is not assigned is hidden
+                or locked in the sidebar, and its pending reviews are not shown. Removing a
+                module also removes the user's page grants under it.
+                Selecting "All Modules" assigns every module.
               </div>
             </v-alert>
 
-            <div v-if="modulesLoading" class="text-center pa-4">
+            <div v-if="modulesLoading && !moduleAssignments.length" class="text-center pa-4">
               <v-progress-circular indeterminate color="primary" />
             </div>
 
             <v-list v-else density="comfortable">
               <v-list-item
-                v-for="moduleType in moduleTypes"
-                :key="moduleType.value"
-                :disabled="isModuleDisabled(moduleType.value)"
+                v-for="mod in visibleModules"
+                :key="mod.id"
+                :disabled="isModuleDisabled()"
               >
                 <template #prepend>
                   <v-checkbox
-                    :model-value="isModuleAssigned(moduleType.value)"
-                    @update:model-value="(val: boolean | null) => handleModuleChange(moduleType.value, !!val)"
+                    :model-value="isModuleAssigned(mod.id)"
                     hide-details
                     density="compact"
                     color="primary"
-                    :disabled="isModuleDisabled(moduleType.value)"
+                    :disabled="isModuleDisabled()"
+                    @update:model-value="(val: boolean | null) => handleModuleChange(mod, !!val)"
+                  />
+                </template>
+                <v-list-item-title class="font-weight-medium">{{ mod.name }}</v-list-item-title>
+                <v-list-item-subtitle>{{ mod.description }}</v-list-item-subtitle>
+              </v-list-item>
+
+              <v-list-item :disabled="moduleBusy">
+                <template #prepend>
+                  <v-checkbox
+                    :model-value="allModulesChecked"
+                    hide-details
+                    density="compact"
+                    color="primary"
+                    :disabled="moduleBusy"
+                    @update:model-value="(val: boolean | null) => handleAllModulesChange(!!val)"
                   />
                 </template>
                 <v-list-item-title class="font-weight-medium">
-                  {{ moduleType.label }}
-                  <v-chip
-                    v-if="moduleType.value === 'ALL'"
-                    size="x-small"
-                    color="purple"
-                    variant="tonal"
-                    class="ml-2"
-                  >
+                  All Modules
+                  <v-chip size="x-small" color="purple" variant="tonal" class="ml-2">
                     Full Access
                   </v-chip>
                 </v-list-item-title>
-                <v-list-item-subtitle>{{ moduleType.description }}</v-list-item-subtitle>
+                <v-list-item-subtitle>Assign every module listed above</v-list-item-subtitle>
               </v-list-item>
             </v-list>
 
             <v-divider class="my-4" />
             <div class="text-caption text-grey">
               <strong>Current Assignments:</strong>
-              <span v-if="selectedModules.length === 0" class="ml-2">None assigned</span>
+              <span v-if="assignedModuleNames.length === 0" class="ml-2">None assigned</span>
               <v-chip
-                v-for="mod in selectedModules"
-                :key="mod"
+                v-for="name in assignedModuleNames"
+                :key="name"
                 size="small"
                 color="primary"
                 variant="tonal"
                 class="ml-2"
               >
-                {{ mod }}
+                {{ name }}
               </v-chip>
             </div>
 
             <v-alert
-              v-if="selectedModules.includes('ALL')"
+              v-if="hasLegacyAll"
               type="success"
               variant="tonal"
               density="compact"
               icon="mdi-check-circle"
               class="mt-4"
             >
-              User has <strong>full access</strong> to all project modules.
+              User has a legacy <strong>All Modules</strong> assignment. Uncheck "All Modules"
+              to assign modules one by one (needed for page grants).
             </v-alert>
           </v-card-text>
         </v-window-item>
@@ -519,31 +701,32 @@ onMounted(async () => {
         <v-window-item value="permissions">
           <v-card-text class="pa-6">
             <v-alert type="info" variant="tonal" density="compact" icon="mdi-shield-account" class="mb-4">
-              <div class="text-subtitle-2 mb-1">Page Access Overrides</div>
+              <div class="text-subtitle-2 mb-1">Page Access</div>
               <div class="text-caption">
-                Grant or restrict access to specific modules. This controls which routes the
-                user can access. Access is <strong>denied by default</strong> — a module is
-                only accessible once explicitly granted.
-                Checked = granted; unchecked = not granted (either never granted, or explicitly revoked).
+                Choose which pages of each assigned module the user can open. A module with
+                <strong>no pages checked is fully open</strong>; once a page is checked, only
+                the checked pages are open. Assign the module in Module Scope first.
+                The Level sets what the user can do in the module (Viewer, Contributor,
+                Approver, Manager).
               </div>
             </v-alert>
 
             <div class="d-flex justify-space-between align-center mb-4">
-              <div class="text-subtitle-2 text-grey-darken-2">Module Permissions</div>
+              <div class="text-subtitle-2 text-grey-darken-2">Page Permissions</div>
               <div class="d-flex ga-2">
-                <v-btn size="small" variant="outlined" color="success" prepend-icon="mdi-check-all" @click="grantAllModules" :disabled="permissionsLoading">
+                <v-btn size="small" variant="outlined" color="success" prepend-icon="mdi-check-all" :disabled="pageBusy || !pageModules.length" @click="grantAllPages">
                   Grant All
                 </v-btn>
-                <v-btn size="small" variant="outlined" color="error" prepend-icon="mdi-close-circle-outline" @click="confirmRevokeAll" :disabled="permissionsLoading">
-                  Revoke All
+                <v-btn size="small" variant="outlined" color="error" prepend-icon="mdi-close-circle-outline" :disabled="pageBusy || !pageGrants.length" @click="confirmRevokeAll">
+                  Clear Restrictions
                 </v-btn>
-                <v-btn size="small" variant="outlined" prepend-icon="mdi-refresh" @click="resetAllOverrides" :disabled="permissionsLoading">
-                  Reset to Defaults
+                <v-btn size="small" variant="outlined" prepend-icon="mdi-refresh" :disabled="permissionsLoading" @click="resetAllOverrides">
+                  Reset Levels
                 </v-btn>
               </div>
             </div>
 
-            <div v-if="permissionsLoading" class="text-center pa-4">
+            <div v-if="(pagesLoading || permissionsLoading) && !pageModules.length" class="text-center pa-4">
               <v-progress-circular indeterminate color="primary" />
             </div>
 
@@ -551,57 +734,95 @@ onMounted(async () => {
               <thead>
                 <tr>
                   <th class="text-left" style="width: 60px">Access</th>
-                  <th class="text-left">Module</th>
+                  <th class="text-left">Module / Page</th>
                   <th class="text-left">Description</th>
                   <th class="text-left" style="width: 160px">Level</th>
-                  <th class="text-left" style="width: 120px">Status</th>
+                  <th class="text-left" style="width: 130px">Status</th>
                 </tr>
               </thead>
               <tbody>
-                <tr v-for="mod in visibleModules" :key="mod.key">
-                  <td>
-                    <v-checkbox
-                      :model-value="isModuleChecked(mod.key)"
-                      @update:model-value="(val: boolean | null) => handlePermissionChange(mod.key, !!val)"
-                      hide-details
-                      density="compact"
-                      color="primary"
-                    />
-                  </td>
-                  <!-- Phase HV: Directive 220 — Indent sub-module rows -->
-                  <td class="font-weight-medium" :class="mod.parentKey ? 'pl-8 text-grey-darken-2' : ''">
-                    <span v-if="mod.parentKey" class="text-caption mr-1 text-grey">↳</span>{{ mod.name }}
-                  </td>
-                  <td class="text-grey-darken-1">{{ mod.description }}</td>
-                  <td>
-                    <v-select
-                      :model-value="getOverrideLevel(mod.key)"
-                      :items="getLevelOptions(mod.key)"
-                      :disabled="!isModuleChecked(mod.key)"
-                      density="compact"
-                      variant="outlined"
-                      hide-details
-                      @update:model-value="(val: string) => handleLevelChange(mod.key, val)"
-                    />
-                  </td>
-                  <td>
-                    <v-chip :color="getPermissionColor(mod.key)" size="small" variant="tonal">
-                      {{ getPermissionLabel(mod.key) }}
-                    </v-chip>
-                  </td>
-                </tr>
+                <template v-for="mod in visibleModules" :key="mod.id">
+                  <!-- Module row: checkbox = module assignment, Level = CRUD tier -->
+                  <tr class="bg-grey-lighten-5">
+                    <td>
+                      <v-checkbox
+                        :model-value="isModuleAssigned(mod.id)"
+                        hide-details
+                        density="compact"
+                        color="primary"
+                        :disabled="isModuleDisabled()"
+                        @update:model-value="(val: boolean | null) => handleModuleChange(mod, !!val)"
+                      />
+                    </td>
+                    <td class="font-weight-bold">{{ mod.name }}</td>
+                    <td class="text-grey-darken-1">{{ mod.description }}</td>
+                    <td>
+                      <v-select
+                        v-if="levelKeysOf(mod).length"
+                        :model-value="getModuleLevel(mod)"
+                        :items="getLevelOptions(levelKeysOf(mod)[0])"
+                        :disabled="!isModuleAssigned(mod.id)"
+                        placeholder="Read only"
+                        density="compact"
+                        variant="outlined"
+                        hide-details
+                        clearable
+                        @update:model-value="(val: string | null) => handleLevelChange(mod, val)"
+                      />
+                      <span v-else class="text-caption text-grey">—</span>
+                    </td>
+                    <td>
+                      <v-chip :color="moduleStatus(mod).color" size="small" variant="tonal">
+                        {{ moduleStatus(mod).label }}
+                      </v-chip>
+                    </td>
+                  </tr>
+                  <!-- Page rows (Phase HV: Directive 220 indent) -->
+                  <tr v-for="page in pagesOf(mod.id)" :key="page.id">
+                    <td>
+                      <v-checkbox
+                        :model-value="!!grantFor(page.id)"
+                        hide-details
+                        density="compact"
+                        color="primary"
+                        :disabled="pageBusy || !page.is_active || !canGrantPages(mod.id)"
+                        @update:model-value="(val: boolean | null) => handlePageChange(mod, page, !!val)"
+                      />
+                    </td>
+                    <td class="font-weight-medium pl-8 text-grey-darken-2">
+                      <span class="text-caption mr-1 text-grey">↳</span>{{ page.name }}
+                      <v-chip v-if="!page.is_active" size="x-small" variant="tonal" color="grey" class="ml-2">Soon</v-chip>
+                    </td>
+                    <td class="text-grey-darken-1">
+                      {{ page.description || page.route }}
+                    </td>
+                    <td />
+                    <td>
+                      <v-chip
+                        v-if="page.is_active"
+                        :color="STATE_META[pageState(mod, page)].color"
+                        size="small"
+                        variant="tonal"
+                      >
+                        {{ STATE_META[pageState(mod, page)].label }}
+                      </v-chip>
+                    </td>
+                  </tr>
+                </template>
               </tbody>
             </v-table>
 
             <v-divider class="my-4" />
             <div class="text-caption text-grey">
               <strong>Status Legend:</strong>
-              <v-chip size="x-small" color="grey" variant="tonal" class="ml-2">Not Granted</v-chip>
-              <span class="ml-1">= No override — access denied by default</span>
+              <v-chip size="x-small" color="grey" variant="tonal" class="ml-2">Not Assigned</v-chip>
+              <span class="ml-1">= Module not assigned — hidden from the user</span>
+              <v-chip size="x-small" color="info" variant="tonal" class="ml-3">All Pages</v-chip>
+              <span class="ml-1">= No page restriction in the module</span>
               <v-chip size="x-small" color="success" variant="tonal" class="ml-3">Granted</v-chip>
-              <span class="ml-1">= Explicit access override</span>
-              <v-chip size="x-small" color="error" variant="tonal" class="ml-3">Revoked</v-chip>
-              <span class="ml-1">= Explicit deny override</span>
+              <span class="ml-1">= Page explicitly granted</span>
+              <v-chip size="x-small" color="error" variant="tonal" class="ml-3">Not Granted</v-chip>
+              <span class="ml-1">= Other pages of the module are granted, not this one</span>
             </div>
           </v-card-text>
         </v-window-item>
@@ -654,26 +875,52 @@ onMounted(async () => {
       </v-window>
     </v-card>
 
-    <!-- Revoke All Confirmation Dialog -->
+    <!-- Clear Page Restrictions Confirmation Dialog -->
     <v-dialog v-model="revokeConfirmDialog" max-width="450" persistent>
       <v-card>
         <v-card-title class="text-h6 text-error">
           <v-icon start color="error">mdi-alert-circle</v-icon>
-          Confirm Revoke All Permissions
+          Confirm Clear Page Restrictions
         </v-card-title>
         <v-card-text>
           <p class="mb-2">
-            Are you sure you want to <strong>revoke all module access</strong> for this user?
+            Remove all <strong>{{ pageGrants.length }}</strong> page grants for this user?
           </p>
           <p class="text-body-2 text-grey-darken-1">
-            This will deny access to all modules. The user will only be able to view the Dashboard.
+            With no page grants, the user can open <strong>every page</strong> of the modules
+            assigned to them. To block a module, remove it in Module Scope instead.
           </p>
         </v-card-text>
         <v-card-actions>
           <v-spacer />
           <v-btn variant="text" @click="revokeConfirmDialog = false">Cancel</v-btn>
-          <v-btn color="error" variant="flat" @click="revokeAllModules">
-            Revoke All
+          <v-btn color="error" variant="flat" @click="clearPageRestrictions">
+            Clear Restrictions
+          </v-btn>
+        </v-card-actions>
+      </v-card>
+    </v-dialog>
+
+    <!-- Remove All Module Assignments Confirmation Dialog -->
+    <v-dialog v-model="revokeModulesDialog" max-width="450" persistent>
+      <v-card>
+        <v-card-title class="text-h6 text-error">
+          <v-icon start color="error">mdi-alert-circle</v-icon>
+          Confirm Remove All Modules
+        </v-card-title>
+        <v-card-text>
+          <p class="mb-2">
+            Are you sure you want to <strong>remove every module assignment</strong> for this user?
+          </p>
+          <p class="text-body-2 text-grey-darken-1">
+            Their page grants are removed too. The user will only be able to view the Dashboard.
+          </p>
+        </v-card-text>
+        <v-card-actions>
+          <v-spacer />
+          <v-btn variant="text" @click="revokeModulesDialog = false">Cancel</v-btn>
+          <v-btn color="error" variant="flat" @click="revokeAllModuleAssignments">
+            Remove All
           </v-btn>
         </v-card-actions>
       </v-card>
