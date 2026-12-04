@@ -28,7 +28,8 @@ export default defineNuxtRouteMiddleware((to) => {
       return navigateTo(`/coi/detail-${editMatch[1]}`)
     }
     const allowedPrefixes = ['/dashboard', '/coi', '/login', '/contractor']
-    const allowed = allowedPrefixes.some(prefix => to.path === prefix || to.path.startsWith(prefix + '/') || to.path.startsWith(prefix + '?'))
+    // to.path never carries the query string, so an exact or '/'-prefixed match is enough.
+    const allowed = allowedPrefixes.some(prefix => to.path === prefix || to.path.startsWith(prefix + '/'))
     if (!allowed) {
       console.warn(`[Permission] Contractor access denied to ${to.path} — redirecting to /dashboard`)
       return navigateTo('/dashboard')
