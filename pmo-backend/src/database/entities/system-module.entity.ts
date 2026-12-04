@@ -1,11 +1,22 @@
-import { Entity, PrimaryKey, Property } from '@mikro-orm/core';
+import {
+  Entity,
+  EntityRepositoryType,
+  PrimaryKey,
+  Property,
+} from '@mikro-orm/core';
+import { SystemModuleRepository } from '../../access-control/repository/system-module.repository';
 
 /**
  * A top-level module of the system (e.g. University Operations). Users are granted modules
  * through user_module_assignments; its pages live in page_modules.
  */
-@Entity({ tableName: 'system_modules' })
+@Entity({
+  tableName: 'system_modules',
+  repository: () => SystemModuleRepository,
+})
 export class SystemModule {
+  [EntityRepositoryType]?: SystemModuleRepository;
+
   @PrimaryKey({ type: 'uuid', defaultRaw: 'gen_random_uuid()' })
   id!: string;
 
@@ -17,7 +28,7 @@ export class SystemModule {
   code!: string;
 
   @Property({ type: 'text', columnType: 'text', nullable: true })
-  description?: string;
+  description?: string | null;
 
   @Property({ type: 'integer', default: 0 })
   sort_order: number = 0;
