@@ -4,7 +4,31 @@ import { useDisplay } from 'vuetify'
 const router = useRouter()
 const authStore = useAuthStore()
 const api = useApi()
-const { canAccessAdmin, canManageUsers, canAccessModule, canViewModule, currentRole, isSuperAdmin, isContractor, canApprove } = usePermissions()
+const { canAccessAdmin, canManageUsers, canAccessModule, canViewModule, canViewPage, currentRole, isSuperAdmin, isContractor, canApprove } = usePermissions()
+
+/**
+ * Page-level nav filter from user page assignments (page_routes / page_grants on the user).
+ *
+ * A link is shown only if the user may open its page: inside a module where the user has page
+ * grants, only the granted pages are listed; a module without grants is not restricted at page
+ * level. Same rule as the PAGE GATE in middleware/permission.ts, so the sidebar never offers a
+ * link the route guard would bounce. Admins and SuperAdmins see every page.
+ */
+const canSeePage = (to: string) => canViewPage(to)
+
+// Routed children of the two expandable module groups. "Soon" placeholders have no route and
+// are not page-gated.
+const uoPages = computed(() =>
+  [
+    { title: 'BAR', icon: 'mdi-chart-bar', to: '/university-operations' },
+    { title: 'UPR', icon: 'mdi-file-document', to: '/university-operations/upr' },
+  ].filter(p => canSeePage(p.to)),
+)
+const coiPages = computed(() =>
+  [
+    { title: 'Infrastructure Projects', icon: 'mdi-office-building-outline', to: '/coi' },
+  ].filter(p => canSeePage(p.to)),
+)
 
 /**
  * Whether a gated module is locked for this user.
@@ -126,6 +150,8 @@ const mainModules = computed(() => {
   return allModules.filter(m => {
     // Dashboard always visible
     if (m.key === 'dashboard') return true
+    // Locked modules stay listed (padlock); the page filter applies once the module is open.
+    if (!isModuleLocked(m.key) && !canSeePage(m.to)) return false
     // QA-B: GAD uses canAccessModule (contractors excluded via CONTRACTOR_ALLOWED_MODULES)
     if (m.key === 'gad') return canAccessModule('gad')
     // Check module access
@@ -140,7 +166,7 @@ const referenceData = computed(() => {
     { title: 'Funding Sources', icon: 'mdi-cash-multiple', to: '/funding-sources', key: 'funding_sources' },
   ]
 
-  return allReferenceData.filter(m => canAccessModule(m.key))
+  return allReferenceData.filter(m => canAccessModule(m.key) && canSeePage(m.to))
 })
 
 // Check if any reference data modules are accessible
@@ -151,12 +177,13 @@ const hasReferenceDataAccess = computed(() => referenceData.value.length > 0)
 interface NavChild { title: string; icon: string; to: string; badge?: number }
 const userManagementItems = computed<NavChild[]>(() => {
   if (!canManageUsers.value) return []
-  return [
+  const items: NavChild[] = [
     { title: 'Users', icon: 'mdi-account-group', to: '/users' },
     { title: 'Access Requests', icon: 'mdi-account-key-outline', to: '/admin/access-requests', badge: pendingAccessCount.value || undefined },
     { title: 'Password Resets', icon: 'mdi-lock-reset', to: '/admin/password-resets' },
     { title: 'Identity Review', icon: 'mdi-account-multiple-check-outline', to: '/admin/identity-review' },
   ]
+  return items.filter(i => canSeePage(i.to))
 })
 const hasUserManagementAccess = computed(() => userManagementItems.value.length > 0)
 
@@ -173,9 +200,12 @@ const operationsItems = computed(() => {
   }
   // T-HOME-CMS-3 (TH3-6): Homepage Management moved into its own "Public
   // Website" v-list-group (below) — no longer a flat operationsItems entry.
-  return items
+  return items.filter(i => canSeePage(i.to))
 })
-const hasPublicWebsiteAccess = computed(() => canAccessModule('homepage'))
+// Homepage is the group's only live page, so the group goes when that page is not granted.
+const hasPublicWebsiteAccess = computed(
+  () => canAccessModule('homepage') && canSeePage('/admin/homepage-management'),
+)
 const hasOperationsAccess = computed(() => operationsItems.value.length > 0)
 
 async function handleLogout() {
@@ -336,27 +366,22 @@ async function handleLogout() {
             <v-chip size="x-small" variant="tonal" color="grey" class="ml-2">Locked</v-chip>
           </template>
           <v-tooltip activator="parent" location="end">
-            No access level granted — click to request access
+            Module not assigned to you — click to request access
           </v-tooltip>
         </v-list-item>
 
         <!-- T-NAV: University Operations — expandable group (same v-list-group pattern as User Management) -->
-        <v-list-group v-else-if="canAccessModule('university_operations')" v-model="uoOpen" value="universityOps">
+        <!-- Children filtered by page grants; the group is hidden when none is granted. -->
+        <v-list-group v-else-if="canAccessModule('university_operations') && uoPages.length" v-model="uoOpen" value="universityOps">
           <template #activator="{ props }">
             <v-list-item v-bind="props" prepend-icon="mdi-school" title="University Operations" color="primary" rounded="lg" class="mb-1" />
           </template>
           <v-list-item
-            to="/university-operations"
-            prepend-icon="mdi-chart-bar"
-            title="BAR"
-            color="primary"
-            rounded="lg"
-            class="mb-1 nav-child-item"
-          />
-          <v-list-item
-            to="/university-operations/upr"
-            prepend-icon="mdi-file-document"
-            title="UPR"
+            v-for="page in uoPages"
+            :key="page.to"
+            :to="page.to"
+            :prepend-icon="page.icon"
+            :title="page.title"
             color="primary"
             rounded="lg"
             class="mb-1 nav-child-item"
@@ -402,19 +427,22 @@ async function handleLogout() {
             <v-chip size="x-small" variant="tonal" color="grey" class="ml-2">Locked</v-chip>
           </template>
           <v-tooltip activator="parent" location="end">
-            No access level granted — click to request access
+            Module not assigned to you — click to request access
           </v-tooltip>
         </v-list-item>
 
         <!-- T-NAV: Infrastructure Projects (COI) — expandable group (same v-list-group pattern as User Management) -->
-        <v-list-group v-else-if="canAccessModule('coi')" v-model="coiOpen" value="infraProjects">
+        <!-- Children filtered by page grants; the group is hidden when none is granted. -->
+        <v-list-group v-else-if="canAccessModule('coi') && coiPages.length" v-model="coiOpen" value="infraProjects">
           <template #activator="{ props }">
             <v-list-item v-bind="props" prepend-icon="mdi-office-building" title="Infrastructure Projects" color="primary" rounded="lg" class="mb-1" />
           </template>
           <v-list-item
-            to="/coi"
-            prepend-icon="mdi-office-building-outline"
-            title="Infrastructure Projects"
+            v-for="page in coiPages"
+            :key="page.to"
+            :to="page.to"
+            :prepend-icon="page.icon"
+            :title="page.title"
             color="primary"
             rounded="lg"
             class="mb-1 nav-child-item"
@@ -483,7 +511,7 @@ async function handleLogout() {
             </v-chip>
           </template>
           <v-tooltip v-if="isModuleLocked(item.key)" activator="parent" location="end">
-            No access level granted — click to request access
+            Module not assigned to you — click to request access
           </v-tooltip>
         </v-list-item>
       </v-list>

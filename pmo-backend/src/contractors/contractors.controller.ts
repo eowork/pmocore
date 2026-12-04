@@ -23,6 +23,7 @@ import { JwtAuthGuard, RolesGuard } from '../auth/guards';
 import { Roles, CurrentUser } from '../auth/decorators';
 import { JwtPayload } from '../common/interfaces';
 import { ContractorStatus } from '../common/enums';
+import { PAGE, RequirePage } from '../access-control/page-grant';
 
 @ApiTags('Reference: Contractors')
 @ApiBearerAuth('JWT-auth')
@@ -54,6 +55,7 @@ export class ContractorsController {
 
   // --- Write Operations: Admin only ---
 
+  @RequirePage(PAGE.CONTRACTORS)
   @Post()
   @Roles('Admin')
   @HttpCode(HttpStatus.CREATED)
@@ -62,6 +64,7 @@ export class ContractorsController {
     return this.service.create(dto, user.sub);
   }
 
+  @RequirePage(PAGE.CONTRACTORS)
   @Patch(':id')
   @Roles('Admin')
   @ApiOperation({ summary: 'Update contractor (Admin only)' })
@@ -73,6 +76,7 @@ export class ContractorsController {
     return this.service.update(id, dto, user.sub);
   }
 
+  @RequirePage(PAGE.CONTRACTORS)
   @Delete(':id')
   @Roles('Admin')
   @HttpCode(HttpStatus.NO_CONTENT)
@@ -84,6 +88,7 @@ export class ContractorsController {
     return this.service.remove(id, user.sub);
   }
 
+  @RequirePage(PAGE.CONTRACTORS)
   @Patch(':id/status')
   @Roles('Admin')
   @ApiOperation({ summary: 'Update contractor status (Admin only)' })

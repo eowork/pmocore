@@ -5,7 +5,7 @@ import { ModuleType } from '../enums';
  * system_modules table, which replaces it.
  *
  * New code assigns modules by system_module. The legacy column is still read by the existing
- * access checks (UserModuleAssignmentRepository.hasModuleAccess, login's module_assignments),
+ * access checks (UserModuleAssignmentRepository.hasModuleAccess and its callers),
  * so while those exist it is kept in step for the three modules that have a ModuleType;
  * every other module leaves it null. ModuleType.ALL is a wildcard with no single module.
  */
