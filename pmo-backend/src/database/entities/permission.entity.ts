@@ -1,4 +1,12 @@
-import { Entity, Filter, PrimaryKey, Property } from '@mikro-orm/core';
+import {
+  Entity,
+  Filter,
+  Index,
+  ManyToOne,
+  PrimaryKey,
+  Property,
+} from '@mikro-orm/core';
+import { PageModule } from './page-module.entity';
 
 @Filter({ name: 'notDeleted', cond: { deletedAt: null }, default: true })
 @Entity({ tableName: 'permissions' })
@@ -17,6 +25,17 @@ export class Permission {
 
   @Property({ nullable: true, length: 100 })
   module?: string;
+
+  // Page this permission belongs to. Set to null if the page is deleted: permissions are
+  // soft-deleted, so a database cascade would bypass deletedAt and role_permissions.
+  @Index()
+  @ManyToOne(() => PageModule, {
+    fieldName: 'page_module_id',
+    nullable: true,
+    deleteRule: 'set null',
+    updateRule: 'cascade',
+  })
+  page_module?: PageModule;
 
   @Property({ length: 100 })
   resource!: string;
