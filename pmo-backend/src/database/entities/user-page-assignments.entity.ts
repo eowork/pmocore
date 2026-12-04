@@ -1,5 +1,6 @@
 import {
   Entity,
+  EntityRepositoryType,
   Index,
   ManyToOne,
   PrimaryKey,
@@ -26,6 +27,8 @@ import { UserPageAssignmentRepository } from '../../access-control/repository/us
   properties: ['user_module_assignment', 'page_module'],
 })
 export class UserPageAssignment {
+  [EntityRepositoryType]?: UserPageAssignmentRepository;
+
   @PrimaryKey({ type: 'uuid', defaultRaw: 'gen_random_uuid()' })
   id!: string;
 

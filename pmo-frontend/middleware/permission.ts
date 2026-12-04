@@ -10,7 +10,7 @@
 import { gatedModuleForPath } from '~/composables/usePermissions'
 
 export default defineNuxtRouteMiddleware((to) => {
-  const { canManageUsers, isSuperAdmin, isAdmin, canAdd, canEdit, isContractor, canApprove, canAccessModule, canViewModule } = usePermissions()
+  const { canManageUsers, isSuperAdmin, isAdmin, canAdd, canEdit, isContractor, canApprove, canAccessModule, canViewModule, canViewPage } = usePermissions()
 
   // QB: Contractor route isolation — allow only /dashboard, /coi, /login, /contractor paths
   if (isContractor.value) {
@@ -51,6 +51,17 @@ export default defineNuxtRouteMiddleware((to) => {
       path: '/access-request',
       query: { module: gatedModule, denied: to.fullPath },
     })
+  }
+
+  // PAGE GATE — user page assignments (system_modules / page_modules).
+  //
+  // Runs after the module gate and only ever narrows access: a user with page grants in a
+  // module may open only those pages of it; a user with none there is not restricted at page
+  // level and the guards below decide as before. Admins and SuperAdmins bypass it. See
+  // canViewPage in composables/usePermissions.ts.
+  if (!canViewPage(to.path)) {
+    console.warn(`[Permission] Page not granted: ${to.path}`)
+    return navigateTo('/dashboard')
   }
 
   // User management routes: SuperAdmin or Admin with canManageUsers permission

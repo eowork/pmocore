@@ -93,6 +93,13 @@ export interface BackendProject {
   }[]
 }
 
+/** An active page of a system module, as sent with the user. */
+export interface PageRoute {
+  code: string
+  route: string
+  module: string
+}
+
 export interface BackendUser {
   id: string
   email: string
@@ -104,6 +111,9 @@ export interface BackendUser {
   module_levels?: Record<string, string>  // PHASE BBBC: per-module CRUD level
   module_assignments?: string[]
   pillar_assignments?: string[]  // Phase HN: pillar-based tab access
+  // Page-level access (see PageAccess in pmo-backend auth.service.ts)
+  page_routes?: PageRoute[]
+  page_grants?: Record<string, string[]>
   rank_level?: number
   campus?: string  // Phase Y: Office-scoped visibility
   role?: { name: string }
@@ -179,6 +189,10 @@ export interface UIUser {
   moduleLevels: Record<string, string>  // PHASE BBBC: per-module CRUD level
   moduleAssignments: string[]
   pillarAssignments: string[]  // Phase HN: pillar-based tab access
+  /** Every active page: its route, code and system module code. */
+  pageRoutes: PageRoute[]
+  /** Per system module code, the page codes granted; unlisted modules are not page-restricted. */
+  pageGrants: Record<string, string[]>
   rankLevel: number
   campus: string  // Phase Y: Office-scoped visibility
   roleName: string
@@ -269,6 +283,8 @@ export function adaptUser(backend: BackendUser): UIUser {
     moduleLevels: backend.module_levels || {},
     moduleAssignments: backend.module_assignments || [],
     pillarAssignments: backend.pillar_assignments || [],
+    pageRoutes: backend.page_routes || [],
+    pageGrants: backend.page_grants || {},
     rankLevel: backend.rank_level ?? 100,
     campus: backend.campus || '',  // Phase Y: Office-scoped visibility
     roleName: backend.role?.name || '',
