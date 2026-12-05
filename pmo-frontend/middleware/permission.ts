@@ -10,7 +10,11 @@
 import { gatedModuleForPath } from '~/composables/usePermissions'
 
 export default defineNuxtRouteMiddleware((to) => {
-  const { canManageUsers, isSuperAdmin, isAdmin, canAdd, canEdit, isContractor, canApprove, canAccessModule, canViewModule } = usePermissions()
+  const { canManageUsers, isSuperAdmin, isAdmin, canAdd, canEdit, isContractor, canApprove, canAccessModule, canViewModule, canViewPage, isPageGranted } = usePermissions()
+
+  // A page explicitly granted to the user (module_assignments + page_grants) passes the role
+  // checks below, so admin-area pages can be delegated page by page.
+  const granted = isPageGranted(to.path)
 
   // QB: Contractor route isolation — allow only /dashboard, /coi, /login, /contractor paths
   if (isContractor.value) {
@@ -28,7 +32,8 @@ export default defineNuxtRouteMiddleware((to) => {
       return navigateTo(`/coi/detail-${editMatch[1]}`)
     }
     const allowedPrefixes = ['/dashboard', '/coi', '/login', '/contractor']
-    const allowed = allowedPrefixes.some(prefix => to.path === prefix || to.path.startsWith(prefix + '/') || to.path.startsWith(prefix + '?'))
+    // to.path never carries the query string, so an exact or '/'-prefixed match is enough.
+    const allowed = allowedPrefixes.some(prefix => to.path === prefix || to.path.startsWith(prefix + '/'))
     if (!allowed) {
       console.warn(`[Permission] Contractor access denied to ${to.path} — redirecting to /dashboard`)
       return navigateTo('/dashboard')
@@ -52,9 +57,20 @@ export default defineNuxtRouteMiddleware((to) => {
     })
   }
 
+  // PAGE GATE — user page assignments (system_modules / page_modules).
+  //
+  // Runs after the module gate and only ever narrows access: a user with page grants in a
+  // module may open only those pages of it; a user with none there is not restricted at page
+  // level and the guards below decide as before. Admins and SuperAdmins bypass it. See
+  // canViewPage in composables/usePermissions.ts.
+  if (!canViewPage(to.path)) {
+    console.warn(`[Permission] Page not granted: ${to.path}`)
+    return navigateTo('/dashboard')
+  }
+
   // User management routes: SuperAdmin or Admin with canManageUsers permission
   if (to.path.startsWith('/users')) {
-    if (!canManageUsers.value && !isSuperAdmin.value) {
+    if (!canManageUsers.value && !isSuperAdmin.value && !granted) {
       console.warn('[Permission] Access denied to /users - insufficient permissions')
       return navigateTo('/dashboard')
     }
@@ -70,7 +86,7 @@ export default defineNuxtRouteMiddleware((to) => {
       canApprove('coi') ||
       canApprove('repairs') ||
       canApprove('university_operations')
-    if (!canReviewAny) {
+    if (!canReviewAny && !granted) {
       console.warn('[Permission] Access denied to /admin/pending-reviews - no approval authority')
       return navigateTo('/dashboard')
     }
@@ -86,7 +102,7 @@ export default defineNuxtRouteMiddleware((to) => {
   }
   // Admin-only routes (everything else under /admin)
   else if (to.path.startsWith('/admin')) {
-    if (!isSuperAdmin.value && !canManageUsers.value) {
+    if (!isSuperAdmin.value && !canManageUsers.value && !granted) {
       console.warn('[Permission] Access denied to /admin - insufficient permissions')
       return navigateTo('/dashboard')
     }
@@ -95,7 +111,7 @@ export default defineNuxtRouteMiddleware((to) => {
   // MMM-F: COI Activity Logs — Admin/SuperAdmin only (backend enforces via RolesGuard;
   // this is the UX-layer guard so non-admins cannot reach the page by direct URL).
   if (to.path.startsWith('/coi/activity-logs')) {
-    if (!isAdmin.value && !isSuperAdmin.value) {
+    if (!isAdmin.value && !isSuperAdmin.value && !granted) {
       console.warn('[Permission] Access denied to /coi/activity-logs - insufficient permissions')
       return navigateTo('/dashboard')
     }

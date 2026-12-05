@@ -44,9 +44,11 @@ import {
   UprReportResponseDto,
   UprReportStatusHistoryResponseDto,
 } from '../dto';
+import { PAGE, RequirePage } from '../../access-control/page-grant';
 
 @ApiTags('M&E Report')
 @ApiBearerAuth('JWT-auth')
+@RequirePage(PAGE.UPR)
 @Controller('upr-report')
 @UseGuards(JwtAuthGuard, RolesGuard)
 export class MeReportController {

@@ -3,8 +3,10 @@ import { ApiOperation, ApiTags } from '@nestjs/swagger';
 import { ActivityLogService } from './activity-log.service';
 import { Roles } from '../auth/decorators/roles.decorator';
 import { RolesGuard } from '../auth/guards/roles.guard';
+import { PAGE, RequirePage } from '../access-control/page-grant';
 
 @ApiTags('activity-logs')
+@RequirePage(PAGE.ACTIVITY_LOGS, PAGE.INFRASTRUCTURE_PROJECTS)
 @Controller('activity-logs')
 @UseGuards(RolesGuard)
 export class ActivityLogController {

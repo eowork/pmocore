@@ -23,6 +23,7 @@ import { CreateAccessRequestDto, DecideAccessRequestDto } from './dto';
 import { JwtAuthGuard, RolesGuard } from '../auth/guards';
 import { Roles, CurrentUser } from '../auth/decorators';
 import { JwtPayload } from '../common/interfaces';
+import { PAGE, RequirePage, SkipPageGrant } from '../access-control/page-grant';
 
 /**
  * PHASE BBBA (BBBA-3c) — self-service access requests.
@@ -30,11 +31,13 @@ import { JwtPayload } from '../common/interfaces';
  */
 @ApiTags('Access Requests')
 @ApiBearerAuth('JWT-auth')
+@RequirePage(PAGE.ACCESS_REQUESTS)
 @Controller('access-requests')
 @UseGuards(JwtAuthGuard, RolesGuard, ThrottlerGuard)
 export class AccessRequestsController {
   constructor(private readonly service: AccessRequestsService) {}
 
+  @SkipPageGrant()
   @Post()
   @HttpCode(HttpStatus.CREATED)
   @Throttle({ default: { limit: 5, ttl: 60000 } })
@@ -53,12 +56,14 @@ export class AccessRequestsController {
     return this.service.create(user.sub, dto);
   }
 
+  @SkipPageGrant()
   @Get('mine')
   @ApiOperation({ summary: "List the caller's own access requests" })
   mine(@CurrentUser() user: JwtPayload) {
     return this.service.mine(user.sub);
   }
 
+  @SkipPageGrant()
   @Get('pending-count')
   @Roles('Admin')
   @ApiOperation({
@@ -178,6 +183,7 @@ export class AccessRequestsController {
     return this.service.expire(id, admin);
   }
 
+  @SkipPageGrant()
   @Patch(':id/cancel')
   @HttpCode(HttpStatus.OK)
   @ApiOperation({ summary: 'Cancel your own pending request (owner)' })

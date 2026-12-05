@@ -23,9 +23,11 @@ import {
 import { RevisionOrderService } from '../service/revision-order.service';
 import { CreateRevisionOrderDto, UpdateRevisionOrderDto } from '../dto';
 import { JwtPayload } from '../../common/interfaces';
+import { PAGE, RequirePage } from '../../access-control/page-grant';
 
 @ApiTags('Construction Projects Revision Orders')
 @ApiBearerAuth('JWT-auth')
+@RequirePage(PAGE.INFRASTRUCTURE_PROJECTS)
 @Controller('construction-projects')
 // PHASE BBBA (BBBA-1c): default-DENY module access. Public surface lives in the
 // separate PublicConstructionController, so gating the whole class is safe.

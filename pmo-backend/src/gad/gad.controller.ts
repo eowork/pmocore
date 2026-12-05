@@ -29,9 +29,11 @@ import {
 import { JwtAuthGuard, RolesGuard } from '../auth/guards';
 import { Roles, CurrentUser } from '../auth/decorators';
 import { JwtPayload } from '../common/interfaces';
+import { PAGE, RequirePage } from '../access-control/page-grant';
 
 @ApiTags('GAD Parity')
 @ApiBearerAuth('JWT-auth')
+@RequirePage(PAGE.GAD_PARITY)
 @Controller('gad')
 @UseGuards(JwtAuthGuard, RolesGuard)
 @Roles('Admin', 'Staff')
