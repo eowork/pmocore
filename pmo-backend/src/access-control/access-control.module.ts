@@ -10,12 +10,14 @@ import { UserPageAssignment } from '../database/entities/user-page-assignments.e
 import { PageModuleController } from './controller/page-module.controller';
 import { PermissionController } from './controller/permission.controller';
 import { RoleController } from './controller/role.controller';
+import { RolePermissionController } from './controller/role-permission.controller';
 import { SystemModuleController } from './controller/system-module.controller';
 import { UserModuleAssignmentController } from './controller/user-module-assignment.controller';
 import { UserPageAssignmentController } from './controller/user-page-assignment.controller';
 import { PageModuleService } from './services/page-module.service';
 import { PermissionService } from './services/permission.service';
 import { RoleService } from './services/role.service';
+import { RolePermissionService } from './services/role-permission.service';
 import { SystemModuleService } from './services/system-module.service';
 import { UserModuleAssignmentService } from './services/user-module-assignment.service';
 import { UserPageAssignmentService } from './services/user-page-assignment.service';
@@ -39,6 +41,7 @@ import { UserPageAssignmentService } from './services/user-page-assignment.servi
     UserPageAssignmentController,
     PermissionController,
     RoleController,
+    RolePermissionController,
   ],
   providers: [
     SystemModuleService,
@@ -47,6 +50,7 @@ import { UserPageAssignmentService } from './services/user-page-assignment.servi
     UserPageAssignmentService,
     PermissionService,
     RoleService,
+    RolePermissionService,
   ],
   exports: [
     SystemModuleService,
@@ -55,6 +59,7 @@ import { UserPageAssignmentService } from './services/user-page-assignment.servi
     UserPageAssignmentService,
     PermissionService,
     RoleService,
+    RolePermissionService,
   ],
 })
 export class AccessControlModule {}
