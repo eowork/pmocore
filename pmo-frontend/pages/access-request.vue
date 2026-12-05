@@ -13,9 +13,9 @@ definePageMeta({ middleware: ['auth'] })
 
 const api = useApi()
 const toast = useToast()
-// PHASE BBBE (Track 2): view is universal — a "request" is for CONTRIBUTE access (Contributor+),
-// so offer modules where the user lacks a contribute level and has no pending request.
-const { moduleLevels } = usePermissions()
+// An approved request grants the module (a user module assignment), so offer the modules the
+// user is not granted yet (module_assignments) and has no pending request for.
+const { canViewModule } = usePermissions()
 
 const myRequests = ref<AccessRequest[]>([])
 const submitting = ref(false)
@@ -26,11 +26,9 @@ const pendingModules = computed(
   () => new Set(myRequests.value.filter(r => r.status === 'PENDING').map(r => r.requested_module)),
 )
 const requestableModules = computed(() =>
-  ACCESS_REQUEST_MODULE_OPTIONS.filter(m => {
-    const level = moduleLevels.value[m.value]
-    const hasContribute = !!level && level !== 'Viewer'
-    return !hasContribute && !pendingModules.value.has(m.value)
-  }),
+  ACCESS_REQUEST_MODULE_OPTIONS.filter(
+    m => !canViewModule(m.value) && !pendingModules.value.has(m.value),
+  ),
 )
 
 async function loadMine() {

@@ -23,9 +23,11 @@ import {
 import { ProgressReportService } from '../service/progress-report.service';
 import { CreateProgressReportDto, UpdateProgressReportDto } from '../dto';
 import { JwtPayload } from '../../common/interfaces';
+import { PAGE, RequirePage } from '../../access-control/page-grant';
 
 @ApiTags('Construction Projects Progress Report')
 @ApiBearerAuth('JWT-auth')
+@RequirePage(PAGE.INFRASTRUCTURE_PROJECTS)
 @Controller('construction-projects')
 // PHASE BBBA (BBBA-1c): default-DENY module access. Public surface lives in the
 // separate PublicConstructionController, so gating the whole class is safe.
