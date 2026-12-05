@@ -39,6 +39,10 @@ import {
  *   page_grants: per system module code, the codes of the pages granted to the user. Only
  *     modules with at least one page grant are listed; a module that is not listed is not
  *     restricted at page level. Page grants narrow access, they never widen it.
+ *   page_permission_grants: per page code, the names of the permissions the user holds on
+ *     that page through their roles (role_permissions -> permissions.page_module). Only
+ *     active pages of active modules with at least one such permission are listed;
+ *     soft-deleted permissions are left out.
  */
 /** One of the user's module assignments, as sent with the user. */
 export interface AuthModuleAssignment {
@@ -55,6 +59,7 @@ export interface PageAccess {
   module_assignments: AuthModuleAssignment[];
   page_routes: { code: string; route: string; module: string }[];
   page_grants: Record<string, string[]>;
+  page_permission_grants: Record<string, string[]>;
 }
 
 // T-LDAP-JIT: the subset of LDAP directory attributes attemptLdapAuth returns on a
@@ -481,24 +486,63 @@ export class AuthService implements OnModuleInit {
     };
   }
 
+  /**
+   * Per page code, the names of the permissions the user's roles grant on that page. Reads
+   * role_permissions for the user's roles and keeps the permissions linked to an active page
+   * of an active module (the default notDeleted filter drops soft-deleted permissions).
+   */
+  private async buildPagePermissionGrants(
+    userId: string,
+  ): Promise<Record<string, string[]>> {
+    const userRoles = await this.em.find(UserRole, { userId });
+    const roleIds = [...new Set(userRoles.map((ur) => ur.roleId))];
+    if (roleIds.length === 0) return {};
+
+    const rolePerms = await this.em.find(
+      RolePermission,
+      { roleId: { $in: roleIds } },
+      { filters: false },
+    );
+    const permIds = [...new Set(rolePerms.map((rp) => rp.permissionId))];
+    if (permIds.length === 0) return {};
+
+    const perms = await this.em.find(
+      Permission,
+      {
+        id: { $in: permIds },
+        page_module: { is_active: true, module: { is_active: true } },
+      },
+      { populate: ['page_module'], orderBy: { name: 'ASC' } },
+    );
+
+    const grants: Record<string, string[]> = {};
+    for (const perm of perms) {
+      if (!perm.page_module) continue;
+      (grants[perm.page_module.code] ??= []).push(perm.name);
+    }
+    return grants;
+  }
+
   private async buildPageAccess(userId: string): Promise<PageAccess> {
-    const [assignments, pages, grants] = await Promise.all([
-      this.em.find(
-        UserModuleAssignment,
-        { userId, system_module: { is_active: true } },
-        { populate: ['system_module'] },
-      ),
-      this.em.find(
-        PageModule,
-        { is_active: true, module: { is_active: true } },
-        { populate: ['module'] },
-      ),
-      this.em.find(
-        UserPageAssignment,
-        { user_module_assignment: { userId } },
-        { populate: ['page_module', 'page_module.module'] },
-      ),
-    ]);
+    const [assignments, pages, grants, page_permission_grants] =
+      await Promise.all([
+        this.em.find(
+          UserModuleAssignment,
+          { userId, system_module: { is_active: true } },
+          { populate: ['system_module'] },
+        ),
+        this.em.find(
+          PageModule,
+          { is_active: true, module: { is_active: true } },
+          { populate: ['module'] },
+        ),
+        this.em.find(
+          UserPageAssignment,
+          { user_module_assignment: { userId } },
+          { populate: ['page_module', 'page_module.module'] },
+        ),
+        this.buildPagePermissionGrants(userId),
+      ]);
 
     const page_grants: Record<string, string[]> = {};
     for (const grant of grants) {
@@ -533,6 +577,7 @@ export class AuthService implements OnModuleInit {
 
     return {
       module_assignments,
+      page_permission_grants,
       page_routes: pages.map((p) => ({
         code: p.code,
         route: p.route,
