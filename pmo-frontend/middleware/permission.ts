@@ -41,6 +41,15 @@ export default defineNuxtRouteMiddleware((to) => {
     return // Skip all other guards for contractors
   }
 
+  // Access Control (/admin/access-control): Admin and SuperAdmin only, decided by role alone.
+  // No module, page-grant or permission check applies — a page grant does not open it for
+  // anyone else, and admins skip every gate below.
+  if (to.path === '/admin/access-control' || to.path.startsWith('/admin/access-control/')) {
+    if (isAdmin.value || isSuperAdmin.value) return
+    console.warn('[Permission] Access denied to /admin/access-control - Admin or SuperAdmin only')
+    return navigateTo('/dashboard')
+  }
+
   // MODULE ENTRY GATE — Infrastructure Projects, Repair Projects and University Operations.
   //
   // Supersedes the BBBE Track 2 / Task H rule that made every project module universally
