@@ -138,6 +138,8 @@ export interface BackendUser {
   module_assignments?: BackendModuleAssignment[];
   page_routes?: PageRoute[];
   page_grants?: Record<string, string[]>;
+  /** Per page code, the permission names granted there, e.g. { operations_upr: ['upr.create'] }. */
+  page_permission_grants?: Record<string, string[]>;
   rank_level?: number;
   campus?: string; // Phase Y: Office-scoped visibility
   role?: { name: string };
@@ -217,6 +219,8 @@ export interface UIUser {
   pageRoutes: PageRoute[];
   /** Per system module code, the page codes granted; unlisted modules are not page-restricted. */
   pageGrants: Record<string, string[]>;
+  /** Per page code, the permission names granted on that page (what the user may do there). */
+  pagePermissionGrants: Record<string, string[]>;
   rankLevel: number;
   campus: string; // Phase Y: Office-scoped visibility
   roleName: string;
@@ -314,6 +318,7 @@ export function adaptUser(backend: BackendUser): UIUser {
     pillarAssignments: backend.pillar_assignments || [],
     pageRoutes: backend.page_routes || [],
     pageGrants: backend.page_grants || {},
+    pagePermissionGrants: backend.page_permission_grants || {},
     rankLevel: backend.rank_level ?? 100,
     campus: backend.campus || "", // Phase Y: Office-scoped visibility
     roleName: backend.role?.name || "",

@@ -16,7 +16,6 @@ definePageMeta({
 const router = useRouter()
 const toast = useToast()
 const upr = useUpr()
-const { canAdd } = usePermissions()
 
 const fiscalYearStore = useFiscalYearStore()
 const { selectedFiscalYear, fiscalYearOptions } = storeToRefs(fiscalYearStore)
@@ -213,7 +212,7 @@ onMounted(async () => {
         </div>
       </div>
       <v-btn
-        v-if="canAdd('university_operations')"
+        v-if="upr.canCreateReport()"
         color="primary"
         prepend-icon="mdi-plus"
         @click="createDialog = true"
@@ -377,10 +376,10 @@ onMounted(async () => {
               <v-list-item prepend-icon="mdi-eye" @click="openReport(item)">
                 <v-list-item-title>{{ upr.canEditReport(item) ? 'Open & Edit' : 'View' }}</v-list-item-title>
               </v-list-item>
-              <v-list-item prepend-icon="mdi-file-pdf-box" @click="downloadPdf(item)">
+              <v-list-item v-if="upr.canExportReport()" prepend-icon="mdi-file-pdf-box" @click="downloadPdf(item)">
                 <v-list-item-title>Download PDF</v-list-item-title>
               </v-list-item>
-              <template v-if="upr.canEditReport(item)">
+              <template v-if="upr.canDeleteReport(item)">
                 <v-divider class="my-1" />
                 <v-list-item prepend-icon="mdi-delete" class="text-error" @click="confirmDelete(item)">
                   <v-list-item-title>Delete</v-list-item-title>
@@ -402,7 +401,7 @@ onMounted(async () => {
               {{ hasFilters ? 'Try adjusting the filters above.' : 'Create the first quarterly report for your office.' }}
             </p>
             <v-btn
-              v-if="!hasFilters && canAdd('university_operations')"
+              v-if="!hasFilters && upr.canCreateReport()"
               color="primary"
               variant="tonal"
               prepend-icon="mdi-plus"

@@ -1,14 +1,13 @@
 /**
- * Permission Composable - Role-based authorization for UI elements
+ * Permission Composable - authorization for UI elements
  *
- * Implements Tier 1 authorization model with override support.
- * Permission resolution order: SuperAdmin > User Override > Role Default > Deny
+ * Entry: module_assignments (modules) + page_grants (pages inside them).
+ * Actions: page_permission_grants — per page code, the permission names granted there
+ * (e.g. operations_upr: ['upr.create', 'upr.edit']). The action is the last segment of
+ * the name: create → add, edit/update → edit, delete, submit, export, approve.
  *
- * Role Hierarchy:
- * - SuperAdmin: Full access to all modules, bypasses all checks
- * - Admin: Full CRUD on assigned modules (not User Management by default)
- * - Staff: CRU on assigned modules (no Delete)
- * - Viewer: Read-only access
+ * Resolution: SuperAdmin (everything) > Admin (everything; User Management needs the
+ * 'users' grant) > page permission grants of a granted page > nothing.
  */
 import type { PageRoute } from "~/utils/adapters";
 
@@ -17,7 +16,13 @@ export interface ModulePermissions {
   canAdd: boolean;
   canEdit: boolean;
   canDelete: boolean;
+  canSubmit: boolean;
+  canExport: boolean;
+  canApprove: boolean;
 }
+
+/** Permission action (last segment of a permission name). */
+export type PageAction = "create" | "edit" | "delete" | "submit" | "export" | "approve";
 
 export type RoleName =
   | "SuperAdmin"
@@ -42,28 +47,46 @@ const MODULE_KEY_MAP: Record<string, string> = {
   users: "users",
 };
 
+const FULL_ACCESS: ModulePermissions = {
+  canView: true, canAdd: true, canEdit: true, canDelete: true,
+  canSubmit: true, canExport: true, canApprove: true,
+};
+const VIEW_ONLY: ModulePermissions = {
+  canView: true, canAdd: false, canEdit: false, canDelete: false,
+  canSubmit: false, canExport: false, canApprove: false,
+};
+const NO_ACCESS: ModulePermissions = { ...VIEW_ONLY, canView: false };
+
 /**
- * Default permission matrix by role
- * Maps role names to CRUD capabilities
- *
- * NOTE: Universal Draft Governance (Feb 15, 2026)
- * - Staff can create and edit records (all saved as DRAFT)
- * - ALL users (Staff, Admin, SuperAdmin) create DRAFT initially
- * - Publishing requires explicit approval action by authorized Admin
- * - Staff cannot delete records or publish (requires Admin approval)
- * - See research.md Section 1.29 for rationale
+ * Frontend module key -> the page (page_routes code) whose permission grants decide what the
+ * user may do there. A page code may also be passed straight to the checks.
  */
-const ROLE_PERMISSIONS: Record<RoleName, ModulePermissions> = {
-  SuperAdmin: { canView: true, canAdd: true, canEdit: true, canDelete: true },
-  Admin: { canView: true, canAdd: true, canEdit: true, canDelete: true },
-  Staff: { canView: true, canAdd: true, canEdit: true, canDelete: false },
-  Viewer: { canView: true, canAdd: false, canEdit: false, canDelete: false },
-  // Phase JT-E: read-only role with activity-log access (see canViewActivityLog).
-  Auditor: { canView: true, canAdd: false, canEdit: false, canDelete: false },
+const MODULE_PAGE_CODES: Record<string, string> = {
+  coi: "construction_infrastructure_projects",
+  repairs: "repair_projects",
+  operations: "operations_bar",
+  university_operations: "operations_bar",
+  "university-operations-physical": "operations_bar",
+  "university-operations-financial": "operations_bar",
+  upr: "operations_upr",
+  contractors: "reference_data_contractors",
+  funding_sources: "reference_data_funding_sources",
+  gad: "gad_parity",
+  homepage: "website_homepage",
+  users: "user_management_users",
 };
 
-const VIEW_ONLY: ModulePermissions = { canView: true, canAdd: false, canEdit: false, canDelete: false };
-const NO_ACCESS: ModulePermissions = { canView: false, canAdd: false, canEdit: false, canDelete: false };
+/** Permission-name action segment -> PageAction ('update' is an alias of 'edit'). */
+const ACTION_ALIASES: Record<string, PageAction> = {
+  create: "create",
+  add: "create",
+  edit: "edit",
+  update: "edit",
+  delete: "delete",
+  submit: "submit",
+  export: "export",
+  approve: "approve",
+};
 
 // Phase JT-E-3 — Restricted Editor (section overrides) — DESIGN ONLY (no enforcement here).
 // Override keys: 'coi:contract', 'coi:progress', 'coi:documents', 'coi:personnel'.
@@ -78,23 +101,6 @@ const NO_ACCESS: ModulePermissions = { canView: false, canAdd: false, canEdit: f
  */
 const ADMIN_ONLY_MODULES = [
   "users",
-  "contractors",
-  "funding-sources",
-  "funding_sources",
-];
-
-/**
- * Reference data modules - Contractors and Funding Sources
- *
- * PURPOSE CLARIFICATION (Phase R cleanup):
- * - ADMIN_ONLY_MODULES: Controls sidebar visibility (Admin/SuperAdmin see menu items)
- * - REFERENCE_DATA_MODULES: Controls form-level access (Staff can read for dropdowns)
- *
- * Even though these overlap with ADMIN_ONLY_MODULES, this constant is still used
- * in getModulePermissions() to grant Staff view-only access when accessing
- * contractor/funding source data via form dropdowns or API calls.
- */
-const REFERENCE_DATA_MODULES = [
   "contractors",
   "funding-sources",
   "funding_sources",
@@ -263,19 +269,6 @@ export function usePermissions() {
   }
 
   /**
-   * Check if user has an override for a module
-   * Returns: true (granted), false (revoked), or undefined (use role default)
-   */
-  function getModuleOverride(moduleId: string): boolean | undefined {
-    const key = normalizeModuleKey(moduleId);
-    const overrides = moduleOverrides.value;
-    if (key in overrides) {
-      return overrides[key];
-    }
-    return undefined;
-  }
-
-  /**
    * Check if user can access a module (for sidebar filtering)
    * Resolution: SuperAdmin > Override > Role Default
    */
@@ -391,90 +384,85 @@ export function usePermissions() {
     return canViewPage(path);
   }
 
+  /** The page code behind a module key, or the argument itself when it is a page code. */
+  function pageCodeFor(moduleOrPage: string): string | null {
+    const mapped = MODULE_PAGE_CODES[normalizeModuleKey(moduleOrPage)];
+    if (mapped) return mapped;
+    const pages = authStore.user?.pageRoutes ?? [];
+    return pages.some((p) => p.code === moduleOrPage) ? moduleOrPage : null;
+  }
+
   /**
-   * Get permissions for a specific module
+   * Whether the page with this code is granted: its module is assigned (module_assignments)
+   * and the page is in page_grants. No role bypass.
+   */
+  function isPageCodeGranted(pageCode: string): boolean {
+    const page = (authStore.user?.pageRoutes ?? []).find((p) => p.code === pageCode);
+    if (!page || !hasModuleCode(page.module)) return false;
+    return authStore.user?.pageGrants?.[page.module]?.includes(pageCode) ?? false;
+  }
+
+  /**
+   * The actions granted on a page (page_permission_grants), read from the last segment of each
+   * permission name. Empty when the page itself is not granted — permissions on a page the
+   * user cannot open give nothing.
+   */
+  function pageActions(pageCode: string): Set<PageAction> {
+    const actions = new Set<PageAction>();
+    if (!isPageCodeGranted(pageCode)) return actions;
+    for (const name of authStore.user?.pagePermissionGrants?.[pageCode] ?? []) {
+      const action = ACTION_ALIASES[name.slice(name.lastIndexOf(".") + 1).toLowerCase()];
+      if (action) actions.add(action);
+    }
+    return actions;
+  }
+
+  /**
+   * Whether the user holds a permission on a page: by full name ('upr.create') or by action
+   * ('create'). Accepts a module key or a page code. SuperAdmin and Admin always pass.
+   */
+  function hasPagePermission(moduleOrPage: string, permission: string): boolean {
+    if (isSuperAdmin.value || isAdmin.value) return true;
+    const code = pageCodeFor(moduleOrPage);
+    if (!code || !isPageCodeGranted(code)) return false;
+    if (permission.includes(".")) {
+      return authStore.user?.pagePermissionGrants?.[code]?.includes(permission) ?? false;
+    }
+    const action = ACTION_ALIASES[permission.toLowerCase()];
+    return !!action && pageActions(code).has(action);
+  }
+
+  /**
+   * What the user may do in a module (or on a page, by page code).
+   *
+   * SuperAdmin and Admin: everything (User Management writes still need the 'users' grant —
+   * canManageUsers — even for an Admin). Contractors: read only; their project rights come from
+   * record assignments (useCoiAccess). Everyone else: the page permission grants of the module's
+   * page; a page that is not granted gives nothing, and a module with no page gives read only.
    */
   function getModulePermissions(moduleId: string): ModulePermissions {
-    // SuperAdmin bypasses all checks
-    if (isSuperAdmin.value) {
-      return { canView: true, canAdd: true, canEdit: true, canDelete: true };
+    if (isSuperAdmin.value) return FULL_ACCESS;
+
+    if (normalizeModuleKey(moduleId) === "users" && isAdmin.value) {
+      return canManageUsers.value ? FULL_ACCESS : VIEW_ONLY;
     }
+    if (isAdmin.value) return FULL_ACCESS;
+    if (isContractor.value) return VIEW_ONLY;
 
-    const role = currentRole.value;
-    const normalizedId = moduleId.toLowerCase();
+    const code = pageCodeFor(moduleId);
+    if (!code) return VIEW_ONLY;
+    if (!isPageCodeGranted(code)) return NO_ACCESS;
 
-    // Check if module access is denied via override (explicit revoke).
-    // PHASE BBBE: a revoke removes WRITE but keeps VIEW for gated modules (view is universal).
-    const override = getModuleOverride(moduleId);
-    if (override === false) {
-      if (GATED_MODULES.includes(normalizeModuleKey(moduleId))) {
-        return {
-          canView: true,
-          canAdd: false,
-          canEdit: false,
-          canDelete: false,
-        };
-      }
-      return {
-        canView: false,
-        canAdd: false,
-        canEdit: false,
-        canDelete: false,
-      };
-    }
-
-    // 'users' (User Management): user-account writes (reset password, manage access, edit
-    // profile) need the explicit 'users' grant (canManageUsers) even for an Admin; without it
-    // an Admin is read-only. SuperAdmin already bypassed above.
-    if (normalizedId === "users") {
-      return canManageUsers.value ? ROLE_PERMISSIONS[role] || VIEW_ONLY : VIEW_ONLY;
-    }
-
-    // Module levels are no longer sent with the user: inside a module the user is granted
-    // (module_assignments), CRUD follows the role matrix below (Staff add/edit, Viewer read).
-    // A gated module the user is not granted gives nothing at all.
-    if (role !== "Admin" && role !== "SuperAdmin") {
-      const code = SYSTEM_MODULE_CODES[normalizeModuleKey(moduleId)];
-      if (GATED_MODULES.includes(normalizeModuleKey(moduleId)) && code && !hasModuleCode(code)) {
-        return NO_ACCESS;
-      }
-    }
-
-    // Admin-only modules
-    if (ADMIN_ONLY_MODULES.includes(normalizedId)) {
-      if (role === "Admin" || role === "SuperAdmin") {
-        return ROLE_PERMISSIONS[role];
-      }
-      return {
-        canView: false,
-        canAdd: false,
-        canEdit: false,
-        canDelete: false,
-      };
-    }
-
-    // Reference data modules - Staff can only view
-    if (REFERENCE_DATA_MODULES.includes(normalizedId)) {
-      if (role === "Staff") {
-        return {
-          canView: true,
-          canAdd: false,
-          canEdit: false,
-          canDelete: false,
-        };
-      }
-      if (role === "Viewer") {
-        return {
-          canView: true,
-          canAdd: false,
-          canEdit: false,
-          canDelete: false,
-        };
-      }
-    }
-
-    // Return role-based permissions
-    return ROLE_PERMISSIONS[role] || ROLE_PERMISSIONS.Viewer;
+    const actions = pageActions(code);
+    return {
+      canView: true,
+      canAdd: actions.has("create"),
+      canEdit: actions.has("edit"),
+      canDelete: actions.has("delete"),
+      canSubmit: actions.has("submit"),
+      canExport: actions.has("export"),
+      canApprove: actions.has("approve"),
+    };
   }
 
   /**
@@ -505,18 +493,24 @@ export function usePermissions() {
     return getModulePermissions(moduleId).canDelete;
   }
 
+  /** Whether the user may submit records for review in a module (page 'submit' grant). */
+  function canSubmit(moduleId: string): boolean {
+    return getModulePermissions(moduleId).canSubmit;
+  }
+
+  /** Whether the user may export from a module (page 'export' grant). */
+  function canExport(moduleId: string): boolean {
+    return getModulePermissions(moduleId).canExport;
+  }
+
   /**
-   * Check if user can approve records in a module (Draft Governance Workflow)
+   * Whether the user may approve records in a module (Draft Governance Workflow): SuperAdmin,
+   * Admin, or an 'approve' permission granted on the module's page.
    *
-   * Approval authority is the system role: SuperAdmin and Admin approve any module. Module
-   * levels (Approver/Manager) are no longer sent with the user, so nobody else approves from
-   * the UI; they submit for review instead.
-   *
-   * @param _moduleId - The module identifier (e.g., 'coi', 'repairs', 'university_operations')
-   * @returns true if user can approve records in this module
+   * @param moduleId - module key (e.g. 'coi', 'repairs', 'university_operations') or page code
    */
-  function canApprove(_moduleId: string): boolean {
-    return isSuperAdmin.value || isAdmin.value;
+  function canApprove(moduleId: string): boolean {
+    return getModulePermissions(moduleId).canApprove;
   }
 
   /**
@@ -570,8 +564,13 @@ export function usePermissions() {
     canAdd,
     canEdit,
     canDelete,
+    canSubmit,
+    canExport,
     canApprove,
     canViewActivityLog,
+    hasPagePermission,
+    isPageCodeGranted,
+    pageCodeFor,
 
     // Special permissions
     canAccessAdmin,

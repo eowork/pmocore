@@ -126,28 +126,8 @@ export default defineNuxtRouteMiddleware((to) => {
     }
   }
 
-  // Phase HU: University Operations sub-module guards (Directives 213–215)
-  // Admins/SuperAdmins bypass — only restrict Staff with explicit can_access=false overrides
-  if (!isAdmin.value && !isSuperAdmin.value) {
-    const uoSubModuleGuards = [
-      { path: '/university-operations/physical', key: 'university-operations-physical' },
-      { path: '/university-operations/financial', key: 'university-operations-financial' },
-    ]
-
-    const authStore = useAuthStore()
-    for (const { path: guardPath, key } of uoSubModuleGuards) {
-      if (to.path.startsWith(guardPath)) {
-        const overrides = authStore.user?.moduleOverrides || {}
-        if (key in overrides && overrides[key] === false) {
-          console.warn(`[Permission] Access denied to ${guardPath} - module override ${key}=false`)
-          return navigateTo('/dashboard')
-        }
-        break
-      }
-    }
-  }
-
-  // Project module edit routes - check canEdit permission
+  // Project module edit/create routes — the page's 'edit' / 'create' permission grant
+  // (page_permission_grants), via canEdit / canAdd.
   const editRoutePatterns = [
     { pattern: /^\/coi\/edit-/, module: 'coi' },
     { pattern: /^\/repairs\/edit-/, module: 'repairs' },
