@@ -4,7 +4,7 @@ import { useDisplay } from 'vuetify'
 const router = useRouter()
 const authStore = useAuthStore()
 const api = useApi()
-const { canAccessAdmin, canManageUsers, canAccessModule, canViewModule, canViewPage, isPageGranted, currentRole, isSuperAdmin, isContractor, canApprove } = usePermissions()
+const { canAccessAdmin, canManageUsers, canAccessModule, canViewModule, canViewPage, isPageGranted, currentRole, isSuperAdmin, isAdmin, isContractor, canApprove } = usePermissions()
 
 /**
  * Page-level nav filter (module_assignments + page_grants on the user).
@@ -229,6 +229,9 @@ const userManagementItems = computed<NavChild[]>(() => {
   return items.filter(i => (canManageUsers.value && canSeePage(i.to)) || isPageGranted(i.to))
 })
 const hasUserManagementAccess = computed(() => userManagementItems.value.length > 0)
+// Access Control: Admin and SuperAdmin by role alone — no module or page grant opens it.
+const canSeeAccessControl = computed(() => isAdmin.value || isSuperAdmin.value)
+const hasSystemAdministration = computed(() => hasUserManagementAccess.value || canSeeAccessControl.value)
 
 // Administration — operational items (daily workflows), outside the User Management group.
 const operationsItems = computed(() => {
@@ -632,11 +635,20 @@ async function handleLogout() {
       </template>
 
       <!-- B. System Administration (SuperAdmin, or Admin with explicit Users access) -->
-      <template v-if="hasUserManagementAccess">
+      <template v-if="hasSystemAdministration">
         <v-divider class="my-2" />
         <v-list nav density="comfortable">
           <v-list-subheader>SYSTEM ADMINISTRATION</v-list-subheader>
-          <v-list-group v-model="userMgmtOpen" value="userMgmt">
+          <v-list-item
+            v-if="canSeeAccessControl"
+            to="/admin/access-control"
+            prepend-icon="mdi-shield-key"
+            title="Access Control"
+            color="primary"
+            rounded="lg"
+            class="mb-1"
+          />
+          <v-list-group v-if="hasUserManagementAccess" v-model="userMgmtOpen" value="userMgmt">
             <template #activator="{ props }">
               <v-list-item
                 v-bind="props"
