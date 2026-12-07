@@ -4,10 +4,60 @@ import { useDisplay } from 'vuetify'
 const router = useRouter()
 const authStore = useAuthStore()
 const api = useApi()
-const { canAccessAdmin, canManageUsers, canAccessModule, canViewModule, currentRole, isSuperAdmin, isContractor, canApprove } = usePermissions()
+const { canAccessAdmin, canManageUsers, canAccessModule, canViewModule, canViewPage, isPageGranted, currentRole, isSuperAdmin, isAdmin, isContractor, canApprove } = usePermissions()
 
 /**
- * Whether a gated module is locked for this user.
+ * Page-level nav filter (module_assignments + page_grants on the user).
+ *
+ * A link is shown only if the user may open its page: its module is granted AND the page
+ * itself is in page_grants. A module assignment alone shows no page. Same rule as the PAGE
+ * GATE in middleware/permission.ts, so the sidebar never offers a link the route guard would
+ * bounce. Admins and SuperAdmins see every page.
+ */
+const canSeePage = (to: string) => canViewPage(to)
+
+// Routed children of the two expandable module groups. "Soon" placeholders have no route and
+// are not page-gated.
+const uoPages = computed(() =>
+  [
+    { title: 'BAR', icon: 'mdi-chart-bar', to: '/university-operations' },
+    { title: 'UPR', icon: 'mdi-file-document', to: '/university-operations/upr' },
+  ].filter(p => canSeePage(p.to)),
+)
+const coiPages = computed(() =>
+  [
+    { title: 'Infrastructure Projects', icon: 'mdi-office-building-outline', to: '/coi' },
+  ].filter(p => canSeePage(p.to)),
+)
+
+/**
+ * Every system module's routed pages, keyed by the sidebar's module key. Mirrors the
+ * page_modules catalogue (system module code -> page code -> route):
+ *   operations      operations_bar, operations_upr
+ *   construction    construction_infrastructure_projects
+ *   repair          repair_projects
+ *   gad             gad_parity
+ *   reviews         reviews_pending_reviews
+ *   activity        activity_logs
+ *   website         website_homepage
+ *   reference_data  reference_data_contractors, reference_data_funding_sources
+ *   user_management user_management_users, _access_requests, _password_resets, _identity_review
+ * Used to tell whether an assigned module has any page granted (hasNoPages).
+ */
+const MODULE_PAGE_ROUTES: Record<string, string[]> = {
+  university_operations: ['/university-operations', '/university-operations/upr'],
+  coi: ['/coi'],
+  repairs: ['/repairs'],
+  gad: ['/gad'],
+  reviews: ['/admin/pending-reviews'],
+  activity: ['/coi/activity-logs'],
+  homepage: ['/admin/homepage-management'],
+  reference_data: ['/contractors', '/funding-sources'],
+  users: ['/users', '/admin/access-requests', '/admin/password-resets', '/admin/identity-review'],
+}
+
+/**
+ * Whether a module is locked for this user: it is not in module_assignments.
  *
  * Locked entries stay visible on purpose: hiding them leaves a user wondering where a module
  * went, whereas a padlock says the module exists and access can be requested. The route guard
@@ -16,6 +66,22 @@ const { canAccessAdmin, canManageUsers, canAccessModule, canViewModule, currentR
 function isModuleLocked(moduleKey: string): boolean {
   return !canViewModule(moduleKey)
 }
+
+function lockTooltip(_moduleKey: string): string {
+  return 'Module not assigned to you — click to request access'
+}
+
+/**
+ * An assigned module none of whose pages is in page_grants. It is NOT locked: it stays in the
+ * sidebar as usual, but has nothing to open, so it only shows NO_PAGES_TOOLTIP.
+ */
+function hasNoPages(moduleKey: string): boolean {
+  if (isModuleLocked(moduleKey)) return false
+  const routes = MODULE_PAGE_ROUTES[moduleKey]
+  return !!routes && !routes.some(canSeePage)
+}
+
+const NO_PAGES_TOOLTIP = 'No page granted to view in this module'
 
 /** Request Access, pre-aimed at the module whose padlock was clicked. */
 function lockedTo(moduleKey: string) {
@@ -126,6 +192,8 @@ const mainModules = computed(() => {
   return allModules.filter(m => {
     // Dashboard always visible
     if (m.key === 'dashboard') return true
+    // Locked modules stay listed (padlock); assigned modules with no granted page stay listed
+    // too, without a link (hasNoPages).
     // QA-B: GAD uses canAccessModule (contractors excluded via CONTRACTOR_ALLOWED_MODULES)
     if (m.key === 'gad') return canAccessModule('gad')
     // Check module access
@@ -140,7 +208,8 @@ const referenceData = computed(() => {
     { title: 'Funding Sources', icon: 'mdi-cash-multiple', to: '/funding-sources', key: 'funding_sources' },
   ]
 
-  return allReferenceData.filter(m => canAccessModule(m.key))
+  // Admins by role, or anyone granted the page (reference_data in page_grants).
+  return allReferenceData.filter(m => (canAccessModule(m.key) && canSeePage(m.to)) || isPageGranted(m.to))
 })
 
 // Check if any reference data modules are accessible
@@ -150,32 +219,40 @@ const hasReferenceDataAccess = computed(() => referenceData.value.length > 0)
 // Children: Users, Access Requests (badged), Identity Review, Password Resets.
 interface NavChild { title: string; icon: string; to: string; badge?: number }
 const userManagementItems = computed<NavChild[]>(() => {
-  if (!canManageUsers.value) return []
-  return [
+  const items: NavChild[] = [
     { title: 'Users', icon: 'mdi-account-group', to: '/users' },
     { title: 'Access Requests', icon: 'mdi-account-key-outline', to: '/admin/access-requests', badge: pendingAccessCount.value || undefined },
     { title: 'Password Resets', icon: 'mdi-lock-reset', to: '/admin/password-resets' },
     { title: 'Identity Review', icon: 'mdi-account-multiple-check-outline', to: '/admin/identity-review' },
   ]
+  // The 'users' grant by role, or each page granted on its own (user_management in page_grants).
+  return items.filter(i => (canManageUsers.value && canSeePage(i.to)) || isPageGranted(i.to))
 })
 const hasUserManagementAccess = computed(() => userManagementItems.value.length > 0)
+// Access Control: Admin and SuperAdmin by role alone — no module or page grant opens it.
+const canSeeAccessControl = computed(() => isAdmin.value || isSuperAdmin.value)
+const hasSystemAdministration = computed(() => hasUserManagementAccess.value || canSeeAccessControl.value)
 
 // Administration — operational items (daily workflows), outside the User Management group.
 const operationsItems = computed(() => {
   const items: Array<{ title: string; icon: string; to: string }> = []
   // PHASE BBCH (Track 1): Pending Reviews is visible to anyone with approval authority (module
   // level Approver/Manager included), not just system admins. Activity Logs stays admin-only.
-  if (canReviewAny.value) {
+  // Each also opens to a non-admin granted the page (reviews / activity in page_grants).
+  if ((canReviewAny.value && canSeePage('/admin/pending-reviews')) || isPageGranted('/admin/pending-reviews')) {
     items.push({ title: 'Pending Reviews', icon: 'mdi-clipboard-check-outline', to: '/admin/pending-reviews' })
   }
-  if (canAccessAdmin.value) {
+  if ((canAccessAdmin.value && canSeePage('/coi/activity-logs')) || isPageGranted('/coi/activity-logs')) {
     items.push({ title: 'Activity Logs', icon: 'mdi-history', to: '/coi/activity-logs' })
   }
   // T-HOME-CMS-3 (TH3-6): Homepage Management moved into its own "Public
   // Website" v-list-group (below) — no longer a flat operationsItems entry.
   return items
 })
-const hasPublicWebsiteAccess = computed(() => canAccessModule('homepage'))
+// Public Website group: shown when the module is granted (module_assignments, or the legacy
+// 'homepage' override); the Homepage link inside needs its page grant.
+const hasPublicWebsiteAccess = computed(() => canViewModule('homepage'))
+const canSeeHomepage = computed(() => canSeePage('/admin/homepage-management'))
 const hasOperationsAccess = computed(() => operationsItems.value.length > 0)
 
 async function handleLogout() {
@@ -336,27 +413,27 @@ async function handleLogout() {
             <v-chip size="x-small" variant="tonal" color="grey" class="ml-2">Locked</v-chip>
           </template>
           <v-tooltip activator="parent" location="end">
-            No access level granted — click to request access
+            {{ lockTooltip('university_operations') }}
           </v-tooltip>
         </v-list-item>
 
         <!-- T-NAV: University Operations — expandable group (same v-list-group pattern as User Management) -->
+        <!-- Children filtered by page grants. With none granted the group still shows (not
+             locked), with a tooltip saying so. -->
         <v-list-group v-else-if="canAccessModule('university_operations')" v-model="uoOpen" value="universityOps">
           <template #activator="{ props }">
-            <v-list-item v-bind="props" prepend-icon="mdi-school" title="University Operations" color="primary" rounded="lg" class="mb-1" />
+            <v-list-item v-bind="props" prepend-icon="mdi-school" title="University Operations" color="primary" rounded="lg" class="mb-1">
+              <v-tooltip v-if="hasNoPages('university_operations')" activator="parent" location="end">
+                {{ NO_PAGES_TOOLTIP }}
+              </v-tooltip>
+            </v-list-item>
           </template>
           <v-list-item
-            to="/university-operations"
-            prepend-icon="mdi-chart-bar"
-            title="BAR"
-            color="primary"
-            rounded="lg"
-            class="mb-1 nav-child-item"
-          />
-          <v-list-item
-            to="/university-operations/upr"
-            prepend-icon="mdi-file-document"
-            title="UPR"
+            v-for="page in uoPages"
+            :key="page.to"
+            :to="page.to"
+            :prepend-icon="page.icon"
+            :title="page.title"
             color="primary"
             rounded="lg"
             class="mb-1 nav-child-item"
@@ -402,19 +479,27 @@ async function handleLogout() {
             <v-chip size="x-small" variant="tonal" color="grey" class="ml-2">Locked</v-chip>
           </template>
           <v-tooltip activator="parent" location="end">
-            No access level granted — click to request access
+            {{ lockTooltip('coi') }}
           </v-tooltip>
         </v-list-item>
 
         <!-- T-NAV: Infrastructure Projects (COI) — expandable group (same v-list-group pattern as User Management) -->
+        <!-- Children filtered by page grants. With none granted the group still shows (not
+             locked), with a tooltip saying so. -->
         <v-list-group v-else-if="canAccessModule('coi')" v-model="coiOpen" value="infraProjects">
           <template #activator="{ props }">
-            <v-list-item v-bind="props" prepend-icon="mdi-office-building" title="Infrastructure Projects" color="primary" rounded="lg" class="mb-1" />
+            <v-list-item v-bind="props" prepend-icon="mdi-office-building" title="Infrastructure Projects" color="primary" rounded="lg" class="mb-1">
+              <v-tooltip v-if="hasNoPages('coi')" activator="parent" location="end">
+                {{ NO_PAGES_TOOLTIP }}
+              </v-tooltip>
+            </v-list-item>
           </template>
           <v-list-item
-            to="/coi"
-            prepend-icon="mdi-office-building-outline"
-            title="Infrastructure Projects"
+            v-for="page in coiPages"
+            :key="page.to"
+            :to="page.to"
+            :prepend-icon="page.icon"
+            :title="page.title"
             color="primary"
             rounded="lg"
             class="mb-1 nav-child-item"
@@ -451,7 +536,7 @@ async function handleLogout() {
         <v-list-item
           v-for="item in mainModules.filter(m => m.key !== 'dashboard')"
           :key="item.to"
-          :to="isModuleLocked(item.key) ? lockedTo(item.key) : item.to"
+          :to="isModuleLocked(item.key) ? lockedTo(item.key) : hasNoPages(item.key) ? undefined : item.to"
           :prepend-icon="item.icon"
           :append-icon="isModuleLocked(item.key) ? 'mdi-lock-outline' : undefined"
           color="primary"
@@ -483,7 +568,10 @@ async function handleLogout() {
             </v-chip>
           </template>
           <v-tooltip v-if="isModuleLocked(item.key)" activator="parent" location="end">
-            No access level granted — click to request access
+            {{ lockTooltip(item.key) }}
+          </v-tooltip>
+          <v-tooltip v-else-if="hasNoPages(item.key)" activator="parent" location="end">
+            {{ NO_PAGES_TOOLTIP }}
           </v-tooltip>
         </v-list-item>
       </v-list>
@@ -513,9 +601,14 @@ async function handleLogout() {
                restructuring later. -->
           <v-list-group v-if="hasPublicWebsiteAccess" v-model="publicWebsiteOpen" value="publicWebsite">
             <template #activator="{ props }">
-              <v-list-item v-bind="props" prepend-icon="mdi-web" title="Public Website" color="primary" rounded="lg" class="mb-1" />
+              <v-list-item v-bind="props" prepend-icon="mdi-web" title="Public Website" color="primary" rounded="lg" class="mb-1">
+                <v-tooltip v-if="hasNoPages('homepage')" activator="parent" location="end">
+                  {{ NO_PAGES_TOOLTIP }}
+                </v-tooltip>
+              </v-list-item>
             </template>
             <v-list-item
+              v-if="canSeeHomepage"
               to="/admin/homepage-management"
               prepend-icon="mdi-home-outline"
               title="Homepage"
@@ -542,11 +635,20 @@ async function handleLogout() {
       </template>
 
       <!-- B. System Administration (SuperAdmin, or Admin with explicit Users access) -->
-      <template v-if="hasUserManagementAccess">
+      <template v-if="hasSystemAdministration">
         <v-divider class="my-2" />
         <v-list nav density="comfortable">
           <v-list-subheader>SYSTEM ADMINISTRATION</v-list-subheader>
-          <v-list-group v-model="userMgmtOpen" value="userMgmt">
+          <v-list-item
+            v-if="canSeeAccessControl"
+            to="/admin/access-control"
+            prepend-icon="mdi-shield-key"
+            title="Access Control"
+            color="primary"
+            rounded="lg"
+            class="mb-1"
+          />
+          <v-list-group v-if="hasUserManagementAccess" v-model="userMgmtOpen" value="userMgmt">
             <template #activator="{ props }">
               <v-list-item
                 v-bind="props"

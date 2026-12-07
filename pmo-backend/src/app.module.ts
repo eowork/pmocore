@@ -32,7 +32,9 @@ import { ContractorAuthModule } from './contractor-auth/contractor-auth.module';
 import { AccessRequestsModule } from './access-requests/access-requests.module';
 import { HomepageModule } from './homepage/homepage.module';
 import { JwtAuthGuard } from './auth/guards';
+import { PageGrantGuard } from './access-control/page-grant';
 import { MeReportModule } from './upr-report/me-report.module';
+import { AccessControlModule } from './access-control/access-control.module';
 
 @Module({
   imports: [
@@ -109,6 +111,7 @@ import { MeReportModule } from './upr-report/me-report.module';
     // CMS-backed public homepage content (T-HOME-CMS)
     HomepageModule,
     MeReportModule,
+    AccessControlModule,
   ],
   controllers: [AppController],
   providers: [
@@ -117,6 +120,12 @@ import { MeReportModule } from './upr-report/me-report.module';
     {
       provide: APP_GUARD,
       useClass: JwtAuthGuard,
+    },
+    // Page grants (user_page_assignments) on @RequirePage endpoints. After JwtAuthGuard so
+    // request.user is set.
+    {
+      provide: APP_GUARD,
+      useClass: PageGrantGuard,
     },
     // Global throttler guard
     {

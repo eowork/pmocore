@@ -53,11 +53,12 @@ const TAB_ACTION_MATRIX: Record<string, Partial<Record<TabAction, string[]>>> = 
 
 export function useCoiAccess(project: Ref<UIProjectDetail | null>) {
   const authStore = useAuthStore()
-  const { isAdmin, moduleLevels, canAdd, canApprove } = usePermissions()
+  const { isAdmin, isStaff, canAdd, canApprove } = usePermissions()
 
-  // PHASE BBBF (Track 2): the user's COI access level (institutional users with COI view access but
-  // no explicit grant default to Viewer — view-only Overview).
-  const coiLevel = computed(() => moduleLevels.value['coi'] || 'Viewer')
+  // The user's COI access level. Module levels are no longer sent with the user, so it follows
+  // the role, like canAdd/canEdit: Admin = Manager, Staff = Contributor, anyone else = Viewer
+  // (view-only Overview).
+  const coiLevel = computed(() => (isAdmin.value ? 'Manager' : isStaff.value ? 'Contributor' : 'Viewer'))
   // VG-A: session-loaded permission map (stateless at render time)
   const permStore = useProjectPermissionsStore()
 

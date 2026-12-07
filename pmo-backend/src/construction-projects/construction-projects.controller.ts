@@ -37,9 +37,11 @@ import { JwtAuthGuard, RolesGuard, ModuleAccessGuard } from '../auth/guards';
 import { UploadProgressService } from '../uploads/upload-progress.service';
 import { Roles, CurrentUser, RequireModule } from '../auth/decorators';
 import { JwtPayload } from '../common/interfaces';
+import { PAGE, RequirePage, SkipPageGrant } from '../access-control/page-grant';
 
 @ApiTags('Construction Projects')
 @ApiBearerAuth('JWT-auth')
+@RequirePage(PAGE.INFRASTRUCTURE_PROJECTS)
 @Controller('construction-projects')
 // PHASE BBBA (BBBA-1c): default-DENY module access. Public surface lives in the
 // separate PublicConstructionController, so gating the whole class is safe.
@@ -66,6 +68,7 @@ export class ConstructionProjectsController {
     return this.service.findAll(query, user);
   }
 
+  @SkipPageGrant()
   @Get('analytics/summary')
   @Roles() // PHASE BBBE (Track 1): read open to any authenticated user (visibility layer)
   @ApiOperation({
@@ -76,6 +79,7 @@ export class ConstructionProjectsController {
     return this.service.getAnalyticsSummary();
   }
 
+  @SkipPageGrant()
   @Get('analytics/financial-summary')
   @Roles() // PHASE BBBE (Track 1): read open to any authenticated user (visibility layer)
   @ApiOperation({
@@ -86,6 +90,7 @@ export class ConstructionProjectsController {
     return this.service.getFinancialSummary();
   }
 
+  @RequirePage(PAGE.INFRASTRUCTURE_PROJECTS, PAGE.PENDING_REVIEWS)
   @Get('pending-review')
   @Roles()
   @ApiOperation({ summary: 'List drafts pending review (Admin only)' })
@@ -93,6 +98,7 @@ export class ConstructionProjectsController {
     return this.service.findPendingReview(user);
   }
 
+  @SkipPageGrant()
   @Get('my-drafts')
   @Roles('Admin', 'Staff')
   @ApiOperation({ summary: 'List current user drafts' })

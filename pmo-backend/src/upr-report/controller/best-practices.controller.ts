@@ -37,9 +37,11 @@ import {
   ReorderBestPracticesDto,
   UpdateBestPracticeDto,
 } from '../dto';
+import { PAGE, RequirePage } from '../../access-control/page-grant';
 
 @ApiTags('M&E Best Practices')
 @ApiBearerAuth('JWT-auth')
+@RequirePage(PAGE.UPR)
 @Controller('upr/best-practices')
 // JwtAuthGuard is global (app.module); RolesGuard enforces @Roles on each route.
 @UseGuards(RolesGuard)
