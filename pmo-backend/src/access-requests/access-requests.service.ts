@@ -6,12 +6,20 @@ import {
   Logger,
 } from '@nestjs/common';
 import { EntityManager } from '@mikro-orm/core';
-import { AccessRequest, User } from '../database/entities';
+import {
+  AccessRequest,
+  PageModule,
+  SystemModule,
+  User,
+  UserModuleAssignment,
+  UserPageAssignment,
+} from '../database/entities';
 import { UsersService } from '../users/users.service';
 import { SetPermissionOverrideDto } from '../users/dto';
 import { CreateAccessRequestDto, DecideAccessRequestDto } from './dto';
 import { JwtPayload } from '../common/interfaces';
-import { ModuleType } from '../common/enums';
+import { ACCESS_REQUEST_MODULE_VALUES, ModuleType } from '../common/enums';
+import { legacyModuleForSystemCode } from '../common/utils/legacy-module-type';
 import { ActivityLogService } from '../activity-logs/activity-log.service';
 import { ActivityAction } from '../activity-logs/activity-log.entity';
 
@@ -48,8 +56,17 @@ const ALL_PILLAR_TYPES = [
   'TECHNICAL_ADVISORY',
 ];
 
+// System modules users may request pages of themselves. The administrative modules are
+// granted explicitly by an admin (user module and page assignments).
+const SELF_REQUESTABLE_MODULES = ['operations', 'construction'];
+
 /**
  * PHASE BBBA (BBBA-3c) — self-service access requests.
+ *
+ * Page requests (requested_pages set) name a system module and some of its pages. Approving
+ * one assigns the user the module and grants the approved pages (granted_pages); revoking
+ * removes exactly those page grants. Legacy level requests (requested_level set) keep the
+ * permission-override flow below.
  * Approval lifts default-DENY by writing a `user_permission_overrides` grant via UsersService.
  */
 @Injectable()
@@ -63,6 +80,27 @@ export class AccessRequestsService {
   ) {}
 
   async create(userId: string, dto: CreateAccessRequestDto) {
+    const requestedPages = dto.requested_pages ?? [];
+    if (requestedPages.length > 0) {
+      if (dto.requested_level) {
+        throw new BadRequestException(
+          'requested_level does not apply to page requests.',
+        );
+      }
+      await this.assertRequestablePages(dto.requested_module, requestedPages);
+    } else {
+      if (!ACCESS_REQUEST_MODULE_VALUES.includes(dto.requested_module)) {
+        throw new BadRequestException(
+          'Choose at least one page of the module (requested_pages).',
+        );
+      }
+      if (!dto.requested_level) {
+        throw new BadRequestException(
+          'requested_level is required for this module.',
+        );
+      }
+    }
+
     const existing = await this.em.findOne(AccessRequest, {
       userId,
       requestedModule: dto.requested_module,
@@ -77,20 +115,23 @@ export class AccessRequestsService {
     const entity = this.em.create(AccessRequest, {
       userId,
       requestedModule: dto.requested_module,
-      requestedLevel: dto.requested_level,
+      requestedPages,
+      requestedLevel: requestedPages.length > 0 ? null : dto.requested_level,
       justification: dto.justification ?? undefined,
       status: 'PENDING',
     });
     await this.em.persistAndFlush(entity);
     this.logger.log(
-      `ACCESS_REQUEST_CREATED: user=${userId}, module=${dto.requested_module}, level=${dto.requested_level}`,
+      `ACCESS_REQUEST_CREATED: user=${userId}, module=${dto.requested_module}, ${requestedPages.length > 0 ? `pages=${requestedPages.join(',')}` : `level=${dto.requested_level}`}`,
     );
     void this.activityLog.logAction(
       await this.actorFor(userId),
       ActivityAction.ACCESS_REQUEST,
       'access_request',
       entity.id,
-      { module: dto.requested_module, level: dto.requested_level },
+      requestedPages.length > 0
+        ? { module: dto.requested_module, pages: requestedPages }
+        : { module: dto.requested_module, level: dto.requested_level },
     );
     return this.toDto(entity);
   }
@@ -130,6 +171,7 @@ export class AccessRequestsService {
         [
           r.requested_module,
           r.requested_level,
+          ...(r.requested_pages ?? []),
           r.status,
           r.user?.email,
           `${r.user?.first_name ?? ''} ${r.user?.last_name ?? ''}`,
@@ -142,6 +184,7 @@ export class AccessRequestsService {
   }
 
   // PHASE BBBF (Track 4): bulk approve/deny (skips non-pending; atomic per row, audited via decide()).
+  // No granted_pages is passed, so approving a page request grants every requested page.
   async bulkDecide(
     ids: string[],
     dto: {
@@ -222,8 +265,19 @@ export class AccessRequestsService {
     if (req.status !== 'PENDING') {
       throw new BadRequestException('This request has already been decided.');
     }
+    const isPageRequest = req.requestedPages.length > 0;
+    if (dto.granted_pages && (dto.decision !== 'APPROVE' || !isPageRequest)) {
+      throw new BadRequestException(
+        'granted_pages applies only when approving a page request.',
+      );
+    }
 
-    if (dto.decision === 'APPROVE') {
+    if (dto.decision === 'APPROVE' && isPageRequest) {
+      const granted = this.resolveGrantedPages(req, dto.granted_pages);
+      await this.grantPages(req, granted, admin.sub);
+      req.status = 'APPROVED';
+      req.grantedPages = granted;
+    } else if (dto.decision === 'APPROVE') {
       // Lift default-DENY for the module AND set the per-module CRUD level (BBBC Track 8a).
       const level = dto.granted_level ?? req.requestedLevel;
       const grantDto = {
@@ -293,7 +347,7 @@ export class AccessRequestsService {
       }
 
       req.status = 'APPROVED';
-      req.grantedLevel = level;
+      req.grantedLevel = level ?? undefined;
     } else {
       req.status = 'DENIED';
     }
@@ -315,7 +369,9 @@ export class AccessRequestsService {
       {
         target_user: req.userId,
         module: req.requestedModule,
-        granted_level: req.grantedLevel,
+        ...(isPageRequest
+          ? { granted_pages: req.grantedPages ?? [] }
+          : { granted_level: req.grantedLevel }),
       },
     );
     return this.toDto(req);
@@ -330,6 +386,11 @@ export class AccessRequestsService {
     }
     if (req.status !== 'APPROVED') {
       throw new BadRequestException('Only approved requests can be revoked.');
+    }
+
+    if (req.requestedPages.length > 0) {
+      await this.revokePages(req);
+      return this.finishRevoke(req, admin, note);
     }
 
     // Remove the granting override (the source of access). Tolerate an already-removed
@@ -426,6 +487,14 @@ export class AccessRequestsService {
       }
     }
 
+    return this.finishRevoke(req, admin, note);
+  }
+
+  private async finishRevoke(
+    req: AccessRequest,
+    admin: JwtPayload,
+    note?: string,
+  ) {
     req.status = 'REVOKED';
     req.decisionNote = note ?? req.decisionNote ?? undefined;
     req.decidedBy = admin.sub;
@@ -433,14 +502,18 @@ export class AccessRequestsService {
     await this.em.flush();
 
     this.logger.log(
-      `ACCESS_REQUEST_REVOKED: id=${id}, module=${req.requestedModule}, by=${admin.sub}`,
+      `ACCESS_REQUEST_REVOKED: id=${req.id}, module=${req.requestedModule}, by=${admin.sub}`,
     );
     void this.activityLog.logAction(
       admin,
       ActivityAction.ACCESS_REVOKED,
       'access_request',
       req.id,
-      { target_user: req.userId, module: req.requestedModule },
+      {
+        target_user: req.userId,
+        module: req.requestedModule,
+        ...(req.grantedPages && { revoked_pages: req.grantedPages }),
+      },
     );
     return this.toDto(req);
   }
@@ -462,6 +535,7 @@ export class AccessRequestsService {
       );
     }
     req.status = 'PENDING';
+    req.grantedPages = null;
     req.decisionNote = undefined;
     req.decidedBy = undefined;
     req.decidedAt = undefined;
@@ -497,7 +571,9 @@ export class AccessRequestsService {
       ActivityAction.ACCESS_CANCELLED,
       'access_request',
       req.id,
-      { module: req.requestedModule, level: req.requestedLevel },
+      req.requestedPages.length > 0
+        ? { module: req.requestedModule, pages: req.requestedPages }
+        : { module: req.requestedModule, level: req.requestedLevel },
     );
     return this.toDto(req);
   }
@@ -527,6 +603,167 @@ export class AccessRequestsService {
     return this.toDto(req);
   }
 
+  // --- Page requests ---
+
+  /**
+   * 400 unless the module is an active, self-requestable system module and every page is
+   * one of its active pages.
+   */
+  private async assertRequestablePages(
+    moduleCode: string,
+    pageCodes: string[],
+  ): Promise<void> {
+    if (!SELF_REQUESTABLE_MODULES.includes(moduleCode)) {
+      throw new BadRequestException(
+        `Pages of module "${moduleCode}" cannot be requested; ask an administrator.`,
+      );
+    }
+    await this.loadActivePages(moduleCode, pageCodes);
+  }
+
+  /** The active module and its active pages with these codes; 400 if any is missing. */
+  private async loadActivePages(
+    moduleCode: string,
+    pageCodes: string[],
+  ): Promise<{ module: SystemModule; pages: PageModule[] }> {
+    const module = await this.em.findOne(SystemModule, {
+      code: moduleCode,
+      is_active: true,
+    });
+    if (!module) {
+      throw new BadRequestException(
+        `Module "${moduleCode}" does not exist or is inactive.`,
+      );
+    }
+    const pages = await this.em.find(PageModule, {
+      code: { $in: pageCodes },
+      module: module.id,
+      is_active: true,
+    });
+    const found = new Set(pages.map((p) => p.code));
+    const missing = pageCodes.filter((c) => !found.has(c));
+    if (missing.length > 0) {
+      throw new BadRequestException(
+        `Not active pages of module "${moduleCode}": ${missing.join(', ')}`,
+      );
+    }
+    return { module, pages };
+  }
+
+  /** granted_pages if given (a non-empty part of requested_pages), else every requested page. */
+  private resolveGrantedPages(
+    req: AccessRequest,
+    grantedPages: string[] | undefined,
+  ): string[] {
+    if (grantedPages === undefined) return [...req.requestedPages];
+    const requested = new Set(req.requestedPages);
+    const granted = [
+      ...new Set(grantedPages.map((c) => c.trim().toLowerCase())),
+    ];
+    const extra = granted.filter((c) => !requested.has(c));
+    if (granted.length === 0 || extra.length > 0) {
+      throw new BadRequestException(
+        extra.length > 0
+          ? `granted_pages must be requested pages; not requested: ${extra.join(', ')}`
+          : 'granted_pages must name at least one requested page.',
+      );
+    }
+    return granted;
+  }
+
+  /**
+   * Assigns the user the request's module (reusing an existing assignment) and grants the
+   * pages they do not have yet. Persisted with the request's own flush, so it all commits
+   * together. Note that page grants narrow a module: a user who held the module with no
+   * page grants is limited to the granted pages from now on.
+   */
+  private async grantPages(
+    req: AccessRequest,
+    pageCodes: string[],
+    adminId: string,
+  ): Promise<void> {
+    const { module, pages } = await this.loadActivePages(
+      req.requestedModule,
+      pageCodes,
+    );
+
+    let assignment = await this.em.findOne(
+      UserModuleAssignment,
+      { userId: req.userId, system_module: module.id },
+      { orderBy: { assignedAt: 'ASC' } },
+    );
+    const existing = new Set<string>();
+    if (assignment) {
+      const grants = await this.em.find(UserPageAssignment, {
+        user_module_assignment: assignment.id,
+        page_module: { $in: pages.map((p) => p.id) },
+      });
+      for (const g of grants) existing.add(g.page_module.id);
+    } else {
+      assignment = this.em.create(UserModuleAssignment, {
+        userId: req.userId,
+        system_module: module,
+        module: legacyModuleForSystemCode(module.code),
+        assignedBy: adminId,
+      });
+    }
+
+    for (const page of pages) {
+      if (existing.has(page.id)) continue;
+      this.em.create(UserPageAssignment, {
+        user_module_assignment: assignment,
+        page_module: page,
+        assigned_by: this.em.getReference(User, adminId),
+      });
+    }
+  }
+
+  /**
+   * Removes the page grants listed in granted_pages from the user's assignments to the
+   * request's module; other grants stay. An assignment left with no page grants is removed
+   * as well: with none, page checks no longer restrict the user, so keeping it would widen
+   * their access to the whole module instead of taking it away. Persisted with the
+   * request's own flush.
+   */
+  private async revokePages(req: AccessRequest): Promise<void> {
+    const pageCodes = req.grantedPages ?? [];
+    if (pageCodes.length === 0) return;
+
+    const module = await this.em.findOne(SystemModule, {
+      code: req.requestedModule,
+    });
+    if (!module) return;
+    const assignments = await this.em.find(UserModuleAssignment, {
+      userId: req.userId,
+      system_module: module.id,
+    });
+    if (assignments.length === 0) return;
+
+    const assignmentIds = assignments.map((a) => a.id);
+    const grants = await this.em.find(
+      UserPageAssignment,
+      { user_module_assignment: { $in: assignmentIds } },
+      { populate: ['page_module'] },
+    );
+    const revoked = new Set(pageCodes);
+    const kept = new Set<string>();
+    for (const grant of grants) {
+      if (revoked.has(grant.page_module.code)) {
+        this.em.remove(grant);
+      } else {
+        kept.add(grant.user_module_assignment.id);
+      }
+    }
+    for (const assignment of assignments) {
+      const hadGrants = grants.some(
+        (g) => g.user_module_assignment.id === assignment.id,
+      );
+      if (hadGrants && !kept.has(assignment.id)) {
+        this.em.remove(assignment);
+      }
+    }
+  }
+
   // PHASE BBCH (Track 3, R-374): build a real actor payload for self-service actions so audit
   // rows carry the requester's email/name (logAction uses user.email), not a blank string.
   private async actorFor(userId: string): Promise<JwtPayload> {
@@ -544,9 +781,11 @@ export class AccessRequestsService {
       id: r.id,
       user_id: r.userId,
       requested_module: r.requestedModule,
-      requested_level: r.requestedLevel,
+      requested_pages: r.requestedPages ?? [],
+      requested_level: r.requestedLevel ?? null,
       justification: r.justification ?? null,
       status: r.status,
+      granted_pages: r.grantedPages ?? null,
       granted_level: r.grantedLevel ?? null,
       decision_note: r.decisionNote ?? null,
       decided_by: r.decidedBy ?? null,

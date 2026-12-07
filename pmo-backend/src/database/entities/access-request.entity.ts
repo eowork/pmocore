@@ -1,4 +1,10 @@
-import { Entity, PrimaryKey, Property, Index } from '@mikro-orm/core';
+import {
+  ArrayType,
+  Entity,
+  PrimaryKey,
+  Property,
+  Index,
+} from '@mikro-orm/core';
 
 /**
  * PHASE BBBA (BBBA-3a) — self-service access requests.
@@ -19,13 +25,19 @@ export class AccessRequest {
   @Property({ columnType: 'uuid' })
   userId!: string;
 
-  // 'coi' | 'repairs' | 'university_operations'
+  // Page requests: a system_modules.code ('operations', 'construction').
+  // Legacy level requests: 'coi' | 'repairs' | 'university_operations'.
   @Property({ length: 50 })
   requestedModule!: string;
 
-  // 'Viewer' | 'Contributor' | 'Approver' | 'Manager'
-  @Property({ length: 30 })
-  requestedLevel!: string;
+  // page_modules.code values asked for, all in requestedModule. Empty on legacy requests.
+  @Property({ type: ArrayType, defaultRaw: `'{}'` })
+  requestedPages: string[] = [];
+
+  // Legacy level requests only: 'Viewer' | 'Contributor' | 'Approver' | 'Manager'.
+  // Null on page requests.
+  @Property({ length: 30, nullable: true })
+  requestedLevel?: string | null;
 
   @Property({ nullable: true, columnType: 'text' })
   justification?: string;
@@ -36,6 +48,11 @@ export class AccessRequest {
 
   @Property({ nullable: true, length: 30 })
   grantedLevel?: string;
+
+  // Pages granted on approval: requestedPages or a non-empty part of it. Null until a page
+  // request is approved, and on legacy requests. Revoking removes exactly these grants.
+  @Property({ type: ArrayType, nullable: true })
+  grantedPages?: string[] | null;
 
   @Property({ nullable: true, columnType: 'text' })
   decisionNote?: string;

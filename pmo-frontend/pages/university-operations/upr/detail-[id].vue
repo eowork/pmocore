@@ -150,18 +150,7 @@ async function onHeaderSaved(updated: UprReport) {
   }
 }
 
-const downloading = ref(false)
-async function downloadPdf() {
-  if (!report.value) return
-  downloading.value = true
-  try {
-    await upr.downloadPdf(report.value)
-  } catch (err: any) {
-    toast.error(err?.message || 'Failed to generate PDF')
-  } finally {
-    downloading.value = false
-  }
-}
+const pdfPreview = ref(false)
 
 const deleteDialog = ref(false)
 const deleting = ref(false)
@@ -213,10 +202,9 @@ onMounted(() => {
           variant="outlined"
           color="primary"
           prepend-icon="mdi-file-pdf-box"
-          :loading="downloading"
-          @click="downloadPdf"
+          @click="pdfPreview = true"
         >
-          Download PDF
+          Preview PDF
         </v-btn>
         <v-btn v-if="editable" color="primary" variant="outlined" prepend-icon="mdi-pencil" @click="editDialog = true">
           Edit Details
@@ -547,6 +535,9 @@ onMounted(() => {
       @done="onStatusChanged"
       @conflict="onStatusConflict"
     />
+
+    <!-- PDF preview, with download -->
+    <UprPdfPreviewDialog v-model="pdfPreview" :report="report" />
 
     <!-- Edit header -->
     <UprReportFormDialog

@@ -1,4 +1,7 @@
 import {
+  ArrayMinSize,
+  ArrayUnique,
+  IsArray,
   IsIn,
   IsNotEmpty,
   IsOptional,
@@ -23,6 +26,20 @@ export class DecideAccessRequestDto {
   @IsOptional()
   @IsIn(ACCESS_LEVEL_VALUES)
   granted_level?: string;
+
+  @ApiProperty({
+    required: false,
+    type: [String],
+    example: ['operations_upr'],
+    description:
+      'Page requests, APPROVE only: the pages to grant, a non-empty part of requested_pages. Defaults to every requested page.',
+  })
+  @IsOptional()
+  @IsArray()
+  @ArrayMinSize(1)
+  @ArrayUnique()
+  @IsString({ each: true })
+  granted_pages?: string[];
 
   @ApiProperty({
     required: false,
