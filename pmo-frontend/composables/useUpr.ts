@@ -166,6 +166,8 @@ function qs(params: Record<string, unknown>): string {
 export function useUpr() {
   const api = useApi()
   const authStore = useAuthStore()
+  // What the user may do on the UPR page comes from page_permission_grants.operations_upr.
+  const perms = usePermissions()
 
   // ── Report header ────────────────────────────────────────────────
   const listReports = (query: UprReportQuery = {}) =>
@@ -197,13 +199,23 @@ export function useUpr() {
       `UPR-${report.office_name.replace(/\s+/g, '_')}-FY${report.fiscal_year}-Q${report.quarter}.pdf`,
     )
 
-  function canEditReport(report: UprReport | null | undefined): boolean {
+  /** The user's own report, still in an editable status (DRAFT/RETURNED). */
+  function isOwnOpenReport(report: UprReport | null | undefined): boolean {
     if (!report) return false
     return (
       UPR_EDITABLE_STATUSES.includes(report.status) &&
       report.created_by?.id === authStore.user?.id
     )
   }
+
+  /** Create a report: the 'upr.create' page permission. */
+  const canCreateReport = () => perms.canAdd('upr')
+  /** Edit: own open report plus the 'upr.edit' page permission. */
+  const canEditReport = (report: UprReport | null | undefined) => isOwnOpenReport(report) && perms.canEdit('upr')
+  /** Delete: own open report plus the 'upr.delete' page permission. */
+  const canDeleteReport = (report: UprReport | null | undefined) => isOwnOpenReport(report) && perms.canDelete('upr')
+  /** Download the PDF: the 'upr.export' page permission. */
+  const canExportReport = () => perms.canExport('upr')
 
   // ── Review workflow ──────────────────────────────────────────────
   // POST bodies: { remarks? } for submit/start-review/approve; return requires remarks.
@@ -230,7 +242,7 @@ export function useUpr() {
   /** The action this user may take on the report right now, per the workflow table. */
   function availableActions(report: UprReport | null | undefined): UprStatusAction[] {
     if (!report) return []
-    if (canEditReport(report)) return ['submit']
+    if (isOwnOpenReport(report)) return perms.canSubmit('upr') ? ['submit'] : []
     if (!isReviewerOf(report)) return []
     if (report.status === 'SUBMITTED') return ['start-review']
     if (report.status === 'UNDER_REVIEW') return ['approve', 'return']
@@ -263,7 +275,10 @@ export function useUpr() {
     updateReport,
     deleteReport,
     downloadPdf,
+    canCreateReport,
     canEditReport,
+    canDeleteReport,
+    canExportReport,
     changeStatus,
     getHistory,
     isReviewerOf,

@@ -85,7 +85,7 @@ async function load() {
 
 // Per-row
 function openApprove(r: AccessRequest) {
-  active.value = r; mode.value = 'APPROVE'; grantedLevel.value = r.requested_level; note.value = ''; dialog.value = true
+  active.value = r; mode.value = 'APPROVE'; grantedLevel.value = r.requested_level ?? ''; note.value = ''; dialog.value = true
 }
 function openDeny(r: AccessRequest) {
   active.value = r; mode.value = 'DENY'; note.value = ''; dialog.value = true
