@@ -5,17 +5,48 @@
 // Picking pages in several modules sends one request per module. Approval assigns the module
 // (module_assignments) and grants those pages (page_grants); what the user may do on them
 // then follows their role's page permissions.
+//
+// Only University Operations and Infrastructure Projects can be requested
+// (SELF_REQUESTABLE_MODULES); the administrative modules are granted explicitly by an admin.
 import type { AccessRequest } from '~/utils/accessControl'
-import { humanizeCode } from '~/utils/accessControl'
+import { ACCESS_REQUEST_MODULE_OPTIONS, humanizeCode, labelForAccessModule } from '~/utils/accessControl'
 import { SYSTEM_MODULE_CODES } from '~/composables/usePermissions'
 
-export interface RequestablePage { code: string; name: string; description: string | null }
-export interface RequestableModule { code: string; name: string; pages: RequestablePage[] }
+export interface RequestablePage { code: string; name: string; description: string | null; note: string }
+export interface RequestableModule { code: string; name: string; icon: string; note: string; pages: RequestablePage[] }
 /** Module code -> selected page codes. */
 export type PageSelection = Record<string, string[]>
 
-/** Pages granted by role alone, never requested. */
-const NON_REQUESTABLE_PAGES = new Set(['user_management_access_control'])
+/**
+ * The only modules a user may request themselves. Every other module (Repairs, GAD, Reference
+ * Data, Reviews, Activity, Website, User Management) is administrative and is granted to a user
+ * explicitly by an administrator on Manage Access.
+ */
+export const SELF_REQUESTABLE_MODULES = ['operations', 'construction'] as const
+
+/** What each requestable module is for, shown in the picker. */
+const MODULE_INFO: Record<string, { icon: string; note: string }> = {
+  operations: {
+    icon: 'mdi-school-outline',
+    note: 'Quarterly reporting of university offices across the four pillars — Higher Education, '
+      + 'Advanced Education, Research and Technical Advisory.',
+  },
+  construction: {
+    icon: 'mdi-office-building-cog-outline',
+    note: 'Monitoring of the university\'s infrastructure and construction projects — contracts, '
+      + 'schedules, physical progress and documents.',
+  },
+}
+
+/** What each requestable page lets the user do, shown under its name. */
+const PAGE_NOTES: Record<string, string> = {
+  operations_bar: 'Encode and submit your office\'s quarterly physical and financial accomplishments '
+    + '(BAR) per pillar for review.',
+  operations_upr: 'Prepare your office\'s Unified Performance Report — initiatives, best practices, '
+    + 'challenges and future goals — and submit it for review.',
+  construction_infrastructure_projects: 'Browse infrastructure projects, encode new ones, update '
+    + 'progress, milestones and attachments of projects you are assigned to, and submit them for review.',
+}
 
 export function useAccessRequest() {
   const api = useApi()
@@ -35,28 +66,40 @@ export function useAccessRequest() {
     try {
       const [modules, pages] = await Promise.all([ac.listModules(), ac.listPages()])
       catalog.value = modules
-        .filter(m => m.is_active)
-        .map(m => ({
-          code: m.code,
-          name: m.name,
-          pages: pages
-            .filter(p => p.module.id === m.id && p.is_active)
-            .map(p => ({ code: p.code, name: p.name, description: p.description })),
-        }))
+        .filter(m => m.is_active && isSelfRequestable(m.code))
+        .map(m => moduleEntry(m.code, m.name, pages
+          .filter(p => p.module.id === m.id && p.is_active)
+          .map(p => pageEntry(p.code, p.name, p.description))))
     } catch {
+      // The module/page lists are not readable by every role: build from page_routes instead.
       const byModule = new Map<string, RequestableModule>()
       const assigned = new Map((authStore.user?.moduleAssignments ?? []).map(a => [a.code, a.name]))
       for (const p of authStore.user?.pageRoutes ?? []) {
+        if (!isSelfRequestable(p.module)) continue
         let m = byModule.get(p.module)
         if (!m) {
-          m = { code: p.module, name: assigned.get(p.module) ?? humanizeCode(p.module), pages: [] }
+          m = moduleEntry(p.module, assigned.get(p.module) ?? humanizeCode(p.module), [])
           byModule.set(p.module, m)
         }
         const name = humanizeCode(p.code.startsWith(`${p.module}_`) ? p.code.slice(p.module.length + 1) : p.code)
-        m.pages.push({ code: p.code, name, description: p.route })
+        m.pages.push(pageEntry(p.code, name, null))
       }
       catalog.value = [...byModule.values()]
     }
+    // Module order: as listed in SELF_REQUESTABLE_MODULES.
+    catalog.value.sort((a, b) =>
+      SELF_REQUESTABLE_MODULES.indexOf(a.code as any) - SELF_REQUESTABLE_MODULES.indexOf(b.code as any))
+  }
+
+  function isSelfRequestable(moduleCode: string): boolean {
+    return (SELF_REQUESTABLE_MODULES as readonly string[]).includes(moduleCode)
+  }
+  function moduleEntry(code: string, name: string, pages: RequestablePage[]): RequestableModule {
+    const info = MODULE_INFO[code]
+    return { code, name, icon: info?.icon ?? 'mdi-view-module', note: info?.note ?? '', pages }
+  }
+  function pageEntry(code: string, name: string, description: string | null): RequestablePage {
+    return { code, name, description, note: PAGE_NOTES[code] ?? description ?? '' }
   }
 
   async function loadMine() {
@@ -84,13 +127,15 @@ export function useAccessRequest() {
     catalog.value
       .map(m => ({
         ...m,
-        pages: m.pages.filter(p =>
-          !NON_REQUESTABLE_PAGES.has(p.code) && !isPageCodeGranted(p.code) && !pendingPages.value.has(p.code)),
+        pages: m.pages.filter(p => !isPageCodeGranted(p.code) && !pendingPages.value.has(p.code)),
       }))
       .filter(m => m.pages.length > 0),
   )
 
-  const moduleName = (code: string) => catalog.value.find(m => m.code === code)?.name ?? humanizeCode(code)
+  // Legacy requests name the old module keys ('coi', 'university_operations'): label those too.
+  const moduleName = (code: string) =>
+    catalog.value.find(m => m.code === code)?.name
+    ?? (ACCESS_REQUEST_MODULE_OPTIONS.some(o => o.value === code) ? labelForAccessModule(code) : humanizeCode(code))
   const pageName = (code: string) =>
     catalog.value.flatMap(m => m.pages).find(p => p.code === code)?.name ?? humanizeCode(code)
 
@@ -119,7 +164,7 @@ export function useAccessRequest() {
   }
 
   return {
-    catalog, myRequests, loading, requestable,
+    catalog, myRequests, loading, requestable, isSelfRequestable,
     load, loadMine, submit, moduleName, pageName, moduleCodeFor, describeRequest,
   }
 }

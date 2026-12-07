@@ -140,9 +140,13 @@ function statusColor(s: string): string {
           <v-card-text>
             <div class="text-subtitle-1 font-weight-bold mb-1">Request access (optional)</div>
             <p class="text-caption text-medium-emphasis mb-3">
-              The CSU Core Dashboard is already available to you. Select the pages you need — in one
-              module or several. An administrator reviews each request; what you can do on a granted
-              page follows your role.
+              The CSU Core Dashboard is already available to you. Select the pages you need in
+              University Operations, Infrastructure Projects, or both. An administrator reviews each
+              request; what you can do on a granted page follows your role.
+            </p>
+            <p class="text-caption text-medium-emphasis mb-3">
+              <v-icon size="14" class="mr-1">mdi-information-outline</v-icon>
+              Other modules are granted directly by an administrator when your work needs them.
             </p>
             <div v-if="req.loading.value" class="d-flex justify-center py-6">
               <v-progress-circular indeterminate color="primary" />
