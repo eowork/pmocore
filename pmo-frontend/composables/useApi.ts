@@ -264,9 +264,8 @@ export function useApi() {
     }
   }
 
-  // CCC-A: Authenticated blob download — preserves original filename via the
-  // backend Content-Disposition header; falls back to the passed name.
-  async function download(endpoint: string, fileName: string): Promise<void> {
+  // Authenticated GET that returns the response body as a Blob (e.g. a PDF to preview).
+  async function fetchBlob(endpoint: string): Promise<Blob> {
     const token = import.meta.client ? localStorage.getItem('access_token') : null
     const baseUrl = config.public.apiBase
     const response = await fetch(`${baseUrl}${endpoint}`, {
@@ -284,7 +283,11 @@ export function useApi() {
         statusCode: response.status,
       }
     }
-    const blob = await response.blob()
+    return response.blob()
+  }
+
+  // Save a Blob already in memory as a file.
+  function saveBlob(blob: Blob, fileName: string): void {
     const url = URL.createObjectURL(blob)
     const a = document.createElement('a')
     a.href = url
@@ -293,6 +296,11 @@ export function useApi() {
     a.click()
     a.remove()
     URL.revokeObjectURL(url)
+  }
+
+  // CCC-A: Authenticated blob download, saved under the passed file name.
+  async function download(endpoint: string, fileName: string): Promise<void> {
+    saveBlob(await fetchBlob(endpoint), fileName)
   }
 
   return {
@@ -307,6 +315,8 @@ export function useApi() {
     upload,
     uploadWithProgress,
     streamEvents,
+    fetchBlob,
+    saveBlob,
     download,
   }
 }
