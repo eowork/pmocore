@@ -209,6 +209,7 @@ onMounted(() => {
       </div>
       <div v-if="report" class="d-flex flex-wrap ga-2">
         <v-btn
+          v-if="upr.canExportReport()"
           variant="outlined"
           color="primary"
           prepend-icon="mdi-file-pdf-box"
@@ -254,7 +255,7 @@ onMounted(() => {
         >
           Approve
         </v-btn>
-        <v-menu v-if="editable" location="bottom end">
+        <v-menu v-if="upr.canDeleteReport(report)" location="bottom end">
           <template #activator="{ props }">
             <v-btn v-bind="props" icon="mdi-dots-vertical" variant="text" />
           </template>

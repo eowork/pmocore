@@ -5,9 +5,9 @@
 //   the user may see at all.
 // Page Access  -> user page assignments (/api/user/page-assignment): which pages of an assigned
 //   module the user may open. A module assignment alone opens no page: only granted pages open.
-//   The Level column still writes the per-module CRUD level through the permission overrides
-//   (/api/users/:id/permissions), which decide add/edit/approve rights.
-// Pillar Access -> unchanged.
+//   What the user may do on a page comes from the role's page permissions
+//   (page_permission_grants), managed on /admin/access-control — there is no per-user level.
+// Pillar Access -> unchanged (its visibility still reads the UO permission overrides).
 definePageMeta({
   middleware: ['auth', 'permission'],
 })
@@ -350,48 +350,13 @@ function moduleStatus(mod: SystemModule): { label: string; color: string } {
   return { label: `${granted} of ${pagesOf(mod.id).filter(p => p.is_active).length} Pages`, color: 'success' }
 }
 
-// ── Levels: permission overrides (/api/users/:id/permissions) ─────────
+// ── Permission overrides (/api/users/:id/permissions) — read only, for the Pillar tab ──
 interface PermissionOverride {
   id: string
   user_id: string
   module_key: string
   can_access: boolean
   granted_level: string | null
-}
-
-// Layer 3 module CRUD tiers (technical-reference/architecture.md) — mirrors
-// pmo-backend/src/common/enums/access-level.enum.ts AccessLevel.
-const LEVEL_OPTIONS = ['Viewer', 'Contributor', 'Approver', 'Manager']
-
-// University Operations approval authority is reserved for Admin/SuperAdmin only —
-// it is NOT delegable via a module-level grant, because an Approver/Manager level on
-// any of these 3 keys also unlocks admin/pending-reviews.vue's Approve/Reject/Unlock
-// actions for the shared FY+quarter report (one submission covers every pillar at
-// once — see quarterly_reports schema). Granting Approver/Manager here would hand out
-// that admin-only authority through the back door, so these keys only ever offer
-// Viewer/Contributor.
-const UO_APPROVAL_RESTRICTED_KEYS = [
-  'university_operations',
-  'university-operations-physical',
-  'university-operations-financial',
-]
-
-/**
- * System module code -> the override keys its level is written to. Modules not listed have
- * no CRUD level. University Operations writes the parent and both pillar sub-modules, the
- * same cascade the old grant used, so the Physical/Financial pages follow the parent.
- */
-const LEVEL_KEYS: Record<string, string[]> = {
-  operations: UO_APPROVAL_RESTRICTED_KEYS,
-  construction: ['coi'],
-  repair: ['repairs'],
-  reference_data: ['contractors', 'funding_sources'],
-  user_management: ['users'],
-}
-
-function getLevelOptions(moduleKey: string): string[] {
-  if (UO_APPROVAL_RESTRICTED_KEYS.includes(moduleKey)) return ['Viewer', 'Contributor']
-  return LEVEL_OPTIONS
 }
 
 const permissionOverrides = ref<PermissionOverride[]>([])
@@ -411,70 +376,10 @@ async function fetchPermissions() {
   }
 }
 
-// Check if module has override
-function hasOverride(moduleKey: string): boolean {
-  return permissionOverrides.value.some(p => p.module_key === moduleKey)
-}
-
 // Get override access value
 function getOverrideAccess(moduleKey: string): boolean | null {
   const override = permissionOverrides.value.find(p => p.module_key === moduleKey)
   return override ? override.can_access : null
-}
-
-function levelKeysOf(mod: SystemModule): string[] {
-  return LEVEL_KEYS[mod.code] ?? []
-}
-
-/** The level shown for a module: its first key's granted level, or empty when none is set. */
-function getModuleLevel(mod: SystemModule): string | null {
-  const key = levelKeysOf(mod)[0]
-  if (!key) return null
-  const override = permissionOverrides.value.find(p => p.module_key === key)
-  return override?.can_access ? override.granted_level || 'Viewer' : null
-}
-
-// Handle CRUD level change for an assigned module (Layer 3 tier — Viewer/Contributor/Approver/Manager)
-async function handleLevelChange(mod: SystemModule, level: string | null) {
-  const keys = levelKeysOf(mod)
-  if (!keys.length) return
-  try {
-    if (level) {
-      await api.post(`/api/users/${userId}/permissions/bulk`, {
-        updates: keys.map(module_key => ({ module_key, can_access: true, granted_level: level })),
-      })
-      toast.success(`${level} level set for ${mod.name}`)
-    } else {
-      // Cleared: drop the overrides, so the module has no CRUD level (read-only).
-      await api.post(`/api/users/${userId}/permissions/bulk`, {
-        updates: keys.map(module_key => ({ module_key, can_access: null })),
-      })
-      toast.success(`${mod.name} level cleared`)
-    }
-  } catch (err: unknown) {
-    const apiError = err as { message?: string }
-    toast.error(apiError.message || 'Failed to update access level')
-  } finally {
-    await fetchPermissions()
-  }
-}
-
-// Reset all levels (overrides) of the visible modules
-async function resetAllOverrides() {
-  try {
-    const keys = visibleModules.value.flatMap(levelKeysOf).filter(hasOverride)
-    if (keys.length === 0) {
-      toast.info('No levels to reset')
-      return
-    }
-    const updates = keys.map(module_key => ({ module_key, can_access: null }))
-    await api.post(`/api/users/${userId}/permissions/bulk`, { updates })
-    toast.success('All levels cleared')
-    await fetchPermissions()
-  } catch (err: unknown) {
-    const apiError = err as { message?: string; status?: number }
-    toast.error(apiError.status === 429 ? 'Too many requests. Please wait and try again.' : (apiError.message || 'Failed to reset levels'))
-  }
 }
 
 // Phase HV: Pillar tab requires parent UO access AND at least one sub-module accessible (Directive 219)
@@ -705,8 +610,8 @@ onMounted(async () => {
                 Choose which pages of each assigned module the user can open. Only
                 <strong>checked pages are open</strong> — an assigned module with no page
                 checked gives the user no page at all. Assign the module in Module Scope first.
-                The Level sets what the user can do in the module (Viewer, Contributor,
-                Approver, Manager).
+                What the user can do on a page comes from their role's page permissions,
+                set in Access Control.
               </div>
             </v-alert>
 
@@ -718,9 +623,6 @@ onMounted(async () => {
                 </v-btn>
                 <v-btn size="small" variant="outlined" color="error" prepend-icon="mdi-close-circle-outline" :disabled="pageBusy || !pageGrants.length" @click="confirmRevokeAll">
                   Revoke All
-                </v-btn>
-                <v-btn size="small" variant="outlined" prepend-icon="mdi-refresh" :disabled="permissionsLoading" @click="resetAllOverrides">
-                  Reset Levels
                 </v-btn>
               </div>
             </div>
@@ -735,13 +637,12 @@ onMounted(async () => {
                   <th class="text-left" style="width: 60px">Access</th>
                   <th class="text-left">Module / Page</th>
                   <th class="text-left">Description</th>
-                  <th class="text-left" style="width: 160px">Level</th>
                   <th class="text-left" style="width: 130px">Status</th>
                 </tr>
               </thead>
               <tbody>
                 <template v-for="mod in visibleModules" :key="mod.id">
-                  <!-- Module row: checkbox = module assignment, Level = CRUD tier -->
+                  <!-- Module row: checkbox = module assignment -->
                   <tr class="bg-grey-lighten-5">
                     <td>
                       <v-checkbox
@@ -755,21 +656,6 @@ onMounted(async () => {
                     </td>
                     <td class="font-weight-bold">{{ mod.name }}</td>
                     <td class="text-grey-darken-1">{{ mod.description }}</td>
-                    <td>
-                      <v-select
-                        v-if="levelKeysOf(mod).length"
-                        :model-value="getModuleLevel(mod)"
-                        :items="getLevelOptions(levelKeysOf(mod)[0])"
-                        :disabled="!isModuleAssigned(mod.id)"
-                        placeholder="Read only"
-                        density="compact"
-                        variant="outlined"
-                        hide-details
-                        clearable
-                        @update:model-value="(val: string | null) => handleLevelChange(mod, val)"
-                      />
-                      <span v-else class="text-caption text-grey">—</span>
-                    </td>
                     <td>
                       <v-chip :color="moduleStatus(mod).color" size="small" variant="tonal">
                         {{ moduleStatus(mod).label }}
@@ -795,7 +681,6 @@ onMounted(async () => {
                     <td class="text-grey-darken-1">
                       {{ page.description || page.route }}
                     </td>
-                    <td />
                     <td>
                       <v-chip
                         v-if="page.is_active"
