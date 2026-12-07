@@ -180,19 +180,16 @@ function toFormFields(
     s1_quarter_3: basic.quarter === 3,
     s1_quarter_4: basic.quarter === 4,
 
-    prepared_signature: preparedName,
+    // prepared_signature and approved_signature stay blank: they are for the hand signature,
+    // and the printed names already appear in prepared_name and approved_name.
     prepared_designation_office: basic.office_name,
     designation_date_1: formatDate(basic.updated_at ?? basic.created_at),
   };
 
   // approved_by is the user assigned as approver when the report was created. Their name
-  // prints as soon as one is assigned; the signature line only prints once the report is
-  // APPROVED, so a draft never carries an approval it has not been given.
+  // prints as soon as one is assigned.
   // approved_designation_office and designation_date_2 stay blank for now.
-  if (approvedName) {
-    fields.approved_name = approvedName;
-    if (basic.status === 'APPROVED') fields.approved_signature = approvedName;
-  }
+  if (approvedName) fields.approved_name = approvedName;
 
   const dropped: string[] = [];
   const take = <T>(rows: T[], limit: number, section: string): T[] => {
