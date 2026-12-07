@@ -193,11 +193,15 @@ export function useUpr() {
   const updateReport = (id: string, input: Partial<UprReportInput>) =>
     api.put<UprReport>(`/api/upr-report/${id}`, input)
   const deleteReport = (id: string) => api.del<void>(`/api/upr-report/${id}`)
-  const downloadPdf = (report: UprReport) =>
-    api.download(
-      `/api/upr-report/${report.id}/pdf`,
-      `UPR-${report.office_name.replace(/\s+/g, '_')}-FY${report.fiscal_year}-Q${report.quarter}.pdf`,
-    )
+  const pdfFileName = (report: UprReport) =>
+    `UPR-${report.office_name.replace(/\s+/g, '_')}-FY${report.fiscal_year}-Q${report.quarter}.pdf`
+  /** The generated PDF as a Blob typed application/pdf, so a browser frame can preview it. */
+  const fetchPdf = async (report: UprReport) => {
+    const blob = await api.fetchBlob(`/api/upr-report/${report.id}/pdf`)
+    return blob.type === 'application/pdf' ? blob : new Blob([blob], { type: 'application/pdf' })
+  }
+  const savePdf = (report: UprReport, blob: Blob) => api.saveBlob(blob, pdfFileName(report))
+  const downloadPdf = (report: UprReport) => api.download(`/api/upr-report/${report.id}/pdf`, pdfFileName(report))
 
   /** The user's own report, still in an editable status (DRAFT/RETURNED). */
   function isOwnOpenReport(report: UprReport | null | undefined): boolean {
@@ -275,6 +279,9 @@ export function useUpr() {
     updateReport,
     deleteReport,
     downloadPdf,
+    fetchPdf,
+    savePdf,
+    pdfFileName,
     canCreateReport,
     canEditReport,
     canDeleteReport,

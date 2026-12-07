@@ -112,6 +112,39 @@ function formatDay(value?: string | null): string {
   return Number.isNaN(date.getTime()) ? value : REPORT_DAY.format(date);
 }
 
+// A line that starts a list item keeps its own line when a paragraph is reflowed: "- item",
+// "\u2022 item", "1. item", "a) item".
+const LIST_ITEM = /^(?:[-*\u2022\u25aa\u25e6]|\d+[.)]|[a-zA-Z][.)])\s+/;
+
+/**
+ * Turns hard line breaks inside a paragraph back into running text.
+ *
+ * Text arrives from a textarea or a paste out of Word or a PDF with a newline at the end of
+ * every sentence or visual line. In the narrow textarea that reads as a paragraph, but on the
+ * page-wide form field each break is kept, so every sentence starts a new line and the right
+ * side of the box stays empty. A blank line still separates paragraphs, and list items keep
+ * their own line.
+ */
+function reflowParagraphs(value: string): string {
+  return value
+    .replace(/\r\n?|\u2028|\u2029/g, '\n')
+    .split(/\n\s*\n/)
+    .map((paragraph) =>
+      paragraph
+        .split('\n')
+        .map((line) => line.trim())
+        .filter(Boolean)
+        .reduce(
+          (text, line) =>
+            !text ? line : `${text}${LIST_ITEM.test(line) ? '\n' : ' '}${line}`,
+          '',
+        )
+        .replace(/[ \t]{2,}/g, ' '),
+    )
+    .filter(Boolean)
+    .join('\n\n');
+}
+
 function fullName(
   user?: { firstName?: string; lastName?: string } | null,
 ): string {
@@ -138,8 +171,8 @@ function toFormFields(
     s1_fiscal_year: String(basic.fiscal_year),
     prepared_name: preparedName,
     s1_name: basic.office_name,
-    s1_unit_profile: basic.unit_office_profile,
-    s1_quality_objective: basic.quality_objective,
+    s1_unit_profile: reflowParagraphs(basic.unit_office_profile ?? ''),
+    s1_quality_objective: reflowParagraphs(basic.quality_objective ?? ''),
 
     // The form carries one tick box per quarter rather than a quarter field.
     s1_quarter_1: basic.quarter === 1,
@@ -306,41 +339,150 @@ function toFieldText(
     .join('');
 }
 
+// How finely a multiline field's size is stepped down while looking for a fit.
+const FONT_SIZE_STEP = 0.5;
+// Where a word too long for its cell is best broken: after the separators of a link or a
+// file name, so "drive.google.com/drive/folders/" splits at a slash rather than mid-word.
+const WORD_BREAK_AFTER = new Set(['/', '?', '&', '=', '-', '_', '.', ',']);
+
+/** The text area of each widget, inset the same way pdf-lib insets it when drawing. */
+function textBounds(field: PDFTextField) {
+  return field.acroField
+    .getWidgets()
+    .map((widget) => {
+      const rectangle = widget.getRectangle();
+      const inset = (widget.getBorderStyle()?.getWidth() ?? 0) + WIDGET_PADDING;
+      return {
+        x: inset,
+        y: inset,
+        width: rectangle.width - inset * 2,
+        height: rectangle.height - inset * 2,
+      };
+    })
+    .filter((bounds) => bounds.width > 0 && bounds.height > 0);
+}
+
 /**
- * The largest size at or below BASE_FONT_SIZE at which this field's text still fits its widget.
+ * Splits a word wider than the box into pieces that each fit, breaking after a link or
+ * file-name separator when one falls in the second half of the piece.
+ */
+function breakWord(
+  word: string,
+  font: PDFFont,
+  size: number,
+  maxWidth: number,
+): string[] {
+  const pieces: string[] = [];
+  let rest = Array.from(word);
+  // pdf-lib keeps a line only if it is strictly narrower than the box, so the same test is
+  // used here: a piece that passes is never broken again when the field is drawn.
+  const fits = (chars: string[]) =>
+    font.widthOfTextAtSize(chars.join(''), size) < maxWidth;
+
+  while (!fits(rest)) {
+    let end = 1;
+    while (end < rest.length && fits(rest.slice(0, end + 1))) end += 1;
+
+    for (let at = end; at > end / 2; at -= 1) {
+      if (WORD_BREAK_AFTER.has(rest[at - 1])) {
+        end = at;
+        break;
+      }
+    }
+    pieces.push(rest.slice(0, end).join(''));
+    rest = rest.slice(end);
+  }
+  pieces.push(rest.join(''));
+  return pieces;
+}
+
+/**
+ * pdf-lib wraps only at whitespace, so a link or file name longer than the cell stays on one
+ * line and is clipped at the cell's edge. Each such word is cut into pieces on their own lines;
+ * every other word is left for pdf-lib to wrap as usual.
+ */
+function breakLongWords(
+  text: string,
+  font: PDFFont,
+  size: number,
+  maxWidth: number,
+): string {
+  return text
+    .split('\n')
+    .map((line) =>
+      line
+        .split(/(\s+)/)
+        .map((token) =>
+          token.trim() && font.widthOfTextAtSize(token, size) >= maxWidth
+            ? breakWord(token, font, size, maxWidth).join('\n')
+            : token,
+        )
+        .join(''),
+    )
+    .join('\n');
+}
+
+/**
+ * The largest size at or below BASE_FONT_SIZE at which a multiline field's text, wrapped,
+ * fits its box, together with the text as it has to be set for that wrap.
+ */
+function fitMultiline(
+  field: PDFTextField,
+  font: PDFFont,
+): { size: number; text: string } {
+  const original = field.getText() ?? '';
+  const boxes = textBounds(field);
+  if (boxes.length === 0) return { size: BASE_FONT_SIZE, text: original };
+
+  // A field with a maximum length cannot take the extra line breaks.
+  const canBreakWords = field.getMaxLength() === undefined;
+  const narrowest = Math.min(...boxes.map((bounds) => bounds.width));
+
+  const wrapAt = (size: number) =>
+    canBreakWords ? breakLongWords(original, font, size, narrowest) : original;
+
+  for (
+    let size = BASE_FONT_SIZE;
+    size >= MIN_FONT_SIZE;
+    size -= FONT_SIZE_STEP
+  ) {
+    const text = wrapAt(size);
+    const lineHeight = font.heightAtSize(size) * 1.2; // pdf-lib's own line spacing
+    const fitsEveryBox = boxes.every(
+      (bounds) =>
+        layoutMultilineText(text, {
+          alignment: field.getAlignment(),
+          fontSize: size,
+          font,
+          bounds,
+        }).lines.length *
+          lineHeight <=
+        bounds.height,
+    );
+    if (fitsEveryBox) return { size, text };
+  }
+
+  return { size: MIN_FONT_SIZE, text: wrapAt(MIN_FONT_SIZE) };
+}
+
+/**
+ * The largest size at or below BASE_FONT_SIZE at which a single-line field's text fits.
  *
  * pdf-lib's own auto-sizing is asked for the best fit (by passing 0) and then used only to
  * shrink, never to grow, so every field reads at the same size unless its box forces otherwise.
  */
-function fitFontSize(field: PDFTextField, font: PDFFont): number {
+function fitSingleLine(field: PDFTextField, font: PDFFont): number {
   const text = field.getText() ?? '';
-  if (!text.trim()) return BASE_FONT_SIZE;
-
   let fitted = BASE_FONT_SIZE;
-  for (const widget of field.acroField.getWidgets()) {
-    const rectangle = widget.getRectangle();
-    const borderWidth = widget.getBorderStyle()?.getWidth() ?? 0;
-    const inset = borderWidth + WIDGET_PADDING;
-    const bounds = {
-      x: inset,
-      y: inset,
-      width: rectangle.width - inset * 2,
-      height: rectangle.height - inset * 2,
-    };
-    if (bounds.width <= 0 || bounds.height <= 0) continue;
-
-    const options = {
+  for (const bounds of textBounds(field)) {
+    const layout = layoutSinglelineText(text, {
       alignment: field.getAlignment(),
       fontSize: 0,
       font,
       bounds,
-    };
-    const layout = field.isMultiline()
-      ? layoutMultilineText(text, options)
-      : layoutSinglelineText(text, options);
+    });
     fitted = Math.min(fitted, layout.fontSize);
   }
-
   return Math.max(fitted, MIN_FONT_SIZE);
 }
 
@@ -387,7 +529,14 @@ function applyFieldSizes(form: PDFForm, font: PDFFont): void {
         `/${font.name} ${BASE_FONT_SIZE} Tf 0 g`,
       );
     }
-    const size = fitFontSize(field, font);
+    let size: number;
+    if (field.isMultiline()) {
+      const fitted = fitMultiline(field, font);
+      size = fitted.size;
+      if (fitted.text !== field.getText()) field.setText(fitted.text);
+    } else {
+      size = fitSingleLine(field, font);
+    }
     field.setFontSize(size);
     setWidgetFontSize(field, size);
   }
