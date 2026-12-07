@@ -63,9 +63,11 @@ const deniedModule = computed(() => {
   const value = Array.isArray(m) ? m[0] : m
   return value ? req.moduleCodeFor(value) : ''
 })
-const expand = computed(() =>
+const highlight = computed(() =>
   deniedModule.value && req.requestable.value.some(m => m.code === deniedModule.value) ? [deniedModule.value] : [],
 )
+/** The module the user was turned away from can only be granted by an administrator. */
+const deniedAdminOnly = computed(() => !!deniedModule.value && !req.isSelfRequestable(deniedModule.value))
 
 onMounted(() => req.load())
 </script>
@@ -86,7 +88,12 @@ onMounted(() => req.load())
       icon="mdi-lock-outline"
     >
       <strong>{{ req.moduleName(deniedModule) }}</strong> is locked for your account.
-      Choose the pages you need below — an administrator has to grant them before you can open them.
+      <template v-if="deniedAdminOnly">
+        It cannot be requested here — ask an administrator to grant it to you.
+      </template>
+      <template v-else>
+        Choose the pages you need below — an administrator has to grant them before you can open them.
+      </template>
     </v-alert>
 
     <v-card elevation="1" rounded="lg" class="mb-4">
@@ -95,10 +102,15 @@ onMounted(() => req.load())
           <v-progress-circular indeterminate color="primary" />
         </div>
         <template v-else-if="req.requestable.value.length">
-          <p class="text-body-2 text-medium-emphasis mb-3">
-            Select the pages you need. You can pick several pages, in one module or across modules.
+          <p class="text-body-2 text-medium-emphasis mb-1">
+            Select the pages you need. You can pick several pages, in one module or both.
           </p>
-          <AccessPagePicker v-model="selection" :modules="req.requestable.value" :expand="expand" />
+          <p class="text-caption text-medium-emphasis mb-4">
+            <v-icon size="14" class="mr-1">mdi-information-outline</v-icon>
+            Other modules (Repair Projects, GAD, Reference Data, reviews and administration) are
+            granted directly by an administrator and cannot be requested.
+          </p>
+          <AccessPagePicker v-model="selection" :modules="req.requestable.value" :highlight="highlight" />
           <v-textarea v-model="justification" label="Reason (optional)" variant="outlined" density="compact"
                       rows="2" class="mt-4" counter="1000" maxlength="1000" />
           <p class="text-caption text-medium-emphasis mt-2">

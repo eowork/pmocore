@@ -1,19 +1,17 @@
 <script setup lang="ts">
 /**
  * Pick one or more pages across one or more modules. v-model: { moduleCode: pageCode[] }.
- * The module checkbox selects or clears all of its pages.
+ * Each module shows what it is for; each page what it lets the user do. The module checkbox
+ * selects or clears all of its pages.
  */
 import type { PageSelection, RequestableModule } from '~/composables/useAccessRequest'
 
 const props = defineProps<{
   modules: RequestableModule[]
-  /** Module codes to open on load (e.g. the module the user was turned away from). */
-  expand?: string[]
+  /** Module codes to highlight (e.g. the module the user was turned away from). */
+  highlight?: string[]
 }>()
 const selection = defineModel<PageSelection>({ required: true })
-
-const open = ref<string[]>([...(props.expand ?? [])])
-watch(() => props.expand, (v) => { if (v?.length) open.value = [...new Set([...open.value, ...v])] })
 
 function selectedIn(code: string): string[] {
   return selection.value[code] ?? []
@@ -21,10 +19,10 @@ function selectedIn(code: string): string[] {
 function isPicked(mod: string, page: string): boolean {
   return selectedIn(mod).includes(page)
 }
-function setPage(mod: string, page: string, on: boolean | null) {
+function togglePage(mod: string, page: string) {
   const current = new Set(selectedIn(mod))
-  if (on) current.add(page)
-  else current.delete(page)
+  if (current.has(page)) current.delete(page)
+  else current.add(page)
   selection.value = { ...selection.value, [mod]: [...current] }
 }
 function allPicked(m: RequestableModule): boolean {
@@ -36,50 +34,72 @@ function somePicked(m: RequestableModule): boolean {
 function setModule(m: RequestableModule, on: boolean | null) {
   selection.value = { ...selection.value, [m.code]: on ? m.pages.map(p => p.code) : [] }
 }
+const isHighlighted = (code: string) => props.highlight?.includes(code) ?? false
 </script>
 
 <template>
-  <v-expansion-panels v-model="open" multiple variant="accordion">
-    <v-expansion-panel v-for="m in modules" :key="m.code" :value="m.code">
-      <v-expansion-panel-title>
-        <div class="d-flex align-center ga-2 flex-grow-1">
-          <div class="flex-grow-0" @click.stop>
-            <v-checkbox
-              :model-value="allPicked(m)"
-              :indeterminate="somePicked(m)"
-              color="primary"
-              density="compact"
-              hide-details
-              @update:model-value="setModule(m, $event)"
-            />
+  <div class="d-flex flex-column ga-4">
+    <v-card
+      v-for="m in modules"
+      :key="m.code"
+      variant="outlined"
+      rounded="lg"
+      :color="isHighlighted(m.code) || selectedIn(m.code).length ? 'primary' : undefined"
+    >
+      <!-- Module: what it is for, plus select-all -->
+      <div class="d-flex align-start ga-3 pa-4">
+        <v-avatar color="primary" variant="tonal" rounded="lg" size="40">
+          <v-icon>{{ m.icon }}</v-icon>
+        </v-avatar>
+        <div class="flex-grow-1">
+          <div class="d-flex align-center flex-wrap ga-2">
+            <span class="text-subtitle-1 font-weight-bold text-high-emphasis">{{ m.name }}</span>
+            <v-chip v-if="selectedIn(m.code).length" size="x-small" color="primary" variant="flat">
+              {{ selectedIn(m.code).length }} of {{ m.pages.length }} selected
+            </v-chip>
           </div>
-          <span class="font-weight-medium">{{ m.name }}</span>
-          <v-chip v-if="selectedIn(m.code).length" size="x-small" color="primary" variant="tonal">
-            {{ selectedIn(m.code).length }} of {{ m.pages.length }}
-          </v-chip>
-          <span v-else class="text-caption text-medium-emphasis">
-            {{ m.pages.length }} page{{ m.pages.length === 1 ? '' : 's' }}
-          </span>
+          <p v-if="m.note" class="text-body-2 text-medium-emphasis mb-0 mt-1">{{ m.note }}</p>
         </div>
-      </v-expansion-panel-title>
-      <v-expansion-panel-text>
         <v-checkbox
-          v-for="p in m.pages"
-          :key="p.code"
-          :model-value="isPicked(m.code, p.code)"
+          v-if="m.pages.length > 1"
+          :model-value="allPicked(m)"
+          :indeterminate="somePicked(m)"
+          label="All pages"
           color="primary"
           density="compact"
           hide-details
-          @update:model-value="setPage(m.code, p.code, $event)"
+          class="flex-grow-0"
+          @update:model-value="setModule(m, $event)"
+        />
+      </div>
+
+      <v-divider />
+
+      <!-- Pages: what each lets the user do -->
+      <v-list density="compact" class="py-0 bg-transparent">
+        <v-list-item
+          v-for="p in m.pages"
+          :key="p.code"
+          :active="isPicked(m.code, p.code)"
+          color="primary"
+          class="py-2"
+          @click="togglePage(m.code, p.code)"
         >
-          <template #label>
-            <div>
-              <div class="text-body-2">{{ p.name }}</div>
-              <div v-if="p.description" class="text-caption text-medium-emphasis">{{ p.description }}</div>
-            </div>
+          <template #prepend>
+            <v-checkbox-btn
+              :model-value="isPicked(m.code, p.code)"
+              color="primary"
+              density="compact"
+              class="mr-2"
+              @click.stop="togglePage(m.code, p.code)"
+            />
           </template>
-        </v-checkbox>
-      </v-expansion-panel-text>
-    </v-expansion-panel>
-  </v-expansion-panels>
+          <v-list-item-title class="text-body-2 font-weight-medium text-high-emphasis">{{ p.name }}</v-list-item-title>
+          <div v-if="p.note" class="text-caption text-medium-emphasis mt-1" style="white-space: normal">
+            {{ p.note }}
+          </div>
+        </v-list-item>
+      </v-list>
+    </v-card>
+  </div>
 </template>
