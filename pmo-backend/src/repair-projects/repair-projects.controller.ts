@@ -25,9 +25,11 @@ import {
 import { JwtAuthGuard, RolesGuard, ModuleAccessGuard } from '../auth/guards';
 import { Roles, CurrentUser, RequireModule } from '../auth/decorators';
 import { JwtPayload } from '../common/interfaces';
+import { PAGE, RequirePage, SkipPageGrant } from '../access-control/page-grant';
 
 @ApiTags('Repair Projects')
 @ApiBearerAuth('JWT-auth')
+@RequirePage(PAGE.REPAIR_PROJECTS)
 @Controller('repair-projects')
 // PHASE BBBA (BBBA-1c): default-DENY module access.
 @UseGuards(JwtAuthGuard, RolesGuard, ModuleAccessGuard)
@@ -49,6 +51,7 @@ export class RepairProjectsController {
     return this.service.findAll(query, user);
   }
 
+  @RequirePage(PAGE.REPAIR_PROJECTS, PAGE.PENDING_REVIEWS)
   @Get('pending-review')
   @Roles()
   @ApiOperation({ summary: 'List drafts pending review (Admin only)' })
@@ -56,6 +59,7 @@ export class RepairProjectsController {
     return this.service.findPendingReview(user);
   }
 
+  @SkipPageGrant()
   @Get('my-drafts')
   @Roles('Admin', 'Staff')
   @ApiOperation({ summary: 'List current user drafts' })

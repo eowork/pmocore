@@ -1,6 +1,6 @@
-import { ChallengeOpportunityType } from './enums';
+import { ChallengeOpportunityType } from '../enums';
 import { readFile } from 'node:fs/promises';
-import { getFontPath, getTemplatePath } from './helper';
+import { getFontPath, getTemplatePath } from '../helper';
 import * as fontkit from '@pdf-lib/fontkit';
 import {
   layoutMultilineText,
@@ -20,8 +20,8 @@ import { StreamableFile } from '@nestjs/common';
 
 /*
  * The input is described by what the form prints rather than by the entity classes, so the
- * stored entities satisfy it as they are while a hand-written sample (see
- * MeReportService.generateTestReport) does not have to fabricate a whole User to be rendered.
+ * stored entities satisfy it as they are, and any other caller only has to supply the
+ * fields that are printed.
  */
 
 export interface ReportBasicInformation {
@@ -30,7 +30,11 @@ export interface ReportBasicInformation {
   quarter: number;
   unit_office_profile: string;
   quality_objective: string;
+  status?: string;
+  /** The preparer; the creator is the fallback if the preparer's name is not loaded. */
   prepared_by?: { firstName?: string; lastName?: string } | null;
+  approved_by?: { firstName?: string; lastName?: string } | null;
+  created_by?: { firstName?: string; lastName?: string } | null;
   created_at?: Date;
   updated_at?: Date | null;
 }
@@ -54,7 +58,7 @@ export interface ReportChallengeOpportunity {
 
 export interface ReportFutureGoal {
   initiative: string;
-  target_date_of_completion?: Date | null;
+  target_date_of_completion?: string | null;
   outcomes?: string[];
 }
 
@@ -89,11 +93,28 @@ const REPORT_DATE = new Intl.DateTimeFormat('en-US', {
   year: 'numeric',
 });
 
+// For date-only columns ('YYYY-MM-DD'). Parsed and formatted in UTC so the day cannot shift
+// with the server's timezone.
+const REPORT_DAY = new Intl.DateTimeFormat('en-US', {
+  month: 'long',
+  day: 'numeric',
+  year: 'numeric',
+  timeZone: 'UTC',
+});
+
 function formatDate(value?: Date | null): string {
   return value ? REPORT_DATE.format(value) : '';
 }
 
-function fullName(user?: { firstName?: string; lastName?: string }): string {
+function formatDay(value?: string | null): string {
+  if (!value) return '';
+  const date = new Date(`${value}T00:00:00Z`);
+  return Number.isNaN(date.getTime()) ? value : REPORT_DAY.format(date);
+}
+
+function fullName(
+  user?: { firstName?: string; lastName?: string } | null,
+): string {
   if (!user) return '';
   return [user.firstName, user.lastName].filter(Boolean).join(' ');
 }
@@ -110,9 +131,12 @@ function toFormFields(
   capacity: RowCapacity,
 ): { fields: FormFields; dropped: string[] } {
   const basic = report.basic_information;
+  const preparedName =
+    fullName(basic.prepared_by) || fullName(basic.created_by);
+  const approvedName = fullName(basic.approved_by);
   const fields: FormFields = {
     s1_fiscal_year: String(basic.fiscal_year),
-    prepared_name: fullName(basic.prepared_by),
+    prepared_name: preparedName,
     s1_name: basic.office_name,
     s1_unit_profile: basic.unit_office_profile,
     s1_quality_objective: basic.quality_objective,
@@ -123,14 +147,19 @@ function toFormFields(
     s1_quarter_3: basic.quarter === 3,
     s1_quarter_4: basic.quarter === 4,
 
-    prepared_signature: fullName(basic.prepared_by),
+    prepared_signature: preparedName,
     prepared_designation_office: basic.office_name,
     designation_date_1: formatDate(basic.updated_at ?? basic.created_at),
   };
 
-  // The approver block — approved_name, approved_signature, approved_designation_office and
-  // designation_date_2 — is deliberately left blank: nothing on UPRReport records who approved
-  // a report, so printing the preparer there would be a false signature line.
+  // approved_by is the user assigned as approver when the report was created. Their name
+  // prints as soon as one is assigned; the signature line only prints once the report is
+  // APPROVED, so a draft never carries an approval it has not been given.
+  // approved_designation_office and designation_date_2 stay blank for now.
+  if (approvedName) {
+    fields.approved_name = approvedName;
+    if (basic.status === 'APPROVED') fields.approved_signature = approvedName;
+  }
 
   const dropped: string[] = [];
   const take = <T>(rows: T[], limit: number, section: string): T[] => {
@@ -191,7 +220,7 @@ function toFormFields(
       const row = index + 1;
       fields[`s5_row_${row}`] = String(row);
       fields[`s5_initiative_${row}`] = goal.initiative;
-      fields[`s5_target_${row}`] = formatDate(goal.target_date_of_completion);
+      fields[`s5_target_${row}`] = formatDay(goal.target_date_of_completion);
       fields[`s5_outcome_${row}`] = (goal.outcomes ?? []).join('; ');
     },
   );

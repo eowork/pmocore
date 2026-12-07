@@ -8,7 +8,7 @@
  */
 
 definePageMeta({
-  middleware: ['auth'],
+  middleware: ['auth', 'permission'],
 })
 
 const api = useApi()

@@ -1,4 +1,5 @@
 import {
+  EntityRepositoryType,
   BigIntType,
   Entity,
   Filter,
@@ -10,10 +11,17 @@ import {
 } from '@mikro-orm/core';
 import { UPRReport } from './upr-report.entity';
 import { User } from './user.entity';
+import { UprAttachmentRepository } from '../../upr-report/repository/upr-attachment.repository';
 
 @Filter({ name: 'notDeleted', cond: { deletedAt: null }, default: true })
-@Entity({ tableName: 'upr_attachments' })
+@Entity({
+  tableName: 'upr_attachments',
+  repository: () => UprAttachmentRepository,
+})
 export class UprAttachment {
+  // Types em.getRepository() as the custom repository.
+  [EntityRepositoryType]?: UprAttachmentRepository;
+
   @PrimaryKey({ type: 'uuid', defaultRaw: 'gen_random_uuid()' })
   id!: string;
 

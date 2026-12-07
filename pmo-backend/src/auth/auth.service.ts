@@ -24,7 +24,43 @@ import {
   UserModuleAssignment,
   UserPillarAssignment,
   PasswordResetRequest,
+  PageModule,
+  UserPageAssignment,
+  SystemModule,
 } from '../database/entities';
+
+/**
+ * Module and page access sent with the user (login and /auth/me) for the frontend.
+ *   module_assignments: the user's assignments to active system modules
+ *     (user_module_assignments.system_module), one per module, in module order. Legacy ALL
+ *     assignments have no system module and are not listed.
+ *   page_routes: every active page of an active module, so the client can tell which page
+ *     a path belongs to (longest route prefix).
+ *   page_grants: per system module code, the codes of the pages granted to the user. Only
+ *     modules with at least one page grant are listed; a module that is not listed is not
+ *     restricted at page level. Page grants narrow access, they never widen it.
+ *   page_permission_grants: per page code, the names of the permissions the user holds on
+ *     that page through their roles (role_permissions -> permissions.page_module). Only
+ *     active pages of active modules with at least one such permission are listed;
+ *     soft-deleted permissions are left out.
+ */
+/** One of the user's module assignments, as sent with the user. */
+export interface AuthModuleAssignment {
+  /** user_module_assignments.id */
+  id: string;
+  /** system_modules.id */
+  module_id: string;
+  code: string;
+  name: string;
+  assigned_at: Date;
+}
+
+export interface PageAccess {
+  module_assignments: AuthModuleAssignment[];
+  page_routes: { code: string; route: string; module: string }[];
+  page_grants: Record<string, string[]>;
+  page_permission_grants: Record<string, string[]>;
+}
 
 // T-LDAP-JIT: the subset of LDAP directory attributes attemptLdapAuth returns on a
 // successful bind, consumed by findOrCreateLdapUser to resolve/create the local account.
@@ -395,23 +431,6 @@ export class AuthService implements OnModuleInit {
       },
       {} as Record<string, boolean>,
     );
-    // PHASE BBBC (Track 8d): per-module CRUD level for granted modules.
-    const module_levels = overrides.reduce(
-      (acc, o) => {
-        if (o.canAccess && o.grantedLevel) acc[o.moduleKey] = o.grantedLevel;
-        return acc;
-      },
-      {} as Record<string, string>,
-    );
-
-    // Module assignments
-    const moduleAssignments = await this.em.find(
-      UserModuleAssignment,
-      { userId: user.id },
-      { filters: false },
-    );
-    const module_assignments = moduleAssignments.map((m) => m.module);
-
     // Pillar assignments
     let pillar_assignments: string[] = [];
     try {
@@ -456,15 +475,115 @@ export class AuthService implements OnModuleInit {
         is_superadmin,
         permissions,
         module_overrides,
-        module_levels,
-        module_assignments,
         pillar_assignments,
+        ...(await this.buildPageAccess(user.id)),
         rank_level: user.rank_level,
         campus: user.campus,
         must_change_password: user.must_change_password,
         profile_completed: user.profile_completed,
         role: roles.length > 0 ? { name: roles[0] } : undefined,
       },
+    };
+  }
+
+  /**
+   * Per page code, the names of the permissions the user's roles grant on that page. Reads
+   * role_permissions for the user's roles and keeps the permissions linked to an active page
+   * of an active module (the default notDeleted filter drops soft-deleted permissions).
+   */
+  private async buildPagePermissionGrants(
+    userId: string,
+  ): Promise<Record<string, string[]>> {
+    const userRoles = await this.em.find(UserRole, { userId });
+    const roleIds = [...new Set(userRoles.map((ur) => ur.roleId))];
+    if (roleIds.length === 0) return {};
+
+    const rolePerms = await this.em.find(
+      RolePermission,
+      { roleId: { $in: roleIds } },
+      { filters: false },
+    );
+    const permIds = [...new Set(rolePerms.map((rp) => rp.permissionId))];
+    if (permIds.length === 0) return {};
+
+    const perms = await this.em.find(
+      Permission,
+      {
+        id: { $in: permIds },
+        page_module: { is_active: true, module: { is_active: true } },
+      },
+      { populate: ['page_module'], orderBy: { name: 'ASC' } },
+    );
+
+    const grants: Record<string, string[]> = {};
+    for (const perm of perms) {
+      if (!perm.page_module) continue;
+      (grants[perm.page_module.code] ??= []).push(perm.name);
+    }
+    return grants;
+  }
+
+  private async buildPageAccess(userId: string): Promise<PageAccess> {
+    const [assignments, pages, grants, page_permission_grants] =
+      await Promise.all([
+        this.em.find(
+          UserModuleAssignment,
+          { userId, system_module: { is_active: true } },
+          { populate: ['system_module'] },
+        ),
+        this.em.find(
+          PageModule,
+          { is_active: true, module: { is_active: true } },
+          { populate: ['module'] },
+        ),
+        this.em.find(
+          UserPageAssignment,
+          { user_module_assignment: { userId } },
+          { populate: ['page_module', 'page_module.module'] },
+        ),
+        this.buildPagePermissionGrants(userId),
+      ]);
+
+    const page_grants: Record<string, string[]> = {};
+    for (const grant of grants) {
+      const page = grant.page_module;
+      (page_grants[page.module.code] ??= []).push(page.code);
+    }
+
+    // One per module (production may hold duplicate assignments; the earliest is kept), in
+    // module order.
+    const byModule = new Map<string, UserModuleAssignment>();
+    for (const a of [...assignments].sort(
+      (x, y) => x.assignedAt.getTime() - y.assignedAt.getTime(),
+    )) {
+      if (a.system_module && !byModule.has(a.system_module.id)) {
+        byModule.set(a.system_module.id, a);
+      }
+    }
+    const module_assignments = [...byModule.values()]
+      .map((a) => ({ assignment: a, module: a.system_module as SystemModule }))
+      .sort(
+        (x, y) =>
+          x.module.sort_order - y.module.sort_order ||
+          x.module.name.localeCompare(y.module.name),
+      )
+      .map(({ assignment, module }) => ({
+        id: assignment.id,
+        module_id: module.id,
+        code: module.code,
+        name: module.name,
+        assigned_at: assignment.assignedAt,
+      }));
+
+    return {
+      module_assignments,
+      page_permission_grants,
+      page_routes: pages.map((p) => ({
+        code: p.code,
+        route: p.route,
+        module: p.module.code,
+      })),
+      page_grants,
     };
   }
 
@@ -524,23 +643,6 @@ export class AuthService implements OnModuleInit {
       },
       {} as Record<string, boolean>,
     );
-    // PHASE BBBC (Track 8d): per-module CRUD level for granted modules.
-    const module_levels = overrides.reduce(
-      (acc, o) => {
-        if (o.canAccess && o.grantedLevel) acc[o.moduleKey] = o.grantedLevel;
-        return acc;
-      },
-      {} as Record<string, string>,
-    );
-
-    // Module assignments
-    const moduleAssignments = await this.em.find(
-      UserModuleAssignment,
-      { userId },
-      { filters: false },
-    );
-    const module_assignments = moduleAssignments.map((m) => m.module);
-
     // Pillar assignments
     let pillar_assignments: string[] = [];
     try {
@@ -585,9 +687,8 @@ export class AuthService implements OnModuleInit {
         (user.rankLevel != null && user.rankLevel <= 10),
       permissions,
       module_overrides,
-      module_levels,
-      module_assignments,
       pillar_assignments,
+      ...(await this.buildPageAccess(userId)),
       role: roles.length > 0 ? { name: roles[0].name } : undefined,
     };
   }

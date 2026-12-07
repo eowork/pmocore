@@ -1,8 +1,17 @@
-import { Entity, Filter, PrimaryKey, Property } from '@mikro-orm/core';
+import {
+  Entity,
+  EntityRepositoryType,
+  Filter,
+  PrimaryKey,
+  Property,
+} from '@mikro-orm/core';
+import { RoleRepository } from '../../access-control/repository/role.repository';
 
 @Filter({ name: 'notDeleted', cond: { deletedAt: null }, default: true })
-@Entity({ tableName: 'roles' })
+@Entity({ tableName: 'roles', repository: () => RoleRepository })
 export class Role {
+  [EntityRepositoryType]?: RoleRepository;
+
   @PrimaryKey({ type: 'uuid', defaultRaw: 'gen_random_uuid()' })
   id!: string;
 
@@ -10,13 +19,13 @@ export class Role {
   name!: string;
 
   @Property({ nullable: true, length: 255 })
-  displayName?: string;
+  displayName?: string | null;
 
   @Property({ nullable: true, columnType: 'text' })
-  description?: string;
+  description?: string | null;
 
   @Property({ nullable: true, type: 'integer' })
-  rank?: number;
+  rank?: number | null;
 
   @Property({ type: 'boolean', default: false })
   isSystem: boolean = false;

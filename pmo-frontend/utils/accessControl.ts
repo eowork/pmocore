@@ -32,13 +32,24 @@ export function labelForAccessModule(value: string | null | undefined): string {
   return _moduleTitle.get(value) || value
 }
 
+/** 'reference_data_funding_sources' -> 'Reference Data Funding Sources' (fallback label). */
+export function humanizeCode(code: string): string {
+  return code.split(/[_-]+/).filter(Boolean).map(w => w[0]!.toUpperCase() + w.slice(1)).join(' ')
+}
+
 export interface AccessRequest {
   id: string
   user_id: string
+  /** System module code (system_modules.code), e.g. 'operations'; legacy rows hold 'coi' etc. */
   requested_module: string
-  requested_level: string
+  /** Page codes requested inside the module (page_modules.code). Empty on legacy rows. */
+  requested_pages?: string[]
+  /** Legacy level-based requests only. */
+  requested_level?: string | null
   justification: string | null
-  status: 'PENDING' | 'APPROVED' | 'DENIED'
+  status: 'PENDING' | 'APPROVED' | 'DENIED' | 'REVOKED' | 'CANCELLED' | 'EXPIRED' | 'ARCHIVED'
+  /** Pages actually granted on approval (may be fewer than requested). */
+  granted_pages?: string[] | null
   granted_level: string | null
   decision_note: string | null
   decided_by: string | null

@@ -53,11 +53,18 @@ const TAB_ACTION_MATRIX: Record<string, Partial<Record<TabAction, string[]>>> = 
 
 export function useCoiAccess(project: Ref<UIProjectDetail | null>) {
   const authStore = useAuthStore()
-  const { isAdmin, moduleLevels, canAdd, canApprove } = usePermissions()
+  const { isAdmin, canAdd, canEdit, canApprove } = usePermissions()
 
-  // PHASE BBBF (Track 2): the user's COI access level (institutional users with COI view access but
-  // no explicit grant default to Viewer — view-only Overview).
-  const coiLevel = computed(() => moduleLevels.value['coi'] || 'Viewer')
+  // The user's COI access tier, from the page permission grants of the Infrastructure Projects
+  // page (page_permission_grants.construction_infrastructure_projects): Admin = Manager,
+  // an 'approve' grant = Approver, a 'create' or 'edit' grant = Contributor, otherwise Viewer
+  // (view-only Overview).
+  const coiLevel = computed(() => {
+    if (isAdmin.value) return 'Manager'
+    if (canApprove('coi')) return 'Approver'
+    if (canAdd('coi') || canEdit('coi')) return 'Contributor'
+    return 'Viewer'
+  })
   // VG-A: session-loaded permission map (stateless at render time)
   const permStore = useProjectPermissionsStore()
 
@@ -228,7 +235,7 @@ export function useCoiAccess(project: Ref<UIProjectDetail | null>) {
     // that the list shows the whole portfolio rather than only assigned work, that mismatch
     // would surface on every project in the institution instead of on none.
     if (!isOwnerOrAssigned.value) return false
-    if (canApprove('coi') || canAdd('coi')) return true
+    if (canApprove('coi') || canEdit('coi')) return true
     return effectivePermissions.value.canEdit ?? false
   })
 

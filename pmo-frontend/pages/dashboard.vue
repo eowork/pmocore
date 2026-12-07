@@ -10,7 +10,22 @@ definePageMeta({
 const authStore = useAuthStore()
 const router = useRouter()
 const api = useApi()
-const { isContractor, isAdmin } = usePermissions()
+const { isContractor, isAdmin, canOpenPath } = usePermissions()
+
+// Links on this page are offered only where the user may go: the module must be granted
+// (module_assignments) and the page granted (page_grants), the same checks as the sidebar and
+// the permission middleware. The analytics summaries themselves stay visible to everyone.
+const canOpenCoi = computed(() => canOpenPath('/coi'))
+const quickActions = computed(() =>
+  [
+    { title: 'Infrastructure Projects', subtitle: 'View and manage COI portfolio', icon: 'mdi-office-building', to: '/coi', show: true },
+    { title: 'Physical Accomplishments', subtitle: 'BAR No. 1 performance tracking', icon: 'mdi-chart-timeline-variant', to: '/university-operations/physical', show: !isContractor.value },
+    { title: 'Financial Accomplishments', subtitle: 'BAR No. 2 financial utilization', icon: 'mdi-currency-php', to: '/university-operations/financial', show: !isContractor.value },
+    { title: 'Repair Projects', subtitle: 'Maintenance and repair tracking', icon: 'mdi-tools', to: '/repairs', show: !isContractor.value },
+    { title: 'University Operations', subtitle: 'Quarterly reporting and analytics', icon: 'mdi-school', to: '/university-operations', show: !isContractor.value },
+    { title: 'User Management', subtitle: 'Manage system accounts and roles', icon: 'mdi-account-group', to: '/users', show: isAdmin.value },
+  ].filter(a => a.show && canOpenPath(a.to)),
+)
 
 // PHASE BBBA (BBBA-1d): when the default-DENY module guard redirects a user here, surface the
 // pending-approval notice, then clear the query so it doesn't re-fire on refresh.
@@ -248,15 +263,15 @@ function formatCurrencyShort(amount: number): string {
       class="mb-6 pa-4"
       rounded="lg"
       elevation="1"
-      style="cursor:pointer"
-      @click="router.push('/coi')"
+      :style="canOpenCoi ? 'cursor:pointer' : undefined"
+      @click="canOpenCoi && router.push('/coi')"
     >
       <div class="d-flex align-center justify-space-between mb-3 flex-wrap ga-2">
         <div class="d-flex align-center ga-2">
           <v-icon icon="mdi-office-building" color="primary" />
           <h2 class="text-h6 font-weight-bold">Infrastructure Portfolio</h2>
         </div>
-        <v-btn size="small" color="primary" variant="tonal" prepend-icon="mdi-arrow-right" @click.stop="router.push('/coi')">
+        <v-btn v-if="canOpenCoi" size="small" color="primary" variant="tonal" prepend-icon="mdi-arrow-right" @click.stop="router.push('/coi')">
           View All Projects
         </v-btn>
       </div>
@@ -332,6 +347,7 @@ function formatCurrencyShort(amount: number): string {
             style="min-width: 140px"
           />
           <v-btn
+            v-if="canOpenPath('/university-operations')"
             size="small"
             variant="outlined"
             color="info"
@@ -441,63 +457,18 @@ function formatCurrencyShort(amount: number): string {
       <p class="text-caption text-grey-darken-1 mb-2">Navigate to CSU CORE modules and workflows</p>
       <v-list density="compact" nav>
         <v-list-item
-          prepend-icon="mdi-office-building"
-          title="Infrastructure Projects"
-          subtitle="View and manage COI portfolio"
-          to="/coi"
+          v-for="action in quickActions"
+          :key="action.to"
+          :prepend-icon="action.icon"
+          :title="action.title"
+          :subtitle="action.subtitle"
+          :to="action.to"
           rounded="lg"
         >
           <template #append><v-icon size="16">mdi-chevron-right</v-icon></template>
         </v-list-item>
-        <v-list-item
-          v-if="!isContractor"
-          prepend-icon="mdi-chart-timeline-variant"
-          title="Physical Accomplishments"
-          subtitle="BAR No. 1 performance tracking"
-          to="/university-operations/physical"
-          rounded="lg"
-        >
-          <template #append><v-icon size="16">mdi-chevron-right</v-icon></template>
-        </v-list-item>
-        <v-list-item
-          v-if="!isContractor"
-          prepend-icon="mdi-currency-php"
-          title="Financial Accomplishments"
-          subtitle="BAR No. 2 financial utilization"
-          to="/university-operations/financial"
-          rounded="lg"
-        >
-          <template #append><v-icon size="16">mdi-chevron-right</v-icon></template>
-        </v-list-item>
-        <v-list-item
-          v-if="!isContractor"
-          prepend-icon="mdi-tools"
-          title="Repair Projects"
-          subtitle="Maintenance and repair tracking"
-          to="/repairs"
-          rounded="lg"
-        >
-          <template #append><v-icon size="16">mdi-chevron-right</v-icon></template>
-        </v-list-item>
-        <v-list-item
-          v-if="!isContractor"
-          prepend-icon="mdi-school"
-          title="University Operations"
-          subtitle="Quarterly reporting and analytics"
-          to="/university-operations"
-          rounded="lg"
-        >
-          <template #append><v-icon size="16">mdi-chevron-right</v-icon></template>
-        </v-list-item>
-        <v-list-item
-          v-if="isAdmin"
-          prepend-icon="mdi-account-group"
-          title="User Management"
-          subtitle="Manage system accounts and roles"
-          to="/users"
-          rounded="lg"
-        >
-          <template #append><v-icon size="16">mdi-chevron-right</v-icon></template>
+        <v-list-item v-if="!quickActions.length" class="text-caption text-grey">
+          No modules granted yet — use Request Access in the user menu.
         </v-list-item>
       </v-list>
     </v-card>

@@ -28,7 +28,10 @@ import {
   UserPermissionOverride,
   UserModuleAssignment,
   UserPillarAssignment,
+  SystemModule,
 } from '../database/entities';
+import { ModuleType } from '../common/enums';
+import { systemModuleCodeForLegacy } from '../common/utils/legacy-module-type';
 import { ActivityLogService } from '../activity-logs/activity-log.service';
 import { ActivityAction } from '../activity-logs/activity-log.entity';
 import { JwtPayload } from '../common/interfaces';
@@ -1020,7 +1023,7 @@ export class UsersService {
               u.email as assigned_by_email
        FROM user_module_assignments uma
        LEFT JOIN users u ON uma.assigned_by = u.id
-       WHERE uma.user_id = ?
+       WHERE uma.user_id = ? AND uma.module IS NOT NULL
        ORDER BY uma.module`,
       [userId],
     );
@@ -1070,6 +1073,7 @@ export class UsersService {
     const entity = this.em.create(UserModuleAssignment, {
       userId,
       module: module as any,
+      system_module: await this.legacySystemModule(this.em, module),
       assignedBy: adminId,
     });
     await this.em.persistAndFlush(entity);
@@ -1130,11 +1134,25 @@ export class UsersService {
     const finalModules = modules.includes('ALL') ? ['ALL'] : modules;
 
     await this.em.transactional(async (em) => {
-      await em.nativeDelete(UserModuleAssignment, { userId });
+      // Only legacy rows missing from the new list are removed, and only missing ones are
+      // added. Rows that stay keep their id, so the page grants under them (cascaded on
+      // delete) survive, and assignments with no legacy module (module null, made through
+      // /user-module-assignment) are never touched: NOT IN does not match NULL.
+      await em.nativeDelete(UserModuleAssignment, {
+        userId,
+        module: { $nin: finalModules as ModuleType[] },
+      });
+      const kept = await em.find(UserModuleAssignment, {
+        userId,
+        module: { $in: finalModules as ModuleType[] },
+      });
+      const have = new Set(kept.map((k) => k.module));
       for (const m of finalModules) {
+        if (have.has(m as ModuleType)) continue;
         const entity = em.create(UserModuleAssignment, {
           userId,
           module: m as any,
+          system_module: await this.legacySystemModule(em, m),
           assignedBy: adminId,
         });
         em.persist(entity);
@@ -1146,6 +1164,19 @@ export class UsersService {
     );
 
     return { success: true, assigned: finalModules };
+  }
+
+  /**
+   * The system module a legacy ModuleType maps to, so rows written through the legacy
+   * endpoints are linked like the ones made through /user-module-assignment. Null for ALL,
+   * or if the module has not been seeded.
+   */
+  private async legacySystemModule(
+    em: EntityManager,
+    module: string,
+  ): Promise<SystemModule | null> {
+    const code = systemModuleCodeForLegacy(module as ModuleType);
+    return code ? em.findOne(SystemModule, { code }) : null;
   }
 
   // --- Pillar Assignments ---
@@ -1551,6 +1582,7 @@ export class UsersService {
                 const entity = em.create(UserModuleAssignment, {
                   userId,
                   module: dto.key as any,
+                  system_module: await this.legacySystemModule(em, dto.key),
                   assignedBy: adminId,
                 });
                 em.persist(entity);

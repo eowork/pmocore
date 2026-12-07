@@ -1,8 +1,12 @@
 <script setup lang="ts">
 // PHASE BBBA (BBBA-3e) + BBBF (Track 4): admin Access Requests queue with bulk actions, search & filters.
+//
+// A request names a module and the pages asked for (requested_pages). Approving grants the
+// pages the admin keeps checked (granted_pages, at least one); the user gets the module
+// assignment and those page grants. Legacy level-based requests (no pages) still show and
+// approve with a level.
 import {
   ACCESS_LEVEL_OPTIONS,
-  labelForAccessModule,
   type AccessRequest,
 } from '~/utils/accessControl'
 
@@ -10,6 +14,9 @@ definePageMeta({ middleware: ['auth', 'permission'] })
 
 const api = useApi()
 const toast = useToast()
+// Module and page names/notes for the requested pages.
+const req = useAccessRequest()
+const isPageRequest = (r: AccessRequest | null) => !!r?.requested_pages?.length
 
 const rows = ref<AccessRequest[]>([])
 const loading = ref(false)
@@ -36,6 +43,8 @@ const dialog = ref(false)
 const mode = ref<'APPROVE' | 'DENY'>('APPROVE')
 const active = ref<AccessRequest | null>(null)
 const grantedLevel = ref('')
+/** Pages to grant on approval — starts as every requested page; the admin may uncheck some. */
+const grantedPages = ref<string[]>([])
 const note = ref('')
 const saving = ref(false)
 const levelOptions = ACCESS_LEVEL_OPTIONS
@@ -43,9 +52,9 @@ const levelOptions = ACCESS_LEVEL_OPTIONS
 const headers = [
   { title: 'User', key: 'user', sortable: false },
   { title: 'Module', key: 'requested_module' },
-  { title: 'Requested', key: 'requested_level' },
+  { title: 'Requested Pages', key: 'requested_pages', sortable: false },
   { title: 'Status', key: 'status' },
-  { title: 'Requested', key: 'requested_at' },
+  { title: 'Requested On', key: 'requested_at' },
   { title: 'Actions', key: 'actions', sortable: false, align: 'end' as const },
 ]
 
@@ -85,17 +94,37 @@ async function load() {
 
 // Per-row
 function openApprove(r: AccessRequest) {
-  active.value = r; mode.value = 'APPROVE'; grantedLevel.value = r.requested_level; note.value = ''; dialog.value = true
+  active.value = r; mode.value = 'APPROVE'
+  grantedLevel.value = r.requested_level ?? ''
+  grantedPages.value = [...(r.requested_pages ?? [])]
+  note.value = ''; dialog.value = true
 }
 function openDeny(r: AccessRequest) {
   active.value = r; mode.value = 'DENY'; note.value = ''; dialog.value = true
 }
+function toggleGranted(code: string) {
+  grantedPages.value = grantedPages.value.includes(code)
+    ? grantedPages.value.filter(c => c !== code)
+    : [...grantedPages.value, code]
+}
+const canConfirm = computed(() =>
+  mode.value === 'DENY' || !isPageRequest(active.value) || grantedPages.value.length > 0)
+
+/** Pages shown for a row: granted ones once approved (when the backend reports them), else requested. */
+function rowPages(r: AccessRequest): { code: string; name: string; note: string; granted: boolean | null }[] {
+  const granted = r.status !== 'PENDING' && r.granted_pages ? new Set(r.granted_pages) : null
+  return (r.requested_pages ?? []).map(code => ({ ...req.pageInfo(code), granted: granted ? granted.has(code) : null }))
+}
+
 async function confirm() {
-  if (!active.value) return
+  if (!active.value || !canConfirm.value) return
   saving.value = true
   try {
     const payload: Record<string, unknown> = { decision: mode.value, decision_note: note.value || undefined }
-    if (mode.value === 'APPROVE') payload.granted_level = grantedLevel.value
+    if (mode.value === 'APPROVE') {
+      if (isPageRequest(active.value)) payload.granted_pages = grantedPages.value
+      else payload.granted_level = grantedLevel.value
+    }
     await api.patch(`/api/access-requests/${active.value.id}/decide`, payload)
     toast.success(mode.value === 'APPROVE' ? 'Access granted.' : 'Request denied.')
     dialog.value = false
@@ -191,7 +220,10 @@ let searchTimer: ReturnType<typeof setTimeout> | null = null
 watch(search, () => { if (searchTimer) clearTimeout(searchTimer); searchTimer = setTimeout(load, 350) })
 watch([statusFilter, dateFrom, dateTo], load)
 
-onMounted(load)
+onMounted(() => {
+  load()
+  req.loadCatalog()
+})
 </script>
 
 <template>
@@ -250,9 +282,30 @@ onMounted(load)
           <div class="font-weight-medium">{{ fullName(item) }}</div>
           <div class="text-caption text-medium-emphasis">{{ item.user?.email }}</div>
         </template>
-        <template #item.requested_module="{ item }">{{ labelForAccessModule(item.requested_module) }}</template>
-        <template #item.requested_level="{ item }">
-          <v-chip size="small" variant="tonal" color="primary">{{ item.requested_level }}</v-chip>
+        <template #item.requested_module="{ item }">
+          <span class="font-weight-medium">{{ req.moduleName(item.requested_module) }}</span>
+        </template>
+        <template #item.requested_pages="{ item }">
+          <div v-if="isPageRequest(item)" class="d-flex flex-wrap ga-1 py-2">
+            <v-tooltip v-for="p in rowPages(item)" :key="p.code" :text="p.note || p.name" :disabled="!p.note" max-width="320" location="top">
+              <template #activator="{ props: tip }">
+                <v-chip
+                  v-bind="tip"
+                  size="small"
+                  variant="tonal"
+                  :color="p.granted === false ? 'grey' : 'primary'"
+                  :class="{ 'text-decoration-line-through': p.granted === false }"
+                  :prepend-icon="p.granted ? 'mdi-check' : undefined"
+                >
+                  {{ p.name }}
+                </v-chip>
+              </template>
+            </v-tooltip>
+          </div>
+          <v-chip v-else-if="item.requested_level" size="small" variant="outlined" color="grey-darken-1">
+            Legacy · {{ item.requested_level }}
+          </v-chip>
+          <span v-else class="text-caption text-medium-emphasis">—</span>
         </template>
         <template #item.status="{ item }">
           <v-chip size="small" variant="tonal" :color="statusColor(item.status)">{{ item.status }}</v-chip>
@@ -280,26 +333,73 @@ onMounted(load)
       </v-data-table>
     </v-card>
 
-    <v-dialog v-model="dialog" max-width="480">
+    <v-dialog v-model="dialog" max-width="560">
       <v-card>
         <v-card-title class="text-subtitle-1 font-weight-bold">
           {{ mode === 'APPROVE' ? 'Approve access' : 'Deny request' }}
         </v-card-title>
         <v-card-text>
-          <p class="text-body-2 mb-3">
-            {{ active ? labelForAccessModule(active.requested_module) : '' }} ·
-            requested <strong>{{ active?.requested_level }}</strong>
+          <div class="text-body-2 mb-1">
+            <strong>{{ active ? fullName(active) : '' }}</strong> requests
+            <strong>{{ active ? req.moduleName(active.requested_module) : '' }}</strong>
+          </div>
+          <p v-if="active?.justification" class="text-caption text-medium-emphasis mb-3">
+            “{{ active.justification }}”
           </p>
-          <v-select v-if="mode === 'APPROVE'" v-model="grantedLevel" label="Granted level"
-                    :items="levelOptions" item-title="title" item-value="value" variant="outlined"
-                    density="compact" hint="You may grant a lower level than requested." persistent-hint />
+
+          <!-- Page request: check the pages to grant (approve) or list them (deny) -->
+          <template v-if="isPageRequest(active)">
+            <div class="text-caption text-medium-emphasis mt-2 mb-1">
+              {{ mode === 'APPROVE' ? 'Pages to grant — uncheck any you do not want to grant' : 'Requested pages' }}
+            </div>
+            <v-card variant="outlined" rounded="lg">
+              <v-list density="compact" class="py-0">
+                <v-list-item
+                  v-for="p in rowPages(active!)"
+                  :key="p.code"
+                  :class="mode === 'APPROVE' ? '' : 'py-2'"
+                  @click="mode === 'APPROVE' && toggleGranted(p.code)"
+                >
+                  <template v-if="mode === 'APPROVE'" #prepend>
+                    <v-checkbox-btn
+                      :model-value="grantedPages.includes(p.code)"
+                      color="success"
+                      density="compact"
+                      class="mr-2"
+                      @click.stop="toggleGranted(p.code)"
+                    />
+                  </template>
+                  <v-list-item-title class="text-body-2 font-weight-medium">{{ p.name }}</v-list-item-title>
+                  <div v-if="p.note" class="text-caption text-medium-emphasis mt-1" style="white-space: normal">
+                    {{ p.note }}
+                  </div>
+                </v-list-item>
+              </v-list>
+            </v-card>
+            <p v-if="mode === 'APPROVE'" class="text-caption text-medium-emphasis mt-2 mb-0">
+              Approving assigns the module and grants the checked pages. What the user can do on them
+              follows their role's page permissions.
+            </p>
+            <p v-if="mode === 'APPROVE' && !grantedPages.length" class="text-caption text-error mt-1 mb-0">
+              Check at least one page, or deny the request instead.
+            </p>
+          </template>
+
+          <!-- Legacy level request -->
+          <template v-else>
+            <p class="text-body-2 mb-3">Legacy request · <strong>{{ active?.requested_level }}</strong></p>
+            <v-select v-if="mode === 'APPROVE'" v-model="grantedLevel" label="Granted level"
+                      :items="levelOptions" item-title="title" item-value="value" variant="outlined"
+                      density="compact" hint="You may grant a lower level than requested." persistent-hint />
+          </template>
           <v-textarea v-model="note" :label="mode === 'APPROVE' ? 'Note (optional)' : 'Reason (optional)'"
                       variant="outlined" density="compact" rows="2" class="mt-3" counter="1000" maxlength="1000" />
         </v-card-text>
         <v-card-actions>
           <v-spacer />
           <v-btn variant="text" @click="dialog = false">Cancel</v-btn>
-          <v-btn :color="mode === 'APPROVE' ? 'success' : 'error'" variant="flat" :loading="saving" @click="confirm">
+          <v-btn :color="mode === 'APPROVE' ? 'success' : 'error'" variant="flat" :loading="saving"
+                 :disabled="!canConfirm" @click="confirm">
             {{ mode === 'APPROVE' ? 'Approve' : 'Deny' }}
           </v-btn>
         </v-card-actions>
@@ -312,10 +412,24 @@ onMounted(load)
         <v-card-title class="text-subtitle-1 font-weight-bold">Revoke access</v-card-title>
         <v-card-text>
           <v-alert type="warning" variant="tonal" density="compact" class="mb-3">
-            This removes <strong>{{ revokeTarget ? labelForAccessModule(revokeTarget.requested_module) : '' }}</strong>
+            This removes <strong>{{ revokeTarget ? req.moduleName(revokeTarget.requested_module) : '' }}</strong>
             access for <strong>{{ revokeTarget ? fullName(revokeTarget) : '' }}</strong> immediately.
             The request is kept as REVOKED for audit.
           </v-alert>
+          <div v-if="revokeTarget && isPageRequest(revokeTarget)" class="mb-3">
+            <div class="text-caption text-medium-emphasis mb-1">Pages that lose their grant</div>
+            <div class="d-flex flex-wrap ga-1">
+              <v-chip
+                v-for="p in rowPages(revokeTarget).filter(x => x.granted !== false)"
+                :key="p.code"
+                size="small"
+                variant="tonal"
+                color="deep-orange"
+              >
+                {{ p.name }}
+              </v-chip>
+            </div>
+          </div>
           <v-textarea v-model="revokeNote" label="Reason (optional)" variant="outlined"
                       density="compact" rows="2" counter="1000" maxlength="1000" />
         </v-card-text>
