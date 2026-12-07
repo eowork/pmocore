@@ -129,26 +129,5 @@ onMounted(() => req.load())
         </v-alert>
       </v-card-text>
     </v-card>
-
-    <template v-if="req.myRequests.value.length">
-      <div class="text-caption text-medium-emphasis mb-2">Your requests</div>
-      <v-card elevation="1" rounded="lg">
-        <v-list density="compact">
-          <v-list-item v-for="r in req.myRequests.value" :key="r.id">
-            <v-list-item-title class="font-weight-medium">{{ req.describeRequest(r).module }}</v-list-item-title>
-            <div class="d-flex flex-wrap ga-1 mt-1">
-              <v-chip v-for="p in req.describeRequest(r).pages" :key="p" size="x-small" variant="outlined">{{ p }}</v-chip>
-            </div>
-            <template #append>
-              <div class="d-flex align-center ga-2">
-                <v-chip size="small" :color="statusColor(r.status)" variant="tonal">{{ r.status }}</v-chip>
-                <v-btn v-if="r.status === 'PENDING'" size="x-small" variant="text" color="blue-grey"
-                       :loading="cancelling === r.id" @click="cancelRequest(r)">Cancel</v-btn>
-              </div>
-            </template>
-          </v-list-item>
-        </v-list>
-      </v-card>
-    </template>
   </v-container>
 </template>

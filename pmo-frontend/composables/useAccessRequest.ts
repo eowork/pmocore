@@ -138,6 +138,11 @@ export function useAccessRequest() {
     ?? (ACCESS_REQUEST_MODULE_OPTIONS.some(o => o.value === code) ? labelForAccessModule(code) : humanizeCode(code))
   const pageName = (code: string) =>
     catalog.value.flatMap(m => m.pages).find(p => p.code === code)?.name ?? humanizeCode(code)
+  /** Name and note of a page, for showing what a requested page is for. */
+  const pageInfo = (code: string): { code: string; name: string; note: string } => {
+    const p = catalog.value.flatMap(m => m.pages).find(x => x.code === code)
+    return { code, name: p?.name ?? humanizeCode(code), note: p?.note ?? PAGE_NOTES[code] ?? '' }
+  }
 
   /** Frontend module key (?module=coi from the middleware) -> system module code. */
   const moduleCodeFor = (key: string) => SYSTEM_MODULE_CODES[key] ?? key
@@ -165,7 +170,7 @@ export function useAccessRequest() {
 
   return {
     catalog, myRequests, loading, requestable, isSelfRequestable,
-    load, loadMine, submit, moduleName, pageName, moduleCodeFor, describeRequest,
+    load, loadCatalog, loadMine, submit, moduleName, pageName, pageInfo, moduleCodeFor, describeRequest,
   }
 }
 
