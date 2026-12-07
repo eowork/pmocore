@@ -47,7 +47,9 @@ export interface AccessRequest {
   /** Legacy level-based requests only. */
   requested_level?: string | null
   justification: string | null
-  status: 'PENDING' | 'APPROVED' | 'DENIED'
+  status: 'PENDING' | 'APPROVED' | 'DENIED' | 'REVOKED' | 'CANCELLED' | 'EXPIRED' | 'ARCHIVED'
+  /** Pages actually granted on approval (may be fewer than requested). */
+  granted_pages?: string[] | null
   granted_level: string | null
   decision_note: string | null
   decided_by: string | null
