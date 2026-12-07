@@ -3,7 +3,7 @@
 // the authenticated user's profile is incomplete. Collects identity confirmation + professional
 // info, lets them request module access (business-friendly), then shows an approval timeline.
 import { CAMPUS_OPTIONS } from '~/utils/campus'
-import { ACCESS_REQUEST_MODULE_OPTIONS, SELF_SERVICE_LEVEL_OPTIONS, labelForAccessModule, type AccessRequest } from '~/utils/accessControl'
+import { countSelected, type PageSelection } from '~/composables/useAccessRequest'
 
 definePageMeta({ middleware: ['auth'] })
 
@@ -14,7 +14,6 @@ const authStore = useAuthStore()
 const STEPS = ['Identity', 'Professional Info', 'Request Access', 'Submit', 'Status']
 const step = ref(0)
 const submitting = ref(false)
-const myRequests = ref<AccessRequest[]>([])
 
 const form = ref({
   position: '',
@@ -23,15 +22,18 @@ const form = ref({
   justification: '',
 })
 
-// PHASE BBBF (Track 3 / Task A): multi-module selection + a single requested ROLE per module.
-// Self-service requests are capped at Viewer/Contributor — Approver/Manager is granted
-// manually by a SuperAdmin per-user (users/access-[id].vue), never requested directly.
-const roleOptions = SELF_SERVICE_LEVEL_OPTIONS
-const moduleOptions = ACCESS_REQUEST_MODULE_OPTIONS
-const moduleSelections = ref<Record<string, { checked: boolean; role: string }>>(
-  Object.fromEntries(moduleOptions.map(m => [m.value, { checked: false, role: 'Viewer' }])),
+// Request Access step: one or more pages in one or more modules (no level). Approval assigns the
+// module and grants the pages; what the user may do there follows their role's page permissions.
+const req = useAccessRequest()
+const selection = ref<PageSelection>({})
+const selectedCount = computed(() => countSelected(selection.value))
+/** Selected pages grouped by module, for the review step. */
+const selectedGroups = computed(() =>
+  Object.entries(selection.value)
+    .filter(([, pages]) => pages.length)
+    .map(([module, pages]) => ({ module: req.moduleName(module), pages: pages.map(req.pageName) })),
 )
-const selectedModules = computed(() => moduleOptions.filter(m => moduleSelections.value[m.value]?.checked))
+onMounted(() => req.load())
 
 const fullName = computed(() => authStore.userFullName)
 const email = computed(() => authStore.userEmail)
@@ -56,31 +58,17 @@ async function submit() {
       campus: form.value.campus || undefined,
       profile_completed: true,
     })
-    // One access request per selected module, using the chosen role.
-    for (const m of selectedModules.value) {
-      await api.post('/api/access-requests', {
-        requested_module: m.value,
-        requested_level: moduleSelections.value[m.value].role,
-        justification: form.value.justification || undefined,
-      })
-    }
+    // One access request per module with pages selected.
+    await req.submit(selection.value, form.value.justification)
     // Refresh the session so the onboarding gate releases.
     await authStore.fetchCurrentUser()
-    await loadMyRequests()
+    await req.loadMine()
     toast.success('Onboarding complete.')
     step.value = 4 // Status
   } catch (e: any) {
     toast.error(e?.data?.message || e?.message || 'Could not complete onboarding.')
   } finally {
     submitting.value = false
-  }
-}
-
-async function loadMyRequests() {
-  try {
-    myRequests.value = await api.get<AccessRequest[]>('/api/access-requests/mine')
-  } catch {
-    // non-fatal
   }
 }
 
@@ -147,44 +135,24 @@ function statusColor(s: string): string {
           </v-card-text>
         </v-window-item>
 
-        <!-- Step 3 — Request Access (multi-module + a single requested role each) -->
+        <!-- Step 3 — Request Access (one or more pages, in one or more modules) -->
         <v-window-item :value="2">
           <v-card-text>
             <div class="text-subtitle-1 font-weight-bold mb-1">Request access (optional)</div>
             <p class="text-caption text-medium-emphasis mb-3">
-              The CSU Core Dashboard is already available to you. Select any additional modules you need
-              and the role you're requesting — an administrator will determine your final permissions.
+              The CSU Core Dashboard is already available to you. Select the pages you need — in one
+              module or several. An administrator reviews each request; what you can do on a granted
+              page follows your role.
             </p>
-            <v-row dense>
-              <v-col v-for="m in moduleOptions" :key="m.value" cols="12" sm="6">
-                <v-card variant="outlined" rounded="lg" class="pa-3 h-100">
-                  <v-checkbox
-                    v-model="moduleSelections[m.value].checked"
-                    :label="m.title"
-                    density="compact"
-                    hide-details
-                    color="primary"
-                  />
-                  <v-expand-transition>
-                    <div v-if="moduleSelections[m.value].checked" class="ms-2 mt-2">
-                      <v-select
-                        v-model="moduleSelections[m.value].role"
-                        :items="roleOptions"
-                        item-title="title"
-                        item-value="value"
-                        label="Requested role"
-                        density="compact"
-                        variant="outlined"
-                        hide-details
-                        :hint="roleOptions.find(r => r.value === moduleSelections[m.value].role)?.hint"
-                      />
-                    </div>
-                  </v-expand-transition>
-                </v-card>
-              </v-col>
-            </v-row>
+            <div v-if="req.loading.value" class="d-flex justify-center py-6">
+              <v-progress-circular indeterminate color="primary" />
+            </div>
+            <AccessPagePicker v-else-if="req.requestable.value.length" v-model="selection" :modules="req.requestable.value" />
+            <v-alert v-else type="info" variant="tonal" density="compact">
+              No additional pages are available to request.
+            </v-alert>
             <v-textarea v-model="form.justification" label="Reason (optional)" variant="outlined"
-                        density="compact" rows="2" class="mt-3" :disabled="selectedModules.length === 0" />
+                        density="compact" rows="2" class="mt-3" :disabled="selectedCount === 0" />
           </v-card-text>
         </v-window-item>
 
@@ -197,12 +165,13 @@ function statusColor(s: string): string {
               <v-list-item title="Office" :subtitle="form.office || '—'" />
               <v-list-item title="Campus" :subtitle="CAMPUS_OPTIONS.find(c => c.value === form.campus)?.title || '—'" />
             </v-list>
-            <div v-if="selectedModules.length" class="mt-2">
-              <div class="text-caption text-medium-emphasis mb-1">Requested access</div>
-              <div class="d-flex flex-wrap ga-2">
-                <v-chip v-for="m in selectedModules" :key="m.value" size="small" variant="tonal" color="primary">
-                  {{ m.title }} · {{ moduleSelections[m.value].role }}
-                </v-chip>
+            <div v-if="selectedGroups.length" class="mt-2">
+              <div class="text-caption text-medium-emphasis mb-1">Requested pages</div>
+              <div v-for="g in selectedGroups" :key="g.module" class="mb-2">
+                <div class="text-body-2 font-weight-medium">{{ g.module }}</div>
+                <div class="d-flex flex-wrap ga-1 mt-1">
+                  <v-chip v-for="p in g.pages" :key="p" size="small" variant="tonal" color="primary">{{ p }}</v-chip>
+                </div>
               </div>
             </div>
             <p v-else class="text-caption text-medium-emphasis mt-2">No additional access requested (dashboard only).</p>
@@ -216,11 +185,12 @@ function statusColor(s: string): string {
             <v-alert type="success" variant="tonal" density="compact" class="mb-3">
               Your profile is complete. You now have dashboard access.
             </v-alert>
-            <template v-if="myRequests.length">
+            <template v-if="req.myRequests.value.length">
               <div class="text-caption text-medium-emphasis mb-2">Access request status</div>
               <v-timeline density="compact" side="end" truncate-line="both">
-                <v-timeline-item v-for="r in myRequests" :key="r.id" :dot-color="statusColor(r.status)" size="small">
-                  <div class="text-body-2 font-weight-medium">{{ labelForAccessModule(r.requested_module) }} · {{ r.requested_level }}</div>
+                <v-timeline-item v-for="r in req.myRequests.value" :key="r.id" :dot-color="statusColor(r.status)" size="small">
+                  <div class="text-body-2 font-weight-medium">{{ req.describeRequest(r).module }}</div>
+                  <div class="text-caption text-medium-emphasis">{{ req.describeRequest(r).pages.join(', ') }}</div>
                   <div class="text-caption" :class="`text-${statusColor(r.status)}`">{{ r.status }}</div>
                 </v-timeline-item>
               </v-timeline>

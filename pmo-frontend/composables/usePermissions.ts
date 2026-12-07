@@ -119,7 +119,7 @@ const GATED_MODULES = ["coi", "repairs", "university_operations"];
  * module_assignments). A non-admin sees a module only when assigned to its system module. Keys
  * not listed (dashboard, ...) are not gated by assignment.
  */
-const SYSTEM_MODULE_CODES: Record<string, string> = {
+export const SYSTEM_MODULE_CODES: Record<string, string> = {
   university_operations: "operations",
   "university-operations-physical": "operations",
   "university-operations-financial": "operations",
