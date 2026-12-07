@@ -762,7 +762,7 @@ function drillToStatus(status: string) {
 }
 
 const progressDistChart = computed(() => {
-  const buckets = [0, 0, 0, 0]
+  const buckets: [number, number, number, number] = [0, 0, 0, 0]
   projects.value.forEach(p => {
     const pct = Number(p.physicalAccomplishment) || 0
     if (pct < 25) buckets[0]++
@@ -1787,7 +1787,7 @@ onMounted(() => { fetchProjects(); fetchAnalytics() })
               <v-card-title class="text-body-1 font-weight-bold mb-1">Avg Physical Progress by Campus</v-card-title>
               <v-card-subtitle class="text-caption pb-2">Which campuses are most advanced in construction delivery?</v-card-subtitle>
               <VueApexCharts
-                v-if="campusProgressChart.series[0].data.length > 0"
+                v-if="(campusProgressChart.series[0]?.data.length ?? 0) > 0"
                 type="bar"
                 height="220"
                 :options="campusProgressChart.options"
@@ -1856,7 +1856,7 @@ onMounted(() => { fetchProjects(); fetchAnalytics() })
               <v-card-title class="text-body-1 font-weight-bold mb-1">Projects by Contractor</v-card-title>
               <v-card-subtitle class="text-caption pb-2">Which contractors have the most active projects?</v-card-subtitle>
               <VueApexCharts
-                v-if="contractorChart.series[0]?.data?.length > 0"
+                v-if="(contractorChart.series[0]?.data?.length ?? 0) > 0"
                 type="bar"
                 height="260"
                 :options="contractorChart.options"

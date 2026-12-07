@@ -27,11 +27,13 @@ import {
   UpdateTimelineEntryDto,
 } from '../dto';
 import { JwtPayload } from '../../common/interfaces';
+import { PAGE, RequirePage } from '../../access-control/page-grant';
 
 @ApiTags('Construction Projects Timeline Diary Entries')
 @ApiBearerAuth('JWT-auth')
 @UseGuards(JwtAuthGuard, RolesGuard, ModuleAccessGuard)
 @RequireModule('coi')
+@RequirePage(PAGE.INFRASTRUCTURE_PROJECTS)
 @Controller('construction-projects')
 export class TimelineDiaryEntryController {
   constructor(private readonly service: TimelineDiaryEntryService) {}

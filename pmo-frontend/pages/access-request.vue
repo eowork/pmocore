@@ -1,54 +1,35 @@
 <script setup lang="ts">
 // PHASE BBBD (Track 5, BBBD-5c): standalone "Request Access" page reached from the User Menu.
 // Replaces the dashboard panel (Task F) — keeps the dashboard analytics-first.
-import {
-  ACCESS_REQUEST_MODULE_OPTIONS,
-  ACCESS_LEVEL_OPTIONS,
-  labelForAccessModule,
-  type AccessRequest,
-} from '~/utils/accessControl'
-import {SELF_SERVICE_LEVEL_OPTIONS} from "../utils/accessControl";
+//
+// The user asks for pages, not a level: one or more pages in one or more modules. Approval
+// assigns the module and grants those pages; what they can do there follows their role's page
+// permissions. Only pages the user does not hold and has not already asked for are offered.
+import type { AccessRequest } from '~/utils/accessControl'
+import { countSelected, type PageSelection } from '~/composables/useAccessRequest'
 
 definePageMeta({ middleware: ['auth'] })
 
-const api = useApi()
 const toast = useToast()
-// PHASE BBBE (Track 2): view is universal — a "request" is for CONTRIBUTE access (Contributor+),
-// so offer modules where the user lacks a contribute level and has no pending request.
-const { moduleLevels } = usePermissions()
+const req = useAccessRequest()
 
-const myRequests = ref<AccessRequest[]>([])
+const selection = ref<PageSelection>({})
+const justification = ref('')
 const submitting = ref(false)
-const form = ref({ requested_module: '', requested_level: 'Contributor', justification: '' })
-
-const levelOptions = SELF_SERVICE_LEVEL_OPTIONS
-const pendingModules = computed(
-  () => new Set(myRequests.value.filter(r => r.status === 'PENDING').map(r => r.requested_module)),
-)
-const requestableModules = computed(() =>
-  ACCESS_REQUEST_MODULE_OPTIONS.filter(m => {
-    const level = moduleLevels.value[m.value]
-    const hasContribute = !!level && level !== 'Viewer'
-    return !hasContribute && !pendingModules.value.has(m.value)
-  }),
-)
-
-async function loadMine() {
-  try {
-    myRequests.value = await api.get<AccessRequest[]>('/api/access-requests/mine')
-  } catch { /* non-fatal */ }
-}
+const selectedCount = computed(() => countSelected(selection.value))
 
 async function submit() {
-  if (!form.value.requested_module) return
+  if (!selectedCount.value) return
   submitting.value = true
   try {
-    await api.post('/api/access-requests', { ...form.value })
-    toast.success('Request submitted — pending administrator approval.')
-    form.value = { requested_module: '', requested_level: 'Viewer', justification: '' }
-    await loadMine()
+    const sent = await req.submit(selection.value, justification.value)
+    toast.success(`${sent === 1 ? 'Request' : `${sent} requests`} submitted — pending administrator approval.`)
+    selection.value = {}
+    justification.value = ''
+    await req.loadMine()
   } catch (e: any) {
     toast.error(e?.data?.message || e?.message || 'Could not submit request.')
+    await req.loadMine()
   } finally {
     submitting.value = false
   }
@@ -59,13 +40,14 @@ function statusColor(s: string): string {
 }
 
 // PHASE BBBG (Track 2): let users withdraw their own pending request.
+const api = useApi()
 const cancelling = ref<string | null>(null)
 async function cancelRequest(r: AccessRequest) {
   cancelling.value = r.id
   try {
     await api.patch(`/api/access-requests/${r.id}/cancel`, {})
     toast.success('Request cancelled.')
-    await loadMine()
+    await req.loadMine()
   } catch (e: any) {
     toast.error(e?.data?.message || e?.message || 'Could not cancel the request.')
   } finally {
@@ -73,30 +55,28 @@ async function cancelRequest(r: AccessRequest) {
   }
 }
 
-// A locked module redirects here with ?module=<key>&denied=<path>. Naming the module the user
-// was turned away from — and pre-selecting it — keeps the redirect from reading as a dead end.
+// A locked module redirects here with ?module=<key>&denied=<path>. Name the module the user was
+// turned away from and open it in the picker, so the redirect does not read as a dead end.
 const route = useRoute()
 const deniedModule = computed(() => {
   const m = route.query.module
   const value = Array.isArray(m) ? m[0] : m
-  return value && ACCESS_REQUEST_MODULE_OPTIONS.some(o => o.value === value) ? value : ''
+  return value ? req.moduleCodeFor(value) : ''
 })
+const highlight = computed(() =>
+  deniedModule.value && req.requestable.value.some(m => m.code === deniedModule.value) ? [deniedModule.value] : [],
+)
+/** The module the user was turned away from can only be granted by an administrator. */
+const deniedAdminOnly = computed(() => !!deniedModule.value && !req.isSelfRequestable(deniedModule.value))
 
-onMounted(async () => {
-  // After loadMine, so a module with a request already pending is no longer offered and is
-  // not pre-selected into a value the dropdown does not carry.
-  await loadMine()
-  if (deniedModule.value && requestableModules.value.some(m => m.value === deniedModule.value)) {
-    form.value.requested_module = deniedModule.value
-  }
-})
+onMounted(() => req.load())
 </script>
 
 <template>
-  <v-container class="py-6" style="max-width: 720px">
+  <v-container class="py-6" style="max-width: 760px">
     <div class="d-flex align-center ga-2 mb-4">
       <v-icon color="primary">mdi-lock-open-outline</v-icon>
-      <h1 class="text-h6 font-weight-bold mb-0">Request Module Access</h1>
+      <h1 class="text-h6 font-weight-bold mb-0">Request Page Access</h1>
     </div>
 
     <v-alert
@@ -107,50 +87,47 @@ onMounted(async () => {
       class="mb-4"
       icon="mdi-lock-outline"
     >
-      <strong>{{ labelForAccessModule(deniedModule) }}</strong> is locked for your account.
-      An administrator has to grant you an access level before you can open it.
+      <strong>{{ req.moduleName(deniedModule) }}</strong> is locked for your account.
+      <template v-if="deniedAdminOnly">
+        It cannot be requested here — ask an administrator to grant it to you.
+      </template>
+      <template v-else>
+        Choose the pages you need below — an administrator has to grant them before you can open them.
+      </template>
     </v-alert>
 
     <v-card elevation="1" rounded="lg" class="mb-4">
       <v-card-text>
-        <template v-if="requestableModules.length">
-          <v-select v-model="form.requested_module" :items="requestableModules" item-title="title"
-                    item-value="value" label="Module" variant="outlined" density="compact" />
-          <v-select v-model="form.requested_level" :items="levelOptions" item-title="title" item-value="value"
-                    label="Responsibility" variant="outlined" density="compact"
-                    :hint="levelOptions.find(l => l.value === form.requested_level)?.hint" persistent-hint />
-          <v-textarea v-model="form.justification" label="Reason (optional)" variant="outlined" density="compact"
-                      rows="2" class="mt-3" counter="1000" maxlength="1000" />
-          <p class="text-caption text-medium-emphasis mt-2">
-            Your create/edit ability follows the access level an administrator grants.
+        <div v-if="req.loading.value" class="d-flex justify-center py-6">
+          <v-progress-circular indeterminate color="primary" />
+        </div>
+        <template v-else-if="req.requestable.value.length">
+          <p class="text-body-2 text-medium-emphasis mb-1">
+            Select the pages you need. You can pick several pages, in one module or both.
           </p>
-          <div class="d-flex justify-end">
+          <p class="text-caption text-medium-emphasis mb-4">
+            <v-icon size="14" class="mr-1">mdi-information-outline</v-icon>
+            Other modules (Repair Projects, GAD, Reference Data, reviews and administration) are
+            granted directly by an administrator and cannot be requested.
+          </p>
+          <AccessPagePicker v-model="selection" :modules="req.requestable.value" :highlight="highlight" />
+          <v-textarea v-model="justification" label="Reason (optional)" variant="outlined" density="compact"
+                      rows="2" class="mt-4" counter="1000" maxlength="1000" />
+          <p class="text-caption text-medium-emphasis mt-2">
+            What you can do on a granted page follows your role's permissions.
+          </p>
+          <div class="d-flex align-center justify-end ga-3">
+            <span v-if="selectedCount" class="text-caption text-medium-emphasis">
+              {{ selectedCount }} page{{ selectedCount === 1 ? '' : 's' }} selected
+            </span>
             <v-btn color="primary" variant="flat" :loading="submitting"
-                   :disabled="!form.requested_module" @click="submit">Submit Request</v-btn>
+                   :disabled="!selectedCount" @click="submit">Submit Request</v-btn>
           </div>
         </template>
         <v-alert v-else type="info" variant="tonal" density="compact">
-          You already have access to all available modules, or your requests are pending review.
+          You already have access to every available page, or your requests are pending review.
         </v-alert>
       </v-card-text>
     </v-card>
-
-    <template v-if="myRequests.length">
-      <div class="text-caption text-medium-emphasis mb-2">Your requests</div>
-      <v-card elevation="1" rounded="lg">
-        <v-list density="compact">
-          <v-list-item v-for="r in myRequests" :key="r.id">
-            <v-list-item-title>{{ labelForAccessModule(r.requested_module) }} · {{ r.requested_level }}</v-list-item-title>
-            <template #append>
-              <div class="d-flex align-center ga-2">
-                <v-chip size="small" :color="statusColor(r.status)" variant="tonal">{{ r.status }}</v-chip>
-                <v-btn v-if="r.status === 'PENDING'" size="x-small" variant="text" color="blue-grey"
-                       :loading="cancelling === r.id" @click="cancelRequest(r)">Cancel</v-btn>
-              </div>
-            </template>
-          </v-list-item>
-        </v-list>
-      </v-card>
-    </template>
   </v-container>
 </template>

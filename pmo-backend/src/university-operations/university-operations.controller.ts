@@ -30,9 +30,11 @@ import { UpdateOrganizationalInfoDto } from './dto/update-organizational-info.dt
 import { JwtAuthGuard, RolesGuard, ModuleAccessGuard } from '../auth/guards';
 import { Roles, CurrentUser, RequireModule } from '../auth/decorators';
 import { JwtPayload } from '../common/interfaces';
+import { PAGE, RequirePage, SkipPageGrant } from '../access-control/page-grant';
 
 @ApiTags('University Operations')
 @ApiBearerAuth('JWT-auth')
+@RequirePage(PAGE.BAR)
 @Controller('university-operations')
 // PHASE BBBE (Track 1): ModuleAccessGuard is the read/write authority — reads open to any
 // authenticated user (visibility), writes require override+level. The class-level
@@ -48,12 +50,14 @@ export class UniversityOperationsController {
     return this.service.findAll(query, user);
   }
 
+  @RequirePage(PAGE.BAR, PAGE.PENDING_REVIEWS)
   @Get('pending-review')
   @Roles()
   findPendingReview(@CurrentUser() user: JwtPayload) {
     return this.service.findPendingReview(user);
   }
 
+  @SkipPageGrant()
   @Get('my-drafts')
   findMyDrafts(@CurrentUser() user: JwtPayload) {
     return this.service.findMyDrafts(user.sub);
@@ -115,6 +119,7 @@ export class UniversityOperationsController {
    * Phase DE-A: Get pillar summary analytics
    * Returns aggregated metrics for each pillar: indicator counts, accomplishment rates
    */
+  @SkipPageGrant()
   @Get('analytics/pillar-summary')
   getPillarSummary(@Query('fiscal_year') fiscalYear: number) {
     return this.service.getPillarSummary(fiscalYear);
@@ -124,6 +129,7 @@ export class UniversityOperationsController {
    * Phase DE-A: Get quarterly trend data
    * Returns Q1-Q4 accomplishment trend for charting
    */
+  @SkipPageGrant()
   @Get('analytics/quarterly-trend')
   getQuarterlyTrend(
     @Query('fiscal_year') fiscalYear: number,
@@ -150,11 +156,13 @@ export class UniversityOperationsController {
 
   // ─── Phase EZ-C: Financial Analytics Endpoints ──────────────────────────────
 
+  @SkipPageGrant()
   @Get('analytics/financial-pillar-summary')
   getFinancialPillarSummary(@Query('fiscal_year') fiscalYear: number) {
     return this.service.getFinancialPillarSummary(fiscalYear);
   }
 
+  @SkipPageGrant()
   @Get('analytics/financial-quarterly-trend')
   getFinancialQuarterlyTrend(
     @Query('fiscal_year') fiscalYear: number,
@@ -195,6 +203,7 @@ export class UniversityOperationsController {
   // IMPORTANT: These MUST be defined BEFORE @Get(':id') to avoid route interception
   // ═══════════════════════════════════════════════════════════════
 
+  @SkipPageGrant()
   @Get('config/fiscal-years')
   getActiveFiscalYears() {
     return this.service.getActiveFiscalYears();
@@ -237,12 +246,14 @@ export class UniversityOperationsController {
     return this.service.findQuarterlyReports(query.fiscal_year, query.quarter);
   }
 
+  @RequirePage(PAGE.BAR, PAGE.PENDING_REVIEWS)
   @Get('quarterly-reports/pending-review')
   @Roles()
   findQuarterlyReportsPendingReview(@CurrentUser() user: JwtPayload) {
     return this.service.findQuarterlyReportsPendingReview(user);
   }
 
+  @RequirePage(PAGE.BAR, PAGE.PENDING_REVIEWS)
   @Get('quarterly-reports/pending-unlock')
   @Roles()
   findQuarterlyReportsPendingUnlock(@CurrentUser() user: JwtPayload) {
@@ -255,6 +266,7 @@ export class UniversityOperationsController {
     return this.service.findQuarterlyReportsReviewed(user);
   }
 
+  @RequirePage(PAGE.BAR, PAGE.PENDING_REVIEWS)
   @Get('quarterly-reports/submission-history')
   @Roles()
   findSubmissionHistory(
@@ -327,6 +339,7 @@ export class UniversityOperationsController {
   // Phase BBCH (Track 1): role gate relaxed — authority is now Admin OR an
   // Approver/Manager 'university_operations' module-level grant, enforced inside
   // the service via permissionResolver.canApproveModule().
+  @RequirePage(PAGE.BAR, PAGE.PENDING_REVIEWS)
   @Post('quarterly-reports/:id/unlock')
   @HttpCode(HttpStatus.OK)
   unlockQuarterlyReport(
@@ -350,6 +363,7 @@ export class UniversityOperationsController {
   // Phase BBCH (Track 1): role gate relaxed — authority is now Admin OR an
   // Approver/Manager 'university_operations' module-level grant, enforced inside
   // the service via permissionResolver.canApproveModule().
+  @RequirePage(PAGE.BAR, PAGE.PENDING_REVIEWS)
   @Post('quarterly-reports/:id/deny-unlock')
   @HttpCode(HttpStatus.OK)
   denyQuarterlyReportUnlock(
