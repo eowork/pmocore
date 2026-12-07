@@ -6,6 +6,10 @@ import { UPR_STATUS_META } from '~/composables/useUpr'
 const props = defineProps<{ entries: UprStatusHistoryEntry[]; loading?: boolean }>()
 
 const ordered = computed(() => [...props.entries].reverse())
+const latest = computed(() => ordered.value[0] ?? null)
+
+// Collapsed by default so the timeline doesn't push the page down; the header shows the latest change.
+const expanded = ref(false)
 
 function actorName(e: UprStatusHistoryEntry) {
   return [e.changed_by?.first_name, e.changed_by?.last_name].filter(Boolean).join(' ') || 'Unknown user'
@@ -25,10 +29,32 @@ function verb(e: UprStatusHistoryEntry) {
 
 <template>
   <v-card>
-    <v-card-title class="d-flex align-center">
+    <v-card-title
+      class="d-flex align-center upr-history-toggle"
+      role="button"
+      tabindex="0"
+      :aria-expanded="expanded"
+      @click="expanded = !expanded"
+      @keydown.enter.prevent="expanded = !expanded"
+      @keydown.space.prevent="expanded = !expanded"
+    >
       <v-icon start color="primary">mdi-history</v-icon>
       Status History
+      <v-chip v-if="!loading && entries.length" size="x-small" variant="tonal" class="ml-2">
+        {{ entries.length }}
+      </v-chip>
+      <!-- Collapsed: show the latest change so the card still says something useful -->
+      <span
+        v-if="!expanded && latest"
+        class="text-body-2 text-grey-darken-1 ml-3 text-truncate d-none d-sm-inline"
+      >
+        {{ actorName(latest) }} {{ verb(latest) }} · {{ formatDateTime(latest.created_at) }}
+      </span>
+      <v-spacer />
+      <v-icon :icon="expanded ? 'mdi-chevron-up' : 'mdi-chevron-down'" />
     </v-card-title>
+    <v-expand-transition>
+    <div v-show="expanded">
     <v-divider />
     <v-card-text v-if="loading" class="pa-4">
       <v-skeleton-loader type="list-item-avatar-two-line@3" />
@@ -63,11 +89,17 @@ function verb(e: UprStatusHistoryEntry) {
         </v-timeline-item>
       </v-timeline>
     </v-card-text>
+    </div>
+    </v-expand-transition>
   </v-card>
 </template>
 
 <style scoped>
 .upr-prewrap {
   white-space: pre-line;
+}
+.upr-history-toggle {
+  cursor: pointer;
+  user-select: none;
 }
 </style>
