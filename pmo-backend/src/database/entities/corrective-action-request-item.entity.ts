@@ -1,10 +1,10 @@
 import {
+  Check,
   Entity,
+  Enum,
+  ManyToOne,
   PrimaryKey,
   Property,
-  ManyToOne,
-  Enum,
-  Check,
 } from '@mikro-orm/core';
 
 import { CorrectiveActionRequest } from './corrective-action-request.entity';
@@ -12,9 +12,13 @@ import { CpesWorkmanshipAssessment } from './cpes-workmanship-assessment.entity'
 import { CpesMaterialAssessment } from './cpes-material-assessment.entity';
 import { User } from './user.entity';
 import { CorrectiveActionItemStatus } from '../../cpes/enums';
+import { CorrectiveActionRequestItemRepository } from '../../cpes/repository/corrective-action-request-item.repository';
 
 // An item targets exactly one assessment: either a workmanship one or a material one.
-@Entity({ tableName: 'corrective_action_request_items' })
+@Entity({
+  tableName: 'corrective_action_request_items',
+  repository: () => CorrectiveActionRequestItemRepository,
+})
 @Check({
   name: 'corrective_action_request_items_single_target_check',
   expression:

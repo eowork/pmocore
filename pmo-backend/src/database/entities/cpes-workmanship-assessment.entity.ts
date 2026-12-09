@@ -13,8 +13,12 @@ import { CpesMaterialAssessment } from './cpes-material-assessment.entity';
 import { CorrectiveActionRequestItem } from './corrective-action-request-item.entity';
 import { User } from './user.entity';
 import { WorkmanshipField } from './workmanship-fields.entity';
+import { CpesWorkmanshipAssessmentRepository } from '../../cpes/repository/cpes-workmanship-assessment.repository';
 
-@Entity({ tableName: 'cpes_workmanship_assessments' })
+@Entity({
+  tableName: 'cpes_workmanship_assessments',
+  repository: () => CpesWorkmanshipAssessmentRepository,
+})
 @Unique({ properties: ['cpes', 'workmanshipField'] })
 export class CpesWorkmanshipAssessment {
   @PrimaryKey({ type: 'uuid', defaultRaw: 'gen_random_uuid()' })
@@ -39,7 +43,7 @@ export class CpesWorkmanshipAssessment {
 
   // users.id. Column stays evaluator_id.
   @ManyToOne(() => User)
-    evaluator!: User;
+  evaluator!: User;
 
   @Property({ type: 'text', nullable: true })
   remarks?: string;

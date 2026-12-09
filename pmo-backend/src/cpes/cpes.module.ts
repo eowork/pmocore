@@ -23,6 +23,6 @@ import {
     ]),
   ],
   providers: [],
-  controllers: []
+  controllers: [],
 })
 export class CpesModule {}

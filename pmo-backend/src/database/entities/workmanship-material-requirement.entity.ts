@@ -10,8 +10,12 @@ import {
 import { Material } from './material.entity';
 import { ApplicabilityStatus } from '../../cpes/enums';
 import { WorkmanshipField } from './workmanship-fields.entity';
+import { WorkmanshipMaterialRequirementRepository } from '../../cpes/repository/workmanship-material-requirement.repository';
 
-@Entity({ tableName: 'workmanship_material_requirements' })
+@Entity({
+  tableName: 'workmanship_material_requirements',
+  repository: () => WorkmanshipMaterialRequirementRepository,
+})
 @Unique({
   properties: ['workmanshipField', 'material'],
 })
