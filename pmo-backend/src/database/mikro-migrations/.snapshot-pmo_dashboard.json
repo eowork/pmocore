@@ -7499,6 +7499,19 @@
       ],
       "checks": [],
       "foreignKeys": {
+        "cpes_evaluations_construction_project_id_foreign": {
+          "columnNames": [
+            "construction_project_id"
+          ],
+          "constraintName": "cpes_evaluations_construction_project_id_foreign",
+          "localTableName": "public.cpes_evaluations",
+          "referencedTableName": "public.construction_projects",
+          "referencedColumnNames": [
+            "id"
+          ],
+          "updateRule": "cascade",
+          "deleteRule": "no action"
+        },
         "cpes_evaluations_team_lead_id_foreign": {
           "columnNames": [
             "team_lead_id"
