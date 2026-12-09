@@ -14,8 +14,12 @@ import { CorrectiveActionRequest } from './corrective-action-request.entity';
 import { ConstructionProject } from './construction-project.entity';
 import { User } from './user.entity';
 import { CpesEvaluationStatus } from '../../cpes/enums';
+import { CpesEvaluationRepository } from '../../cpes/repository/cpes-evaluation.repository';
 
-@Entity({ tableName: 'cpes_evaluations' })
+@Entity({
+  tableName: 'cpes_evaluations',
+  repository: () => CpesEvaluationRepository,
+})
 export class CpesEvaluation {
   @PrimaryKey({ type: 'uuid', defaultRaw: 'gen_random_uuid()' })
   id!: string;
