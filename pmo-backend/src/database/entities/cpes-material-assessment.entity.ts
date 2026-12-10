@@ -14,8 +14,12 @@ import { User } from './user.entity';
 import { Material } from './material.entity';
 import { ApplicabilityStatus } from '../../cpes/enums';
 import { CorrectiveActionRequestItem } from './corrective-action-request-item.entity';
+import { CpesMaterialAssessmentRepository } from '../../cpes/repository/cpes-material-assessment.repository';
 
-@Entity({ tableName: 'cpes_material_assessments' })
+@Entity({
+  tableName: 'cpes_material_assessments',
+  repository: () => CpesMaterialAssessmentRepository,
+})
 @Unique({ properties: ['workmanshipAssessment', 'material'] })
 export class CpesMaterialAssessment {
   @PrimaryKey({ type: 'uuid', defaultRaw: 'gen_random_uuid()' })

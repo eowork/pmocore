@@ -11,19 +11,24 @@ import {
 
 import { CpesWorkmanshipAssessment } from './cpes-workmanship-assessment.entity';
 import { CorrectiveActionRequest } from './corrective-action-request.entity';
+import { ConstructionProject } from './construction-project.entity';
 import { User } from './user.entity';
 import { CpesEvaluationStatus } from '../../cpes/enums';
+import { CpesEvaluationRepository } from '../../cpes/repository/cpes-evaluation.repository';
 
-@Entity({ tableName: 'cpes_evaluations' })
+@Entity({
+  tableName: 'cpes_evaluations',
+  repository: () => CpesEvaluationRepository,
+})
 export class CpesEvaluation {
   @PrimaryKey({ type: 'uuid', defaultRaw: 'gen_random_uuid()' })
   id!: string;
 
-  // construction_projects.id is a uuid. Plain column with no foreign key, like the
-  // other references into the pre-existing tables of this schema.
+  // construction_projects.id. Column stays construction_project_id; the foreign key
+  // is added by Migration20261209010000_AddCpesConstructionProjectForeignKey.
   @Index()
-  @Property({ columnType: 'uuid' })
-  constructionProjectId!: string;
+  @ManyToOne(() => ConstructionProject)
+  constructionProject!: ConstructionProject;
 
   @Property({ length: 255 })
   location!: string;

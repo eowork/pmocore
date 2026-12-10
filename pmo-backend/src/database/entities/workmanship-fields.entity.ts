@@ -8,8 +8,12 @@ import {
 
 import { CpesWorkmanshipAssessment } from './cpes-workmanship-assessment.entity';
 import { WorkmanshipMaterialRequirement } from './workmanship-material-requirement.entity';
+import { WorkmanshipFieldRepository } from '../../cpes/repository/workmanship-field.repository';
 
-@Entity({ tableName: 'workmanship_fields' })
+@Entity({
+  tableName: 'workmanship_fields',
+  repository: () => WorkmanshipFieldRepository,
+})
 export class WorkmanshipField {
   @PrimaryKey({ type: 'uuid', defaultRaw: 'gen_random_uuid()' })
   id!: string;
