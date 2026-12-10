@@ -7,13 +7,13 @@ import {
   Unique,
 } from '@mikro-orm/core';
 
-import { Material } from './material.entity';
+import { Material } from './cpes-material.entity';
 import { ApplicabilityStatus } from '../../cpes/enums';
-import { WorkmanshipField } from './workmanship-fields.entity';
+import { WorkmanshipField } from './cpes-workmanship-fields.entity';
 import { WorkmanshipMaterialRequirementRepository } from '../../cpes/repository/workmanship-material-requirement.repository';
 
 @Entity({
-  tableName: 'workmanship_material_requirements',
+  tableName: 'cpes_workmanship_material_requirements',
   repository: () => WorkmanshipMaterialRequirementRepository,
 })
 @Unique({

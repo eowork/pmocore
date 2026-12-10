@@ -10,9 +10,9 @@ import {
 
 import { CpesEvaluation } from './cpes-evaluation.entity';
 import { CpesMaterialAssessment } from './cpes-material-assessment.entity';
-import { CorrectiveActionRequestItem } from './corrective-action-request-item.entity';
+import { CorrectiveActionRequestItem } from './cpes-corrective-action-request-item.entity';
 import { User } from './user.entity';
-import { WorkmanshipField } from './workmanship-fields.entity';
+import { WorkmanshipField } from './cpes-workmanship-fields.entity';
 import { CpesWorkmanshipAssessmentRepository } from '../../cpes/repository/cpes-workmanship-assessment.repository';
 
 @Entity({

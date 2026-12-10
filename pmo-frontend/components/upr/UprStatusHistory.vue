@@ -75,7 +75,7 @@ function verb(e: UprStatusHistoryEntry) {
         >
           <div class="mb-1">
             <span class="text-body-2 font-weight-bold">{{ actorName(e) }}</span>
-            <span class="text-body-2"> {{ verb(e) }}</span>
+            <span class="text-body-2"> - {{ verb(e) }}</span>
           </div>
           <div class="text-caption text-grey mb-1">{{ formatDateTime(e.created_at) }}</div>
           <v-sheet
