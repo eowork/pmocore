@@ -11,9 +11,9 @@ import {
 
 import { CpesWorkmanshipAssessment } from './cpes-workmanship-assessment.entity';
 import { User } from './user.entity';
-import { Material } from './material.entity';
+import { Material } from './cpes-material.entity';
 import { ApplicabilityStatus } from '../../cpes/enums';
-import { CorrectiveActionRequestItem } from './corrective-action-request-item.entity';
+import { CorrectiveActionRequestItem } from './cpes-corrective-action-request-item.entity';
 import { CpesMaterialAssessmentRepository } from '../../cpes/repository/cpes-material-assessment.repository';
 
 @Entity({

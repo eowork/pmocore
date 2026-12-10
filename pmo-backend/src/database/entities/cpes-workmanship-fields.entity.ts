@@ -7,11 +7,11 @@ import {
 } from '@mikro-orm/core';
 
 import { CpesWorkmanshipAssessment } from './cpes-workmanship-assessment.entity';
-import { WorkmanshipMaterialRequirement } from './workmanship-material-requirement.entity';
+import { WorkmanshipMaterialRequirement } from './cpes-workmanship-material-requirement.entity';
 import { WorkmanshipFieldRepository } from '../../cpes/repository/workmanship-field.repository';
 
 @Entity({
-  tableName: 'workmanship_fields',
+  tableName: 'cpes_workmanship_fields',
   repository: () => WorkmanshipFieldRepository,
 })
 export class WorkmanshipField {

@@ -6,10 +6,10 @@ import {
   Collection,
 } from '@mikro-orm/core';
 
-import { WorkmanshipMaterialRequirement } from './workmanship-material-requirement.entity';
+import { WorkmanshipMaterialRequirement } from './cpes-workmanship-material-requirement.entity';
 import { CpesMaterialAssessment } from './cpes-material-assessment.entity';
 
-@Entity({ tableName: 'materials' })
+@Entity({ tableName: 'cpes_materials' })
 export class Material {
   @PrimaryKey({ type: 'uuid', defaultRaw: 'gen_random_uuid()' })
   id!: string;
