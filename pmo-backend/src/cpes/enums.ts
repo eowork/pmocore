@@ -1,5 +1,3 @@
-
-
 export enum ApplicabilityStatus {
   APPLICABLE = 'APPLICABLE',
   NOT_APPLICABLE = 'NOT_APPLICABLE',
@@ -26,4 +24,18 @@ export enum CorrectiveActionItemStatus {
   SUBMITTED = 'SUBMITTED',
   VERIFIED = 'VERIFIED',
   REJECTED = 'REJECTED',
+}
+
+export enum WorkmanshipType {
+  HBWS = 'HBWS',
+  IRWS = 'IRWS',
+  SDWS = 'SDWS',
+  RBWS = 'RBWS',
+}
+
+// Whether a workmanship field is a major or minor item of work, or neither.
+export enum WorkmanshipCategory {
+  MAJOR = 'MAJOR',
+  MINOR = 'MINOR',
+  NONE = 'NONE',
 }

@@ -6953,7 +6953,7 @@
           "mappedType": "datetime"
         }
       },
-      "name": "corrective_action_request_items",
+      "name": "cpes_corrective_action_request_items",
       "schema": "public",
       "indexes": [
         {
@@ -6962,39 +6962,39 @@
           ],
           "composite": false,
           "constraint": false,
-          "keyName": "corrective_action_request_items_pkey",
+          "keyName": "cpes_corrective_action_request_items_pkey",
           "unique": true,
           "primary": true
         }
       ],
       "checks": [
         {
-          "name": "corrective_action_request_items_single_target_check",
+          "name": "cpes_corrective_action_request_items_single_target_check",
           "columnName": "workmanship_assessment_id",
           "definition": "CHECK (((workmanship_assessment_id IS NOT NULL) <> (material_assessment_id IS NOT NULL)))",
           "expression": "(workmanship_assessment_id IS NOT NULL) <> (material_assessment_id IS NOT NULL)"
         }
       ],
       "foreignKeys": {
-        "corrective_action_request_items_car_id_foreign": {
+        "cpes_corrective_action_request_items_car_id_foreign": {
           "columnNames": [
             "car_id"
           ],
-          "constraintName": "corrective_action_request_items_car_id_foreign",
-          "localTableName": "public.corrective_action_request_items",
-          "referencedTableName": "public.corrective_action_requests",
+          "constraintName": "cpes_corrective_action_request_items_car_id_foreign",
+          "localTableName": "public.cpes_corrective_action_request_items",
+          "referencedTableName": "public.cpes_corrective_action_requests",
           "referencedColumnNames": [
             "id"
           ],
           "updateRule": "cascade",
           "deleteRule": "no action"
         },
-        "corrective_action_request_items_material_assessment_id_foreign": {
+        "cpes_corrective_action_request_items_material_as_848a9_foreign": {
           "columnNames": [
             "material_assessment_id"
           ],
-          "constraintName": "corrective_action_request_items_material_assessment_id_foreign",
-          "localTableName": "public.corrective_action_request_items",
+          "constraintName": "cpes_corrective_action_request_items_material_as_848a9_foreign",
+          "localTableName": "public.cpes_corrective_action_request_items",
           "referencedTableName": "public.cpes_material_assessments",
           "referencedColumnNames": [
             "id"
@@ -7002,12 +7002,12 @@
           "updateRule": "cascade",
           "deleteRule": "set null"
         },
-        "corrective_action_request_items_verified_by_id_foreign": {
+        "cpes_corrective_action_request_items_verified_by_id_foreign": {
           "columnNames": [
             "verified_by_id"
           ],
-          "constraintName": "corrective_action_request_items_verified_by_id_foreign",
-          "localTableName": "public.corrective_action_request_items",
+          "constraintName": "cpes_corrective_action_request_items_verified_by_id_foreign",
+          "localTableName": "public.cpes_corrective_action_request_items",
           "referencedTableName": "public.users",
           "referencedColumnNames": [
             "id"
@@ -7015,12 +7015,12 @@
           "updateRule": "cascade",
           "deleteRule": "set null"
         },
-        "corrective_action_request_items_workmanship_asse_8e683_foreign": {
+        "cpes_corrective_action_request_items_workmanship_4a976_foreign": {
           "columnNames": [
             "workmanship_assessment_id"
           ],
-          "constraintName": "corrective_action_request_items_workmanship_asse_8e683_foreign",
-          "localTableName": "public.corrective_action_request_items",
+          "constraintName": "cpes_corrective_action_request_items_workmanship_4a976_foreign",
+          "localTableName": "public.cpes_corrective_action_request_items",
           "referencedTableName": "public.cpes_workmanship_assessments",
           "referencedColumnNames": [
             "id"
@@ -7225,7 +7225,7 @@
           "mappedType": "datetime"
         }
       },
-      "name": "corrective_action_requests",
+      "name": "cpes_corrective_action_requests",
       "schema": "public",
       "indexes": [
         {
@@ -7234,7 +7234,7 @@
           ],
           "composite": false,
           "constraint": true,
-          "keyName": "corrective_action_requests_car_number_unique",
+          "keyName": "cpes_corrective_action_requests_car_number_unique",
           "unique": true,
           "primary": false
         },
@@ -7244,19 +7244,19 @@
           ],
           "composite": false,
           "constraint": false,
-          "keyName": "corrective_action_requests_pkey",
+          "keyName": "cpes_corrective_action_requests_pkey",
           "unique": true,
           "primary": true
         }
       ],
       "checks": [],
       "foreignKeys": {
-        "corrective_action_requests_cpes_id_foreign": {
+        "cpes_corrective_action_requests_cpes_id_foreign": {
           "columnNames": [
             "cpes_id"
           ],
-          "constraintName": "corrective_action_requests_cpes_id_foreign",
-          "localTableName": "public.corrective_action_requests",
+          "constraintName": "cpes_corrective_action_requests_cpes_id_foreign",
+          "localTableName": "public.cpes_corrective_action_requests",
           "referencedTableName": "public.cpes_evaluations",
           "referencedColumnNames": [
             "id"
@@ -7264,12 +7264,12 @@
           "updateRule": "cascade",
           "deleteRule": "no action"
         },
-        "corrective_action_requests_issued_by_id_foreign": {
+        "cpes_corrective_action_requests_issued_by_id_foreign": {
           "columnNames": [
             "issued_by_id"
           ],
-          "constraintName": "corrective_action_requests_issued_by_id_foreign",
-          "localTableName": "public.corrective_action_requests",
+          "constraintName": "cpes_corrective_action_requests_issued_by_id_foreign",
+          "localTableName": "public.cpes_corrective_action_requests",
           "referencedTableName": "public.users",
           "referencedColumnNames": [
             "id"
@@ -7797,7 +7797,7 @@
           ],
           "constraintName": "cpes_material_assessments_material_id_foreign",
           "localTableName": "public.cpes_material_assessments",
-          "referencedTableName": "public.materials",
+          "referencedTableName": "public.cpes_materials",
           "referencedColumnNames": [
             "id"
           ],
@@ -7818,6 +7818,206 @@
           "deleteRule": "no action"
         }
       },
+      "nativeEnums": {
+        "challenge_opportunity_type_enum": {
+          "name": "challenge_opportunity_type_enum",
+          "schema": "public",
+          "items": [
+            "CHALLENGE",
+            "OPPORTUNITY"
+          ]
+        },
+        "media_type_enum": {
+          "name": "media_type_enum",
+          "schema": "public",
+          "items": [
+            "IMAGE",
+            "VIDEO",
+            "DOCUMENT",
+            "OTHER"
+          ]
+        },
+        "module_type": {
+          "name": "module_type",
+          "schema": "public",
+          "items": [
+            "CONSTRUCTION",
+            "REPAIR",
+            "OPERATIONS",
+            "ALL"
+          ]
+        },
+        "upr_status_enum": {
+          "name": "upr_status_enum",
+          "schema": "public",
+          "items": [
+            "DRAFT",
+            "SUBMITTED",
+            "UNDER_REVIEW",
+            "APPROVED",
+            "RETURNED"
+          ]
+        }
+      },
+      "comment": null
+    },
+    {
+      "columns": {
+        "id": {
+          "name": "id",
+          "type": "uuid",
+          "unsigned": false,
+          "autoincrement": false,
+          "primary": true,
+          "nullable": false,
+          "unique": false,
+          "length": null,
+          "precision": null,
+          "scale": null,
+          "default": "gen_random_uuid()",
+          "comment": null,
+          "enumItems": [],
+          "mappedType": "uuid"
+        },
+        "material_code": {
+          "name": "material_code",
+          "type": "varchar(100)",
+          "unsigned": false,
+          "autoincrement": false,
+          "primary": false,
+          "nullable": false,
+          "unique": true,
+          "length": 100,
+          "precision": null,
+          "scale": null,
+          "default": null,
+          "comment": null,
+          "enumItems": [],
+          "mappedType": "string"
+        },
+        "item_code": {
+          "name": "item_code",
+          "type": "varchar(50)",
+          "unsigned": false,
+          "autoincrement": false,
+          "primary": false,
+          "nullable": false,
+          "unique": false,
+          "length": 50,
+          "precision": null,
+          "scale": null,
+          "default": null,
+          "comment": null,
+          "enumItems": [],
+          "mappedType": "string"
+        },
+        "indicator": {
+          "name": "indicator",
+          "type": "int4",
+          "unsigned": false,
+          "autoincrement": false,
+          "primary": false,
+          "nullable": false,
+          "unique": false,
+          "length": null,
+          "precision": 32,
+          "scale": 0,
+          "default": null,
+          "comment": null,
+          "enumItems": [],
+          "mappedType": "integer"
+        },
+        "material_title": {
+          "name": "material_title",
+          "type": "varchar(255)",
+          "unsigned": false,
+          "autoincrement": false,
+          "primary": false,
+          "nullable": false,
+          "unique": false,
+          "length": 255,
+          "precision": null,
+          "scale": null,
+          "default": null,
+          "comment": null,
+          "enumItems": [],
+          "mappedType": "string"
+        },
+        "description": {
+          "name": "description",
+          "type": "text",
+          "unsigned": false,
+          "autoincrement": false,
+          "primary": false,
+          "nullable": true,
+          "unique": false,
+          "length": null,
+          "precision": null,
+          "scale": null,
+          "default": null,
+          "comment": null,
+          "enumItems": [],
+          "mappedType": "text"
+        },
+        "created_at": {
+          "name": "created_at",
+          "type": "timestamptz(6)",
+          "unsigned": false,
+          "autoincrement": false,
+          "primary": false,
+          "nullable": false,
+          "unique": false,
+          "length": 6,
+          "precision": null,
+          "scale": null,
+          "default": "now()",
+          "comment": null,
+          "enumItems": [],
+          "mappedType": "datetime"
+        },
+        "updated_at": {
+          "name": "updated_at",
+          "type": "timestamptz(6)",
+          "unsigned": false,
+          "autoincrement": false,
+          "primary": false,
+          "nullable": false,
+          "unique": false,
+          "length": 6,
+          "precision": null,
+          "scale": null,
+          "default": "now()",
+          "comment": null,
+          "enumItems": [],
+          "mappedType": "datetime"
+        }
+      },
+      "name": "cpes_materials",
+      "schema": "public",
+      "indexes": [
+        {
+          "columnNames": [
+            "material_code"
+          ],
+          "composite": false,
+          "constraint": true,
+          "keyName": "cpes_materials_material_code_unique",
+          "unique": true,
+          "primary": false
+        },
+        {
+          "columnNames": [
+            "id"
+          ],
+          "composite": false,
+          "constraint": false,
+          "keyName": "cpes_materials_pkey",
+          "unique": true,
+          "primary": true
+        }
+      ],
+      "checks": [],
+      "foreignKeys": {},
       "nativeEnums": {
         "challenge_opportunity_type_enum": {
           "name": "challenge_opportunity_type_enum",
@@ -8083,7 +8283,449 @@
           ],
           "constraintName": "cpes_workmanship_assessments_workmanship_field_id_foreign",
           "localTableName": "public.cpes_workmanship_assessments",
-          "referencedTableName": "public.workmanship_fields",
+          "referencedTableName": "public.cpes_workmanship_fields",
+          "referencedColumnNames": [
+            "id"
+          ],
+          "updateRule": "cascade",
+          "deleteRule": "no action"
+        }
+      },
+      "nativeEnums": {
+        "challenge_opportunity_type_enum": {
+          "name": "challenge_opportunity_type_enum",
+          "schema": "public",
+          "items": [
+            "CHALLENGE",
+            "OPPORTUNITY"
+          ]
+        },
+        "media_type_enum": {
+          "name": "media_type_enum",
+          "schema": "public",
+          "items": [
+            "IMAGE",
+            "VIDEO",
+            "DOCUMENT",
+            "OTHER"
+          ]
+        },
+        "module_type": {
+          "name": "module_type",
+          "schema": "public",
+          "items": [
+            "CONSTRUCTION",
+            "REPAIR",
+            "OPERATIONS",
+            "ALL"
+          ]
+        },
+        "upr_status_enum": {
+          "name": "upr_status_enum",
+          "schema": "public",
+          "items": [
+            "DRAFT",
+            "SUBMITTED",
+            "UNDER_REVIEW",
+            "APPROVED",
+            "RETURNED"
+          ]
+        }
+      },
+      "comment": null
+    },
+    {
+      "columns": {
+        "id": {
+          "name": "id",
+          "type": "uuid",
+          "unsigned": false,
+          "autoincrement": false,
+          "primary": true,
+          "nullable": false,
+          "unique": false,
+          "length": null,
+          "precision": null,
+          "scale": null,
+          "default": "gen_random_uuid()",
+          "comment": null,
+          "enumItems": [],
+          "mappedType": "uuid"
+        },
+        "item_title": {
+          "name": "item_title",
+          "type": "varchar(255)",
+          "unsigned": false,
+          "autoincrement": false,
+          "primary": false,
+          "nullable": false,
+          "unique": false,
+          "length": 255,
+          "precision": null,
+          "scale": null,
+          "default": null,
+          "comment": null,
+          "enumItems": [],
+          "mappedType": "string"
+        },
+        "item_code": {
+          "name": "item_code",
+          "type": "varchar(50)",
+          "unsigned": false,
+          "autoincrement": false,
+          "primary": false,
+          "nullable": false,
+          "unique": true,
+          "length": 50,
+          "precision": null,
+          "scale": null,
+          "default": null,
+          "comment": null,
+          "enumItems": [],
+          "mappedType": "string"
+        },
+        "sub_item_code": {
+          "name": "sub_item_code",
+          "type": "varchar(50)",
+          "unsigned": false,
+          "autoincrement": false,
+          "primary": false,
+          "nullable": true,
+          "unique": false,
+          "length": 50,
+          "precision": null,
+          "scale": null,
+          "default": null,
+          "comment": null,
+          "enumItems": [],
+          "mappedType": "string"
+        },
+        "result_type": {
+          "name": "result_type",
+          "type": "varchar(100)",
+          "unsigned": false,
+          "autoincrement": false,
+          "primary": false,
+          "nullable": false,
+          "unique": false,
+          "length": 100,
+          "precision": null,
+          "scale": null,
+          "default": null,
+          "comment": null,
+          "enumItems": [],
+          "mappedType": "string"
+        },
+        "workmanship_type": {
+          "name": "workmanship_type",
+          "type": "text",
+          "unsigned": false,
+          "autoincrement": false,
+          "primary": false,
+          "nullable": false,
+          "unique": false,
+          "length": null,
+          "precision": null,
+          "scale": null,
+          "default": null,
+          "comment": null,
+          "enumItems": [
+            "HBWS",
+            "IRWS",
+            "SDWS",
+            "RBWS"
+          ],
+          "mappedType": "enum"
+        },
+        "indicator": {
+          "name": "indicator",
+          "type": "text",
+          "unsigned": false,
+          "autoincrement": false,
+          "primary": false,
+          "nullable": true,
+          "unique": false,
+          "length": null,
+          "precision": null,
+          "scale": null,
+          "default": null,
+          "comment": null,
+          "enumItems": [],
+          "mappedType": "text"
+        },
+        "created_at": {
+          "name": "created_at",
+          "type": "timestamptz(6)",
+          "unsigned": false,
+          "autoincrement": false,
+          "primary": false,
+          "nullable": false,
+          "unique": false,
+          "length": 6,
+          "precision": null,
+          "scale": null,
+          "default": "now()",
+          "comment": null,
+          "enumItems": [],
+          "mappedType": "datetime"
+        },
+        "updated_at": {
+          "name": "updated_at",
+          "type": "timestamptz(6)",
+          "unsigned": false,
+          "autoincrement": false,
+          "primary": false,
+          "nullable": false,
+          "unique": false,
+          "length": 6,
+          "precision": null,
+          "scale": null,
+          "default": "now()",
+          "comment": null,
+          "enumItems": [],
+          "mappedType": "datetime"
+        },
+        "category": {
+          "name": "category",
+          "type": "text",
+          "unsigned": false,
+          "autoincrement": false,
+          "primary": false,
+          "nullable": false,
+          "unique": false,
+          "length": null,
+          "precision": null,
+          "scale": null,
+          "default": "'NONE'",
+          "comment": null,
+          "enumItems": [
+            "MAJOR",
+            "MINOR",
+            "NONE"
+          ],
+          "mappedType": "enum"
+        }
+      },
+      "name": "cpes_workmanship_fields",
+      "schema": "public",
+      "indexes": [
+        {
+          "columnNames": [
+            "item_code",
+            "sub_item_code",
+            "category"
+          ],
+          "composite": true,
+          "constraint": true,
+          "keyName": "cpes_workmanship_fields_item_code_sub_item_code_category_unique",
+          "unique": true,
+          "primary": false
+        },
+        {
+          "columnNames": [
+            "id"
+          ],
+          "composite": false,
+          "constraint": false,
+          "keyName": "cpes_workmanship_fields_pkey",
+          "unique": true,
+          "primary": true
+        }
+      ],
+      "checks": [],
+      "foreignKeys": {},
+      "nativeEnums": {
+        "challenge_opportunity_type_enum": {
+          "name": "challenge_opportunity_type_enum",
+          "schema": "public",
+          "items": [
+            "CHALLENGE",
+            "OPPORTUNITY"
+          ]
+        },
+        "media_type_enum": {
+          "name": "media_type_enum",
+          "schema": "public",
+          "items": [
+            "IMAGE",
+            "VIDEO",
+            "DOCUMENT",
+            "OTHER"
+          ]
+        },
+        "module_type": {
+          "name": "module_type",
+          "schema": "public",
+          "items": [
+            "CONSTRUCTION",
+            "REPAIR",
+            "OPERATIONS",
+            "ALL"
+          ]
+        },
+        "upr_status_enum": {
+          "name": "upr_status_enum",
+          "schema": "public",
+          "items": [
+            "DRAFT",
+            "SUBMITTED",
+            "UNDER_REVIEW",
+            "APPROVED",
+            "RETURNED"
+          ]
+        }
+      },
+      "comment": null
+    },
+    {
+      "columns": {
+        "id": {
+          "name": "id",
+          "type": "uuid",
+          "unsigned": false,
+          "autoincrement": false,
+          "primary": true,
+          "nullable": false,
+          "unique": false,
+          "length": null,
+          "precision": null,
+          "scale": null,
+          "default": "gen_random_uuid()",
+          "comment": null,
+          "enumItems": [],
+          "mappedType": "uuid"
+        },
+        "workmanship_field_id": {
+          "name": "workmanship_field_id",
+          "type": "uuid",
+          "unsigned": false,
+          "autoincrement": false,
+          "primary": false,
+          "nullable": false,
+          "unique": true,
+          "length": null,
+          "precision": null,
+          "scale": null,
+          "default": null,
+          "comment": null,
+          "enumItems": [],
+          "mappedType": "uuid"
+        },
+        "material_id": {
+          "name": "material_id",
+          "type": "uuid",
+          "unsigned": false,
+          "autoincrement": false,
+          "primary": false,
+          "nullable": false,
+          "unique": false,
+          "length": null,
+          "precision": null,
+          "scale": null,
+          "default": null,
+          "comment": null,
+          "enumItems": [],
+          "mappedType": "uuid"
+        },
+        "default_applicability": {
+          "name": "default_applicability",
+          "type": "text",
+          "unsigned": false,
+          "autoincrement": false,
+          "primary": false,
+          "nullable": false,
+          "unique": false,
+          "length": null,
+          "precision": null,
+          "scale": null,
+          "default": "'APPLICABLE'",
+          "comment": null,
+          "enumItems": [
+            "APPLICABLE",
+            "NOT_APPLICABLE"
+          ],
+          "mappedType": "enum"
+        },
+        "sort_order": {
+          "name": "sort_order",
+          "type": "int4",
+          "unsigned": false,
+          "autoincrement": false,
+          "primary": false,
+          "nullable": false,
+          "unique": false,
+          "length": null,
+          "precision": 32,
+          "scale": 0,
+          "default": "0",
+          "comment": null,
+          "enumItems": [],
+          "mappedType": "integer"
+        },
+        "created_at": {
+          "name": "created_at",
+          "type": "timestamptz(6)",
+          "unsigned": false,
+          "autoincrement": false,
+          "primary": false,
+          "nullable": false,
+          "unique": false,
+          "length": 6,
+          "precision": null,
+          "scale": null,
+          "default": "now()",
+          "comment": null,
+          "enumItems": [],
+          "mappedType": "datetime"
+        }
+      },
+      "name": "cpes_workmanship_material_requirements",
+      "schema": "public",
+      "indexes": [
+        {
+          "columnNames": [
+            "id"
+          ],
+          "composite": false,
+          "constraint": false,
+          "keyName": "cpes_workmanship_material_requirements_pkey",
+          "unique": true,
+          "primary": true
+        },
+        {
+          "columnNames": [
+            "workmanship_field_id",
+            "material_id"
+          ],
+          "composite": true,
+          "constraint": true,
+          "keyName": "cpes_workmanship_material_requirements_workmanshi_4fbde_unique",
+          "unique": true,
+          "primary": false
+        }
+      ],
+      "checks": [],
+      "foreignKeys": {
+        "cpes_workmanship_material_requirements_material_id_foreign": {
+          "columnNames": [
+            "material_id"
+          ],
+          "constraintName": "cpes_workmanship_material_requirements_material_id_foreign",
+          "localTableName": "public.cpes_workmanship_material_requirements",
+          "referencedTableName": "public.cpes_materials",
+          "referencedColumnNames": [
+            "id"
+          ],
+          "updateRule": "cascade",
+          "deleteRule": "no action"
+        },
+        "cpes_workmanship_material_requirements_workmansh_e4c10_foreign": {
+          "columnNames": [
+            "workmanship_field_id"
+          ],
+          "constraintName": "cpes_workmanship_material_requirements_workmansh_e4c10_foreign",
+          "localTableName": "public.cpes_workmanship_material_requirements",
+          "referencedTableName": "public.cpes_workmanship_fields",
           "referencedColumnNames": [
             "id"
           ],
@@ -12543,206 +13185,6 @@
           "keyName": "homepage_settings_setting_key_unique",
           "unique": true,
           "primary": false
-        }
-      ],
-      "checks": [],
-      "foreignKeys": {},
-      "nativeEnums": {
-        "challenge_opportunity_type_enum": {
-          "name": "challenge_opportunity_type_enum",
-          "schema": "public",
-          "items": [
-            "CHALLENGE",
-            "OPPORTUNITY"
-          ]
-        },
-        "media_type_enum": {
-          "name": "media_type_enum",
-          "schema": "public",
-          "items": [
-            "IMAGE",
-            "VIDEO",
-            "DOCUMENT",
-            "OTHER"
-          ]
-        },
-        "module_type": {
-          "name": "module_type",
-          "schema": "public",
-          "items": [
-            "CONSTRUCTION",
-            "REPAIR",
-            "OPERATIONS",
-            "ALL"
-          ]
-        },
-        "upr_status_enum": {
-          "name": "upr_status_enum",
-          "schema": "public",
-          "items": [
-            "DRAFT",
-            "SUBMITTED",
-            "UNDER_REVIEW",
-            "APPROVED",
-            "RETURNED"
-          ]
-        }
-      },
-      "comment": null
-    },
-    {
-      "columns": {
-        "id": {
-          "name": "id",
-          "type": "uuid",
-          "unsigned": false,
-          "autoincrement": false,
-          "primary": true,
-          "nullable": false,
-          "unique": false,
-          "length": null,
-          "precision": null,
-          "scale": null,
-          "default": "gen_random_uuid()",
-          "comment": null,
-          "enumItems": [],
-          "mappedType": "uuid"
-        },
-        "material_code": {
-          "name": "material_code",
-          "type": "varchar(100)",
-          "unsigned": false,
-          "autoincrement": false,
-          "primary": false,
-          "nullable": false,
-          "unique": true,
-          "length": 100,
-          "precision": null,
-          "scale": null,
-          "default": null,
-          "comment": null,
-          "enumItems": [],
-          "mappedType": "string"
-        },
-        "item_code": {
-          "name": "item_code",
-          "type": "varchar(50)",
-          "unsigned": false,
-          "autoincrement": false,
-          "primary": false,
-          "nullable": false,
-          "unique": false,
-          "length": 50,
-          "precision": null,
-          "scale": null,
-          "default": null,
-          "comment": null,
-          "enumItems": [],
-          "mappedType": "string"
-        },
-        "indicator": {
-          "name": "indicator",
-          "type": "int4",
-          "unsigned": false,
-          "autoincrement": false,
-          "primary": false,
-          "nullable": false,
-          "unique": false,
-          "length": null,
-          "precision": 32,
-          "scale": 0,
-          "default": null,
-          "comment": null,
-          "enumItems": [],
-          "mappedType": "integer"
-        },
-        "material_title": {
-          "name": "material_title",
-          "type": "varchar(255)",
-          "unsigned": false,
-          "autoincrement": false,
-          "primary": false,
-          "nullable": false,
-          "unique": false,
-          "length": 255,
-          "precision": null,
-          "scale": null,
-          "default": null,
-          "comment": null,
-          "enumItems": [],
-          "mappedType": "string"
-        },
-        "description": {
-          "name": "description",
-          "type": "text",
-          "unsigned": false,
-          "autoincrement": false,
-          "primary": false,
-          "nullable": true,
-          "unique": false,
-          "length": null,
-          "precision": null,
-          "scale": null,
-          "default": null,
-          "comment": null,
-          "enumItems": [],
-          "mappedType": "text"
-        },
-        "created_at": {
-          "name": "created_at",
-          "type": "timestamptz(6)",
-          "unsigned": false,
-          "autoincrement": false,
-          "primary": false,
-          "nullable": false,
-          "unique": false,
-          "length": 6,
-          "precision": null,
-          "scale": null,
-          "default": "now()",
-          "comment": null,
-          "enumItems": [],
-          "mappedType": "datetime"
-        },
-        "updated_at": {
-          "name": "updated_at",
-          "type": "timestamptz(6)",
-          "unsigned": false,
-          "autoincrement": false,
-          "primary": false,
-          "nullable": false,
-          "unique": false,
-          "length": 6,
-          "precision": null,
-          "scale": null,
-          "default": "now()",
-          "comment": null,
-          "enumItems": [],
-          "mappedType": "datetime"
-        }
-      },
-      "name": "materials",
-      "schema": "public",
-      "indexes": [
-        {
-          "columnNames": [
-            "material_code"
-          ],
-          "composite": false,
-          "constraint": true,
-          "keyName": "materials_material_code_unique",
-          "unique": true,
-          "primary": false
-        },
-        {
-          "columnNames": [
-            "id"
-          ],
-          "composite": false,
-          "constraint": false,
-          "keyName": "materials_pkey",
-          "unique": true,
-          "primary": true
         }
       ],
       "checks": [],
@@ -24559,411 +25001,6 @@
         }
       ],
       "foreignKeys": {},
-      "nativeEnums": {
-        "challenge_opportunity_type_enum": {
-          "name": "challenge_opportunity_type_enum",
-          "schema": "public",
-          "items": [
-            "CHALLENGE",
-            "OPPORTUNITY"
-          ]
-        },
-        "media_type_enum": {
-          "name": "media_type_enum",
-          "schema": "public",
-          "items": [
-            "IMAGE",
-            "VIDEO",
-            "DOCUMENT",
-            "OTHER"
-          ]
-        },
-        "module_type": {
-          "name": "module_type",
-          "schema": "public",
-          "items": [
-            "CONSTRUCTION",
-            "REPAIR",
-            "OPERATIONS",
-            "ALL"
-          ]
-        },
-        "upr_status_enum": {
-          "name": "upr_status_enum",
-          "schema": "public",
-          "items": [
-            "DRAFT",
-            "SUBMITTED",
-            "UNDER_REVIEW",
-            "APPROVED",
-            "RETURNED"
-          ]
-        }
-      },
-      "comment": null
-    },
-    {
-      "columns": {
-        "id": {
-          "name": "id",
-          "type": "uuid",
-          "unsigned": false,
-          "autoincrement": false,
-          "primary": true,
-          "nullable": false,
-          "unique": false,
-          "length": null,
-          "precision": null,
-          "scale": null,
-          "default": "gen_random_uuid()",
-          "comment": null,
-          "enumItems": [],
-          "mappedType": "uuid"
-        },
-        "item_title": {
-          "name": "item_title",
-          "type": "varchar(255)",
-          "unsigned": false,
-          "autoincrement": false,
-          "primary": false,
-          "nullable": false,
-          "unique": false,
-          "length": 255,
-          "precision": null,
-          "scale": null,
-          "default": null,
-          "comment": null,
-          "enumItems": [],
-          "mappedType": "string"
-        },
-        "item_code": {
-          "name": "item_code",
-          "type": "varchar(50)",
-          "unsigned": false,
-          "autoincrement": false,
-          "primary": false,
-          "nullable": false,
-          "unique": false,
-          "length": 50,
-          "precision": null,
-          "scale": null,
-          "default": null,
-          "comment": null,
-          "enumItems": [],
-          "mappedType": "string"
-        },
-        "sub_item_code": {
-          "name": "sub_item_code",
-          "type": "varchar(50)",
-          "unsigned": false,
-          "autoincrement": false,
-          "primary": false,
-          "nullable": true,
-          "unique": false,
-          "length": 50,
-          "precision": null,
-          "scale": null,
-          "default": null,
-          "comment": null,
-          "enumItems": [],
-          "mappedType": "string"
-        },
-        "result_type": {
-          "name": "result_type",
-          "type": "varchar(100)",
-          "unsigned": false,
-          "autoincrement": false,
-          "primary": false,
-          "nullable": false,
-          "unique": false,
-          "length": 100,
-          "precision": null,
-          "scale": null,
-          "default": null,
-          "comment": null,
-          "enumItems": [],
-          "mappedType": "string"
-        },
-        "workmanship_type": {
-          "name": "workmanship_type",
-          "type": "varchar(100)",
-          "unsigned": false,
-          "autoincrement": false,
-          "primary": false,
-          "nullable": false,
-          "unique": false,
-          "length": 100,
-          "precision": null,
-          "scale": null,
-          "default": null,
-          "comment": null,
-          "enumItems": [],
-          "mappedType": "string"
-        },
-        "indicator": {
-          "name": "indicator",
-          "type": "varchar(100)",
-          "unsigned": false,
-          "autoincrement": false,
-          "primary": false,
-          "nullable": true,
-          "unique": false,
-          "length": 100,
-          "precision": null,
-          "scale": null,
-          "default": null,
-          "comment": null,
-          "enumItems": [],
-          "mappedType": "string"
-        },
-        "created_at": {
-          "name": "created_at",
-          "type": "timestamptz(6)",
-          "unsigned": false,
-          "autoincrement": false,
-          "primary": false,
-          "nullable": false,
-          "unique": false,
-          "length": 6,
-          "precision": null,
-          "scale": null,
-          "default": "now()",
-          "comment": null,
-          "enumItems": [],
-          "mappedType": "datetime"
-        },
-        "updated_at": {
-          "name": "updated_at",
-          "type": "timestamptz(6)",
-          "unsigned": false,
-          "autoincrement": false,
-          "primary": false,
-          "nullable": false,
-          "unique": false,
-          "length": 6,
-          "precision": null,
-          "scale": null,
-          "default": "now()",
-          "comment": null,
-          "enumItems": [],
-          "mappedType": "datetime"
-        }
-      },
-      "name": "workmanship_fields",
-      "schema": "public",
-      "indexes": [
-        {
-          "columnNames": [
-            "id"
-          ],
-          "composite": false,
-          "constraint": false,
-          "keyName": "workmanship_fields_pkey",
-          "unique": true,
-          "primary": true
-        }
-      ],
-      "checks": [],
-      "foreignKeys": {},
-      "nativeEnums": {
-        "challenge_opportunity_type_enum": {
-          "name": "challenge_opportunity_type_enum",
-          "schema": "public",
-          "items": [
-            "CHALLENGE",
-            "OPPORTUNITY"
-          ]
-        },
-        "media_type_enum": {
-          "name": "media_type_enum",
-          "schema": "public",
-          "items": [
-            "IMAGE",
-            "VIDEO",
-            "DOCUMENT",
-            "OTHER"
-          ]
-        },
-        "module_type": {
-          "name": "module_type",
-          "schema": "public",
-          "items": [
-            "CONSTRUCTION",
-            "REPAIR",
-            "OPERATIONS",
-            "ALL"
-          ]
-        },
-        "upr_status_enum": {
-          "name": "upr_status_enum",
-          "schema": "public",
-          "items": [
-            "DRAFT",
-            "SUBMITTED",
-            "UNDER_REVIEW",
-            "APPROVED",
-            "RETURNED"
-          ]
-        }
-      },
-      "comment": null
-    },
-    {
-      "columns": {
-        "id": {
-          "name": "id",
-          "type": "uuid",
-          "unsigned": false,
-          "autoincrement": false,
-          "primary": true,
-          "nullable": false,
-          "unique": false,
-          "length": null,
-          "precision": null,
-          "scale": null,
-          "default": "gen_random_uuid()",
-          "comment": null,
-          "enumItems": [],
-          "mappedType": "uuid"
-        },
-        "workmanship_field_id": {
-          "name": "workmanship_field_id",
-          "type": "uuid",
-          "unsigned": false,
-          "autoincrement": false,
-          "primary": false,
-          "nullable": false,
-          "unique": true,
-          "length": null,
-          "precision": null,
-          "scale": null,
-          "default": null,
-          "comment": null,
-          "enumItems": [],
-          "mappedType": "uuid"
-        },
-        "material_id": {
-          "name": "material_id",
-          "type": "uuid",
-          "unsigned": false,
-          "autoincrement": false,
-          "primary": false,
-          "nullable": false,
-          "unique": false,
-          "length": null,
-          "precision": null,
-          "scale": null,
-          "default": null,
-          "comment": null,
-          "enumItems": [],
-          "mappedType": "uuid"
-        },
-        "default_applicability": {
-          "name": "default_applicability",
-          "type": "text",
-          "unsigned": false,
-          "autoincrement": false,
-          "primary": false,
-          "nullable": false,
-          "unique": false,
-          "length": null,
-          "precision": null,
-          "scale": null,
-          "default": "'APPLICABLE'",
-          "comment": null,
-          "enumItems": [
-            "APPLICABLE",
-            "NOT_APPLICABLE"
-          ],
-          "mappedType": "enum"
-        },
-        "sort_order": {
-          "name": "sort_order",
-          "type": "int4",
-          "unsigned": false,
-          "autoincrement": false,
-          "primary": false,
-          "nullable": false,
-          "unique": false,
-          "length": null,
-          "precision": 32,
-          "scale": 0,
-          "default": "0",
-          "comment": null,
-          "enumItems": [],
-          "mappedType": "integer"
-        },
-        "created_at": {
-          "name": "created_at",
-          "type": "timestamptz(6)",
-          "unsigned": false,
-          "autoincrement": false,
-          "primary": false,
-          "nullable": false,
-          "unique": false,
-          "length": 6,
-          "precision": null,
-          "scale": null,
-          "default": "now()",
-          "comment": null,
-          "enumItems": [],
-          "mappedType": "datetime"
-        }
-      },
-      "name": "workmanship_material_requirements",
-      "schema": "public",
-      "indexes": [
-        {
-          "columnNames": [
-            "id"
-          ],
-          "composite": false,
-          "constraint": false,
-          "keyName": "workmanship_material_requirements_pkey",
-          "unique": true,
-          "primary": true
-        },
-        {
-          "columnNames": [
-            "workmanship_field_id",
-            "material_id"
-          ],
-          "composite": true,
-          "constraint": true,
-          "keyName": "workmanship_material_requirements_workmanship_fie_8f1a3_unique",
-          "unique": true,
-          "primary": false
-        }
-      ],
-      "checks": [],
-      "foreignKeys": {
-        "workmanship_material_requirements_material_id_foreign": {
-          "columnNames": [
-            "material_id"
-          ],
-          "constraintName": "workmanship_material_requirements_material_id_foreign",
-          "localTableName": "public.workmanship_material_requirements",
-          "referencedTableName": "public.materials",
-          "referencedColumnNames": [
-            "id"
-          ],
-          "updateRule": "cascade",
-          "deleteRule": "no action"
-        },
-        "workmanship_material_requirements_workmanship_field_id_foreign": {
-          "columnNames": [
-            "workmanship_field_id"
-          ],
-          "constraintName": "workmanship_material_requirements_workmanship_field_id_foreign",
-          "localTableName": "public.workmanship_material_requirements",
-          "referencedTableName": "public.workmanship_fields",
-          "referencedColumnNames": [
-            "id"
-          ],
-          "updateRule": "cascade",
-          "deleteRule": "no action"
-        }
-      },
       "nativeEnums": {
         "challenge_opportunity_type_enum": {
           "name": "challenge_opportunity_type_enum",

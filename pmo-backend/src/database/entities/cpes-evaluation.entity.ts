@@ -10,7 +10,7 @@ import {
 } from '@mikro-orm/core';
 
 import { CpesWorkmanshipAssessment } from './cpes-workmanship-assessment.entity';
-import { CorrectiveActionRequest } from './corrective-action-request.entity';
+import { CorrectiveActionRequest } from './cpes-corrective-action-request.entity';
 import { ConstructionProject } from './construction-project.entity';
 import { User } from './user.entity';
 import { CpesEvaluationStatus } from '../../cpes/enums';
