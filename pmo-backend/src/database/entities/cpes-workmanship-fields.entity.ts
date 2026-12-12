@@ -4,16 +4,22 @@ import {
   Property,
   OneToMany,
   Collection,
+  Enum,
+  Unique,
 } from '@mikro-orm/core';
 
 import { CpesWorkmanshipAssessment } from './cpes-workmanship-assessment.entity';
 import { WorkmanshipMaterialRequirement } from './cpes-workmanship-material-requirement.entity';
+import { WorkmanshipCategory, WorkmanshipType } from '../../cpes/enums';
 import { WorkmanshipFieldRepository } from '../../cpes/repository/workmanship-field.repository';
 
 @Entity({
   tableName: 'cpes_workmanship_fields',
   repository: () => WorkmanshipFieldRepository,
 })
+// A sub-item code can repeat within an item when its category differs (MAJOR, MINOR,
+// NONE). Rows with no sub-item code never conflict: Postgres treats nulls as distinct.
+@Unique({ properties: ['itemCode', 'subItemCode', 'category'] })
 export class WorkmanshipField {
   @PrimaryKey({ type: 'uuid', defaultRaw: 'gen_random_uuid()' })
   id!: string;
@@ -30,10 +36,17 @@ export class WorkmanshipField {
   @Property({ length: 100 })
   resultType!: string;
 
-  @Property({ length: 100 })
-  workmanshipType!: string;
+  @Enum({ items: () => WorkmanshipType })
+  workmanshipType!: WorkmanshipType;
 
-  @Property({ length: 100, nullable: true })
+  // Major or minor item of work; NONE when it is neither.
+  @Enum({
+    items: () => WorkmanshipCategory,
+    default: WorkmanshipCategory.NONE,
+  })
+  category: WorkmanshipCategory = WorkmanshipCategory.NONE;
+
+  @Property({ type: 'text', nullable: true })
   indicator?: string;
 
   @OneToMany(
