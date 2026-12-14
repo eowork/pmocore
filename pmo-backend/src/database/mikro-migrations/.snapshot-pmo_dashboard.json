@@ -8375,7 +8375,7 @@
           "autoincrement": false,
           "primary": false,
           "nullable": false,
-          "unique": true,
+          "unique": false,
           "length": 50,
           "precision": null,
           "scale": null,
@@ -8423,7 +8423,7 @@
           "autoincrement": false,
           "primary": false,
           "nullable": false,
-          "unique": false,
+          "unique": true,
           "length": null,
           "precision": null,
           "scale": null,
@@ -8511,18 +8511,6 @@
       "indexes": [
         {
           "columnNames": [
-            "item_code",
-            "sub_item_code",
-            "category"
-          ],
-          "composite": true,
-          "constraint": true,
-          "keyName": "cpes_workmanship_fields_item_code_sub_item_code_category_unique",
-          "unique": true,
-          "primary": false
-        },
-        {
-          "columnNames": [
             "id"
           ],
           "composite": false,
@@ -8530,6 +8518,19 @@
           "keyName": "cpes_workmanship_fields_pkey",
           "unique": true,
           "primary": true
+        },
+        {
+          "columnNames": [
+            "workmanship_type",
+            "item_code",
+            "sub_item_code",
+            "category"
+          ],
+          "composite": true,
+          "constraint": true,
+          "keyName": "cpes_workmanship_fields_workmanship_type_item_cod_a1227_unique",
+          "unique": true,
+          "primary": false
         }
       ],
       "checks": [],
