@@ -5,13 +5,14 @@ import { Migration } from '@mikro-orm/migrations';
  * cpes_workmanship_fields.
  *
  * Add one entry to FIELDS per sub-item and category. A row counts as already seeded when
- * a row with the same item_code, sub_item_code and category exists (the table's unique
- * key); it is then left as is, so edits made through the API are kept and running this
+ * an HBWS row with the same item_code, sub_item_code and category exists (the table's
+ * unique key); it is then left as is, so edits made through the API are kept and running this
  * again changes nothing.
  *
  * category is MAJOR, MINOR or NONE (WorkmanshipCategory); leave it out for NONE. It needs
  * Migration20261210075000_CpesWorkmanshipFieldCategory, which adds the column, and
- * Migration20261210077000_CpesWorkmanshipFieldUnique, which adds the unique key.
+ * Migration20261210079500_CpesWorkmanshipFieldUniqueByType, which makes the unique key
+ * (workmanship_type, item_code, sub_item_code, category).
  * indicator has no length limit (Migration20261210079000_CpesWorkmanshipFieldIndicatorText).
  *
  * FAC, ESH-100, ESH-200 and RDR rows are the general evaluation items listed with HBWS.
@@ -2239,8 +2240,9 @@ function validate(fields: SeedWorkmanshipField[]): void {
         `${field.subItemCode}: category must be one of ${CATEGORIES.join(', ')}`,
       );
     }
-    // Same key as the cpes_workmanship_fields unique constraint: a sub-item code may
-    // repeat within an item only with a different category.
+    // Same key as the cpes_workmanship_fields unique constraint (workmanship_type is fixed
+    // for this file): a sub-item code may repeat within an item only with a different
+    // category.
     const category = field.category ?? 'NONE';
     const key = `${field.itemCode}|${field.subItemCode}|${category}`;
     if (seen.has(key)) {
@@ -2271,7 +2273,8 @@ export class Migration20261210080000_SeedCpesHbwsWorkmanshipFields extends Migra
       ) as v (item_title, item_code, sub_item_code, result_type, indicator, category)
       where not exists (
         select 1 from "cpes_workmanship_fields" w
-        where w.item_code = v.item_code
+        where w.workmanship_type = ${quote(WORKMANSHIP_TYPE)}
+          and w.item_code = v.item_code
           and w.sub_item_code is not distinct from v.sub_item_code
           and w.category = v.category
       );
