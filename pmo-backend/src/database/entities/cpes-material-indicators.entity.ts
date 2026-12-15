@@ -18,11 +18,8 @@ export class MaterialIndicator {
   @Property({ length: 10, unique: true })
   indicatorCode!: string;
 
-  @Property({ length: 255 })
-  title!: string;
-
   @Property({ type: 'text' })
-  description!: string;
+  indicator!: string;
 
   @Property({ default: true })
   isActive: boolean = true;
