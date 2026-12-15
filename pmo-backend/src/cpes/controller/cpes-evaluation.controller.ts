@@ -42,7 +42,7 @@ export class CpesEvaluationController {
   constructor(private readonly service: CpesEvaluationService) {}
 
   @Get('construction-projects/:constructionProjectId')
-  @Roles() // read open to any authenticated user who passes the page and module guards
+  @Roles() // read open to any authenticated user who passes the module guard
   @ApiOperation({
     summary: 'List the CPES evaluations of a construction project (paginated)',
   })
@@ -61,5 +61,18 @@ export class CpesEvaluationController {
     @Query() query: QueryCpesEvaluationDto,
   ): Promise<PaginatedResponse<CpesEvaluationResponseDto>> {
     return this.service.findAllByProject(constructionProjectId, query);
+  }
+
+  @Get(':id')
+  @Roles() // read open to any authenticated user who passes the module guard
+  @ApiOperation({ summary: 'Get one CPES evaluation' })
+  @ApiParam({ name: 'id', description: 'CPES evaluation id' })
+  @ApiOkResponse({ type: CpesEvaluationResponseDto })
+  @ApiBadRequestResponse({ description: 'Invalid evaluation id' })
+  @ApiNotFoundResponse({ description: 'CPES evaluation not found' })
+  findOne(
+    @Param('id', ParseUUIDPipe) id: string,
+  ): Promise<CpesEvaluationResponseDto> {
+    return this.service.findOne(id);
   }
 }

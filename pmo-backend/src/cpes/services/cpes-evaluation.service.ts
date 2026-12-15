@@ -44,4 +44,13 @@ export class CpesEvaluationService {
       limit,
     );
   }
+
+  /** 404 if the evaluation does not exist or its construction project is soft-deleted. */
+  async findOne(id: string): Promise<CpesEvaluationResponseDto> {
+    const evaluation = await this.evaluationRepository.findOneWithTeamLead(id);
+    if (!evaluation) {
+      throw new NotFoundException(`CPES evaluation ${id} not found`);
+    }
+    return CpesEvaluationResponseDto.fromEntity(evaluation);
+  }
 }
