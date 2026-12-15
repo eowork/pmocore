@@ -17,9 +17,12 @@ import { WorkmanshipFieldRepository } from '../../cpes/repository/workmanship-fi
   tableName: 'cpes_workmanship_fields',
   repository: () => WorkmanshipFieldRepository,
 })
-// A sub-item code can repeat within an item when its category differs (MAJOR, MINOR,
-// NONE). Rows with no sub-item code never conflict: Postgres treats nulls as distinct.
-@Unique({ properties: ['itemCode', 'subItemCode', 'category'] })
+// Unique per workmanship type, so HBWS, IRWS, SDWS and RBWS can reuse the same codes. A
+// sub-item code can repeat within an item when its category differs (MAJOR, MINOR, NONE).
+// Rows with no sub-item code never conflict: Postgres treats nulls as distinct.
+@Unique({
+  properties: ['workmanshipType', 'itemCode', 'subItemCode', 'category'],
+})
 export class WorkmanshipField {
   @PrimaryKey({ type: 'uuid', defaultRaw: 'gen_random_uuid()' })
   id!: string;

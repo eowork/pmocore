@@ -11,16 +11,16 @@ import {
 
 import { CpesWorkmanshipAssessment } from './cpes-workmanship-assessment.entity';
 import { User } from './user.entity';
-import { Material } from './cpes-material.entity';
 import { ApplicabilityStatus } from '../../cpes/enums';
 import { CorrectiveActionRequestItem } from './cpes-corrective-action-request-item.entity';
 import { CpesMaterialAssessmentRepository } from '../../cpes/repository/cpes-material-assessment.repository';
+import { WorkmanshipMaterialRequirement } from './cpes-workmanship-material-requirement.entity';
 
 @Entity({
   tableName: 'cpes_material_assessments',
   repository: () => CpesMaterialAssessmentRepository,
 })
-@Unique({ properties: ['workmanshipAssessment', 'material'] })
+@Unique({ properties: ['workmanshipAssessment', 'materialRequirement'] })
 export class CpesMaterialAssessment {
   @PrimaryKey({ type: 'uuid', defaultRaw: 'gen_random_uuid()' })
   id!: string;
@@ -28,8 +28,8 @@ export class CpesMaterialAssessment {
   @ManyToOne(() => CpesWorkmanshipAssessment)
   workmanshipAssessment!: CpesWorkmanshipAssessment;
 
-  @ManyToOne(() => Material)
-  material!: Material;
+  @ManyToOne(() => WorkmanshipMaterialRequirement)
+  materialRequirement!: WorkmanshipMaterialRequirement;
 
   @Enum({
     items: () => ApplicabilityStatus,
