@@ -6,10 +6,14 @@ import {
   Collection,
 } from '@mikro-orm/core';
 import { WorkmanshipMaterialRequirement } from './cpes-workmanship-material-requirement.entity';
+import { MaterialIndicatorRepository } from '../../cpes/repository/material-indicator.repository';
 
 // Predefined CPES material indicators (01..06). Workmanship fields pick which
 // ones apply through cpes_workmanship_material_requirements.
-@Entity({ tableName: 'cpes_material_indicators' })
+@Entity({
+  tableName: 'cpes_material_indicators',
+  repository: () => MaterialIndicatorRepository,
+})
 export class MaterialIndicator {
   @PrimaryKey()
   id!: number;

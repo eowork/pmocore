@@ -32,12 +32,36 @@ const TEXT_KEYS: TextKey[] = ['indicatorCode', 'indicator'];
 
 // TODO: fill in indicator from the CPES form.
 const INDICATORS: SeedMaterialIndicator[] = [
-  { indicatorCode: '01', indicator: '' },
-  { indicatorCode: '02', indicator: '' },
-  { indicatorCode: '03', indicator: '' },
-  { indicatorCode: '04', indicator: '' },
-  { indicatorCode: '05', indicator: '' },
-  { indicatorCode: '06', indicator: '' },
+  {
+    indicatorCode: '01',
+    indicator:
+      'Material complied and passed test requirements with Philippines National Standards (PNS)/ import Commodity Certificate (ICC) and/or specified type/class/brand',
+  },
+  {
+    indicatorCode: '02',
+    indicator:
+      'Materials are correctly stored and handled to prevent damage, deterioration and theft',
+  },
+  {
+    indicatorCode: '03',
+    indicator:
+      'Non-conforming materials are identified and segregated against inadvertent use',
+  },
+  {
+    indicatorCode: '04',
+    indicator:
+      'Evidence is supplied to verify that specified materials were used in the project',
+  },
+  {
+    indicatorCode: '05',
+    indicator:
+      'Materials records are clearly legible, complete, traceable to project and readily available',
+  },
+  {
+    indicatorCode: '06',
+    indicator:
+      'Materials containing chemical such as paints, coating, adhesives,sealants, etc. shall not contain Volatile Organic Compounds (VOC) or should be within the levels tolerable to humans are specified in Table 23 of the Philippines Green Building Code',
+  },
 ];
 
 // SQL string literal. The seed data is fixed, but quotes are still escaped.
