@@ -1,14 +1,17 @@
 import {
+  Body,
   Controller,
   Get,
   Param,
   ParseUUIDPipe,
+  Post,
   Query,
   UseGuards,
 } from '@nestjs/common';
 import {
   ApiBadRequestResponse,
   ApiBearerAuth,
+  ApiCreatedResponse,
   ApiForbiddenResponse,
   ApiNotFoundResponse,
   ApiOkResponse,
@@ -17,6 +20,7 @@ import {
   ApiTags,
 } from '@nestjs/swagger';
 import {
+  CurrentUser,
   JwtAuthGuard,
   ModuleAccessGuard,
   RequireModule,
@@ -24,9 +28,11 @@ import {
   RolesGuard,
 } from '../../auth';
 import type { PaginatedResponse } from '../../common/dto';
+import type { JwtPayload } from '../../common/interfaces';
 import {
   CpesEvaluationListResponseDto,
   CpesEvaluationResponseDto,
+  CreateCpesEvaluationDto,
   QueryCpesEvaluationDto,
 } from '../dto';
 import { CpesEvaluationService } from '../services/cpes-evaluation.service';
@@ -74,5 +80,25 @@ export class CpesEvaluationController {
     @Param('id', ParseUUIDPipe) id: string,
   ): Promise<CpesEvaluationResponseDto> {
     return this.service.findOne(id);
+  }
+
+  @Post(':id')
+  @Roles()
+  @ApiOperation({
+    summary: 'Create a CPES evaluation (DRAFT) for a construction project',
+  })
+  @ApiParam({ name: 'id', description: 'Construction Project Id' })
+  @ApiCreatedResponse({ type: CpesEvaluationResponseDto })
+  @ApiBadRequestResponse({
+    description:
+      'Invalid construction project id, validation failed, or the team lead is not an active user',
+  })
+  @ApiNotFoundResponse({ description: 'Construction project not found' })
+  create(
+    @Param('id', ParseUUIDPipe) id: string,
+    @Body() body: CreateCpesEvaluationDto,
+    @CurrentUser() user: JwtPayload,
+  ): Promise<CpesEvaluationResponseDto> {
+    return this.service.create(id, body, user.sub);
   }
 }

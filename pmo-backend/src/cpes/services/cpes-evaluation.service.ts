@@ -1,12 +1,25 @@
-import { Injectable, NotFoundException } from '@nestjs/common';
+import {
+  BadRequestException,
+  Injectable,
+  NotFoundException,
+} from '@nestjs/common';
 import { InjectRepository } from '@mikro-orm/nestjs';
-import { CpesEvaluation } from '../../database/entities';
+import {
+  ConstructionProject,
+  CpesEvaluation,
+  User,
+} from '../../database/entities';
+import { CpesEvaluationStatus } from '../enums';
 import { CpesEvaluationRepository } from '../repository/cpes-evaluation.repository';
 import {
   createPaginatedResponse,
   type PaginatedResponse,
 } from '../../common/dto';
-import { CpesEvaluationResponseDto, type QueryCpesEvaluationDto } from '../dto';
+import {
+  CpesEvaluationResponseDto,
+  type CreateCpesEvaluationDto,
+  type QueryCpesEvaluationDto,
+} from '../dto';
 
 @Injectable()
 export class CpesEvaluationService {
@@ -51,6 +64,50 @@ export class CpesEvaluationService {
     if (!evaluation) {
       throw new NotFoundException(`CPES evaluation ${id} not found`);
     }
+    return CpesEvaluationResponseDto.fromEntity(evaluation);
+  }
+
+  /**
+   * Creates a DRAFT evaluation for a construction project. 404 if the project does not
+   * exist or is soft-deleted; 400 if the team lead is not an active user. The team lead
+   * defaults to the caller.
+   */
+  async create(
+    constructionProjectId: string,
+    dto: CreateCpesEvaluationDto,
+    actorId: string,
+  ): Promise<CpesEvaluationResponseDto> {
+    if (
+      !(await this.evaluationRepository.projectExists(constructionProjectId))
+    ) {
+      throw new NotFoundException(
+        `Construction project ${constructionProjectId} not found`,
+      );
+    }
+
+    const em = this.evaluationRepository.getEntityManager();
+    const teamLeadId = dto.team_lead_id ?? actorId;
+    const teamLead = await em.findOne(User, { id: teamLeadId, isActive: true });
+    if (!teamLead) {
+      throw new BadRequestException(
+        `Team lead ${teamLeadId} does not exist or is inactive`,
+      );
+    }
+
+    const evaluation = em.create(CpesEvaluation, {
+      constructionProject: em.getReference(
+        ConstructionProject,
+        constructionProjectId,
+      ),
+      location: dto.location,
+      // Validated as YYYY-MM-DD; read as UTC midnight so the calendar date is kept.
+      dateOfVisit: new Date(`${dto.date_of_visit}T00:00:00.000Z`),
+      teamLead,
+      implementingOffice: dto.implementing_office,
+      status: CpesEvaluationStatus.DRAFT,
+    });
+    await em.persistAndFlush(evaluation);
+
     return CpesEvaluationResponseDto.fromEntity(evaluation);
   }
 }

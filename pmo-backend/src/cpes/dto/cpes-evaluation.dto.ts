@@ -1,5 +1,16 @@
 import { ApiProperty, ApiPropertyOptional } from '@nestjs/swagger';
-import { IsEnum, IsIn, IsOptional } from 'class-validator';
+import { Transform } from 'class-transformer';
+import {
+  IsDateString,
+  IsEnum,
+  IsIn,
+  IsNotEmpty,
+  IsOptional,
+  IsString,
+  IsUUID,
+  Matches,
+  MaxLength,
+} from 'class-validator';
 import { PaginationDto } from '../../common/dto';
 import { CpesEvaluationStatus } from '../enums';
 import type { CpesEvaluation } from '../../database/entities/cpes-evaluation.entity';
@@ -40,6 +51,40 @@ export class QueryCpesEvaluationDto extends PaginationDto {
   @IsOptional()
   @IsEnum(CpesEvaluationStatus)
   status?: CpesEvaluationStatus;
+}
+
+/** class-transformer callback: trims strings, passes anything else to the validators. */
+const trimmed = ({ value }: { value: unknown }) =>
+  typeof value === 'string' ? value.trim() : value;
+
+export class CreateCpesEvaluationDto {
+  @ApiProperty({ maxLength: 255, example: 'Brgy. Ampayon, Butuan City' })
+  @Transform(trimmed)
+  @IsString()
+  @IsNotEmpty()
+  @MaxLength(255)
+  location!: string;
+
+  @ApiProperty({ example: '2026-12-15', description: 'YYYY-MM-DD' })
+  @Matches(/^\d{4}-\d{2}-\d{2}$/, {
+    message: 'date_of_visit must be a date in YYYY-MM-DD format',
+  })
+  @IsDateString({ strict: true })
+  date_of_visit!: string;
+
+  @ApiPropertyOptional({
+    description: 'Team lead user id. Defaults to the current user.',
+  })
+  @IsOptional()
+  @IsUUID()
+  team_lead_id?: string;
+
+  @ApiProperty({ maxLength: 255 })
+  @Transform(trimmed)
+  @IsString()
+  @IsNotEmpty()
+  @MaxLength(255)
+  implementing_office!: string;
 }
 
 export class CpesEvaluationTeamLeadDto {
