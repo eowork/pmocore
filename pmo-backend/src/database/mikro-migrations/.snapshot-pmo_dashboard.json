@@ -7603,8 +7603,8 @@
           "enumItems": [],
           "mappedType": "uuid"
         },
-        "material_id": {
-          "name": "material_id",
+        "material_requirement_id": {
+          "name": "material_requirement_id",
           "type": "uuid",
           "unsigned": false,
           "autoincrement": false,
@@ -7767,11 +7767,11 @@
         {
           "columnNames": [
             "workmanship_assessment_id",
-            "material_id"
+            "material_requirement_id"
           ],
           "composite": true,
           "constraint": true,
-          "keyName": "cpes_material_assessments_workmanship_assessment__046ed_unique",
+          "keyName": "cpes_material_assessments_workmanship_assessment__a656e_unique",
           "unique": true,
           "primary": false
         }
@@ -7791,13 +7791,13 @@
           "updateRule": "cascade",
           "deleteRule": "no action"
         },
-        "cpes_material_assessments_material_id_foreign": {
+        "cpes_material_assessments_material_requirement_id_foreign": {
           "columnNames": [
-            "material_id"
+            "material_requirement_id"
           ],
-          "constraintName": "cpes_material_assessments_material_id_foreign",
+          "constraintName": "cpes_material_assessments_material_requirement_id_foreign",
           "localTableName": "public.cpes_material_assessments",
-          "referencedTableName": "public.cpes_materials",
+          "referencedTableName": "public.cpes_workmanship_material_requirements",
           "referencedColumnNames": [
             "id"
           ],
@@ -7865,58 +7865,10 @@
       "columns": {
         "id": {
           "name": "id",
-          "type": "uuid",
-          "unsigned": false,
-          "autoincrement": false,
-          "primary": true,
-          "nullable": false,
-          "unique": false,
-          "length": null,
-          "precision": null,
-          "scale": null,
-          "default": "gen_random_uuid()",
-          "comment": null,
-          "enumItems": [],
-          "mappedType": "uuid"
-        },
-        "material_code": {
-          "name": "material_code",
-          "type": "varchar(100)",
-          "unsigned": false,
-          "autoincrement": false,
-          "primary": false,
-          "nullable": false,
-          "unique": true,
-          "length": 100,
-          "precision": null,
-          "scale": null,
-          "default": null,
-          "comment": null,
-          "enumItems": [],
-          "mappedType": "string"
-        },
-        "item_code": {
-          "name": "item_code",
-          "type": "varchar(50)",
-          "unsigned": false,
-          "autoincrement": false,
-          "primary": false,
-          "nullable": false,
-          "unique": false,
-          "length": 50,
-          "precision": null,
-          "scale": null,
-          "default": null,
-          "comment": null,
-          "enumItems": [],
-          "mappedType": "string"
-        },
-        "indicator": {
-          "name": "indicator",
           "type": "int4",
-          "unsigned": false,
-          "autoincrement": false,
-          "primary": false,
+          "unsigned": true,
+          "autoincrement": true,
+          "primary": true,
           "nullable": false,
           "unique": false,
           "length": null,
@@ -7927,15 +7879,15 @@
           "enumItems": [],
           "mappedType": "integer"
         },
-        "material_title": {
-          "name": "material_title",
-          "type": "varchar(255)",
+        "indicator_code": {
+          "name": "indicator_code",
+          "type": "varchar(10)",
           "unsigned": false,
           "autoincrement": false,
           "primary": false,
           "nullable": false,
-          "unique": false,
-          "length": 255,
+          "unique": true,
+          "length": 10,
           "precision": null,
           "scale": null,
           "default": null,
@@ -7943,21 +7895,21 @@
           "enumItems": [],
           "mappedType": "string"
         },
-        "description": {
-          "name": "description",
-          "type": "text",
+        "is_active": {
+          "name": "is_active",
+          "type": "bool",
           "unsigned": false,
           "autoincrement": false,
           "primary": false,
-          "nullable": true,
+          "nullable": false,
           "unique": false,
           "length": null,
           "precision": null,
           "scale": null,
-          "default": null,
+          "default": "true",
           "comment": null,
           "enumItems": [],
-          "mappedType": "text"
+          "mappedType": "boolean"
         },
         "created_at": {
           "name": "created_at",
@@ -7990,18 +7942,34 @@
           "comment": null,
           "enumItems": [],
           "mappedType": "datetime"
+        },
+        "indicator": {
+          "name": "indicator",
+          "type": "text",
+          "unsigned": false,
+          "autoincrement": false,
+          "primary": false,
+          "nullable": false,
+          "unique": false,
+          "length": null,
+          "precision": null,
+          "scale": null,
+          "default": null,
+          "comment": null,
+          "enumItems": [],
+          "mappedType": "text"
         }
       },
-      "name": "cpes_materials",
+      "name": "cpes_material_indicators",
       "schema": "public",
       "indexes": [
         {
           "columnNames": [
-            "material_code"
+            "indicator_code"
           ],
           "composite": false,
           "constraint": true,
-          "keyName": "cpes_materials_material_code_unique",
+          "keyName": "cpes_material_indicators_indicator_code_unique",
           "unique": true,
           "primary": false
         },
@@ -8011,7 +7979,7 @@
           ],
           "composite": false,
           "constraint": false,
-          "keyName": "cpes_materials_pkey",
+          "keyName": "cpes_material_indicators_pkey",
           "unique": true,
           "primary": true
         }
@@ -8612,22 +8580,6 @@
           "enumItems": [],
           "mappedType": "uuid"
         },
-        "material_id": {
-          "name": "material_id",
-          "type": "uuid",
-          "unsigned": false,
-          "autoincrement": false,
-          "primary": false,
-          "nullable": false,
-          "unique": false,
-          "length": null,
-          "precision": null,
-          "scale": null,
-          "default": null,
-          "comment": null,
-          "enumItems": [],
-          "mappedType": "uuid"
-        },
         "default_applicability": {
           "name": "default_applicability",
           "type": "text",
@@ -8678,6 +8630,22 @@
           "comment": null,
           "enumItems": [],
           "mappedType": "datetime"
+        },
+        "material_indicator_id": {
+          "name": "material_indicator_id",
+          "type": "int4",
+          "unsigned": false,
+          "autoincrement": false,
+          "primary": false,
+          "nullable": false,
+          "unique": false,
+          "length": null,
+          "precision": 32,
+          "scale": 0,
+          "default": null,
+          "comment": null,
+          "enumItems": [],
+          "mappedType": "integer"
         }
       },
       "name": "cpes_workmanship_material_requirements",
@@ -8696,24 +8664,24 @@
         {
           "columnNames": [
             "workmanship_field_id",
-            "material_id"
+            "material_indicator_id"
           ],
           "composite": true,
           "constraint": true,
-          "keyName": "cpes_workmanship_material_requirements_workmanshi_4fbde_unique",
+          "keyName": "cpes_workmanship_material_requirements_workmanshi_9d978_unique",
           "unique": true,
           "primary": false
         }
       ],
       "checks": [],
       "foreignKeys": {
-        "cpes_workmanship_material_requirements_material_id_foreign": {
+        "cpes_workmanship_material_requirements_material__5856d_foreign": {
           "columnNames": [
-            "material_id"
+            "material_indicator_id"
           ],
-          "constraintName": "cpes_workmanship_material_requirements_material_id_foreign",
+          "constraintName": "cpes_workmanship_material_requirements_material__5856d_foreign",
           "localTableName": "public.cpes_workmanship_material_requirements",
-          "referencedTableName": "public.cpes_materials",
+          "referencedTableName": "public.cpes_material_indicators",
           "referencedColumnNames": [
             "id"
           ],
