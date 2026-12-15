@@ -7,17 +7,17 @@ import {
   Unique,
 } from '@mikro-orm/core';
 
-import { Material } from './cpes-material.entity';
 import { ApplicabilityStatus } from '../../cpes/enums';
 import { WorkmanshipField } from './cpes-workmanship-fields.entity';
 import { WorkmanshipMaterialRequirementRepository } from '../../cpes/repository/workmanship-material-requirement.repository';
+import { MaterialIndicator } from './cpes-material-indicators.entity';
 
 @Entity({
   tableName: 'cpes_workmanship_material_requirements',
   repository: () => WorkmanshipMaterialRequirementRepository,
 })
 @Unique({
-  properties: ['workmanshipField', 'material'],
+  properties: ['workmanshipField', 'materialIndicator'],
 })
 export class WorkmanshipMaterialRequirement {
   @PrimaryKey({ type: 'uuid', defaultRaw: 'gen_random_uuid()' })
@@ -26,8 +26,8 @@ export class WorkmanshipMaterialRequirement {
   @ManyToOne(() => WorkmanshipField)
   workmanshipField!: WorkmanshipField;
 
-  @ManyToOne(() => Material)
-  material!: Material;
+  @ManyToOne(() => MaterialIndicator)
+  materialIndicator!: MaterialIndicator;
 
   @Enum({
     items: () => ApplicabilityStatus,
