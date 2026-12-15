@@ -51,6 +51,17 @@ export class CpesEvaluationRepository extends EntityRepository<CpesEvaluation> {
     });
   }
 
+  /**
+   * One evaluation with its team lead loaded, or null. Evaluations of a soft-deleted
+   * construction project count as missing, as they do in the list.
+   */
+  findOneWithTeamLead(id: string): Promise<CpesEvaluation | null> {
+    return this.findOne(
+      { id, constructionProject: { deletedAt: null } },
+      { populate: ['teamLead'] },
+    );
+  }
+
   /** False for a missing or soft-deleted project (the notDeleted filter applies). */
   async projectExists(constructionProjectId: string): Promise<boolean> {
     const count = await this.getEntityManager().count(ConstructionProject, {
