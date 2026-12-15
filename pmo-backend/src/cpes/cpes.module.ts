@@ -5,7 +5,7 @@ import {
   CorrectiveActionRequestItem,
   CpesEvaluation,
   CpesMaterialAssessment,
-  CpesWorkmanshipAssessment,
+  CpesWorkmanshipAssessment, MaterialIndicator,
   WorkmanshipField,
   WorkmanshipMaterialRequirement,
 } from '../database/entities';
@@ -23,11 +23,14 @@ import { CpesMaterialAssessmentController } from './controller/cpes-material-ass
 import { CpesWorkmanshipAssessmentController } from './controller/cpes-workmanship-assessment.controller';
 import { WorkmanshipFieldController } from './controller/workmanship-field.controller';
 import { WorkmanshipMaterialRequirementController } from './controller/workmanship-material-requirement.controller';
+import { MaterialIndicatorService } from './services/material-indicator.service';
+import { MaterialIndicatorController } from './controller/material-indicator.controller';
 
 @Module({
   imports: [
     MikroOrmModule.forFeature([
       WorkmanshipField,
+      MaterialIndicator,
       CpesWorkmanshipAssessment,
       CpesMaterialAssessment,
       CpesEvaluation,
@@ -42,6 +45,7 @@ import { WorkmanshipMaterialRequirementController } from './controller/workmansh
     CpesEvaluationService,
     CpesMaterialAssessmentService,
     CpesWorkmanshipAssessmentService,
+    MaterialIndicatorService,
     WorkmanshipFieldService,
     WorkmanshipMaterialRequirementService,
   ],
@@ -51,6 +55,7 @@ import { WorkmanshipMaterialRequirementController } from './controller/workmansh
     CpesEvaluationController,
     CpesMaterialAssessmentController,
     CpesWorkmanshipAssessmentController,
+    MaterialIndicatorController,
     WorkmanshipFieldController,
     WorkmanshipMaterialRequirementController,
   ],
