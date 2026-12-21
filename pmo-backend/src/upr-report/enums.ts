@@ -42,3 +42,17 @@ export enum UprExpenseClass {
   MOOE = 'MOOE',
   CO = 'CO',
 }
+
+/** The Annex D table a fund utilization row belongs to. */
+export enum UprFundUtilizationSection {
+  /** D.2 Regular Agency Funds: Programs. */
+  RAF_PROGRAM = 'RAF_PROGRAM',
+  /** D.2 Regular Agency Funds: Locally Funded Projects (LFPs). */
+  LFP = 'LFP',
+  /** D.3 Internally Generated Funds: Programs. */
+  IGF_PROGRAM = 'IGF_PROGRAM',
+  /** D.4 Business Related Funds: a single row per report. */
+  BRF = 'BRF',
+  /** D.6 Externally Funded Projects. */
+  EFP = 'EFP',
+}
