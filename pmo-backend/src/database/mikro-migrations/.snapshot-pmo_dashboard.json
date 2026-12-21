@@ -332,6 +332,17 @@
             "MOOE",
             "CO"
           ]
+        },
+        "upr_fund_utilization_section_enum": {
+          "name": "upr_fund_utilization_section_enum",
+          "schema": "public",
+          "items": [
+            "RAF_PROGRAM",
+            "LFP",
+            "IGF_PROGRAM",
+            "BRF",
+            "EFP"
+          ]
         }
       },
       "comment": null
@@ -633,6 +644,17 @@
             "MOOE",
             "CO"
           ]
+        },
+        "upr_fund_utilization_section_enum": {
+          "name": "upr_fund_utilization_section_enum",
+          "schema": "public",
+          "items": [
+            "RAF_PROGRAM",
+            "LFP",
+            "IGF_PROGRAM",
+            "BRF",
+            "EFP"
+          ]
         }
       },
       "comment": null
@@ -864,6 +886,17 @@
             "PS",
             "MOOE",
             "CO"
+          ]
+        },
+        "upr_fund_utilization_section_enum": {
+          "name": "upr_fund_utilization_section_enum",
+          "schema": "public",
+          "items": [
+            "RAF_PROGRAM",
+            "LFP",
+            "IGF_PROGRAM",
+            "BRF",
+            "EFP"
           ]
         }
       },
@@ -1215,6 +1248,17 @@
             "MOOE",
             "CO"
           ]
+        },
+        "upr_fund_utilization_section_enum": {
+          "name": "upr_fund_utilization_section_enum",
+          "schema": "public",
+          "items": [
+            "RAF_PROGRAM",
+            "LFP",
+            "IGF_PROGRAM",
+            "BRF",
+            "EFP"
+          ]
         }
       },
       "comment": null
@@ -1527,6 +1571,17 @@
             "MOOE",
             "CO"
           ]
+        },
+        "upr_fund_utilization_section_enum": {
+          "name": "upr_fund_utilization_section_enum",
+          "schema": "public",
+          "items": [
+            "RAF_PROGRAM",
+            "LFP",
+            "IGF_PROGRAM",
+            "BRF",
+            "EFP"
+          ]
         }
       },
       "comment": null
@@ -1774,6 +1829,17 @@
             "PS",
             "MOOE",
             "CO"
+          ]
+        },
+        "upr_fund_utilization_section_enum": {
+          "name": "upr_fund_utilization_section_enum",
+          "schema": "public",
+          "items": [
+            "RAF_PROGRAM",
+            "LFP",
+            "IGF_PROGRAM",
+            "BRF",
+            "EFP"
           ]
         }
       },
@@ -2049,6 +2115,17 @@
             "MOOE",
             "CO"
           ]
+        },
+        "upr_fund_utilization_section_enum": {
+          "name": "upr_fund_utilization_section_enum",
+          "schema": "public",
+          "items": [
+            "RAF_PROGRAM",
+            "LFP",
+            "IGF_PROGRAM",
+            "BRF",
+            "EFP"
+          ]
         }
       },
       "comment": null
@@ -2280,6 +2357,17 @@
             "PS",
             "MOOE",
             "CO"
+          ]
+        },
+        "upr_fund_utilization_section_enum": {
+          "name": "upr_fund_utilization_section_enum",
+          "schema": "public",
+          "items": [
+            "RAF_PROGRAM",
+            "LFP",
+            "IGF_PROGRAM",
+            "BRF",
+            "EFP"
           ]
         }
       },
@@ -2640,6 +2728,17 @@
             "PS",
             "MOOE",
             "CO"
+          ]
+        },
+        "upr_fund_utilization_section_enum": {
+          "name": "upr_fund_utilization_section_enum",
+          "schema": "public",
+          "items": [
+            "RAF_PROGRAM",
+            "LFP",
+            "IGF_PROGRAM",
+            "BRF",
+            "EFP"
           ]
         }
       },
@@ -3032,6 +3131,17 @@
             "PS",
             "MOOE",
             "CO"
+          ]
+        },
+        "upr_fund_utilization_section_enum": {
+          "name": "upr_fund_utilization_section_enum",
+          "schema": "public",
+          "items": [
+            "RAF_PROGRAM",
+            "LFP",
+            "IGF_PROGRAM",
+            "BRF",
+            "EFP"
           ]
         }
       },
@@ -3536,6 +3646,17 @@
             "PS",
             "MOOE",
             "CO"
+          ]
+        },
+        "upr_fund_utilization_section_enum": {
+          "name": "upr_fund_utilization_section_enum",
+          "schema": "public",
+          "items": [
+            "RAF_PROGRAM",
+            "LFP",
+            "IGF_PROGRAM",
+            "BRF",
+            "EFP"
           ]
         }
       },
@@ -5154,6 +5275,17 @@
             "MOOE",
             "CO"
           ]
+        },
+        "upr_fund_utilization_section_enum": {
+          "name": "upr_fund_utilization_section_enum",
+          "schema": "public",
+          "items": [
+            "RAF_PROGRAM",
+            "LFP",
+            "IGF_PROGRAM",
+            "BRF",
+            "EFP"
+          ]
         }
       },
       "comment": null
@@ -5530,6 +5662,17 @@
             "MOOE",
             "CO"
           ]
+        },
+        "upr_fund_utilization_section_enum": {
+          "name": "upr_fund_utilization_section_enum",
+          "schema": "public",
+          "items": [
+            "RAF_PROGRAM",
+            "LFP",
+            "IGF_PROGRAM",
+            "BRF",
+            "EFP"
+          ]
         }
       },
       "comment": null
@@ -5793,6 +5936,17 @@
             "PS",
             "MOOE",
             "CO"
+          ]
+        },
+        "upr_fund_utilization_section_enum": {
+          "name": "upr_fund_utilization_section_enum",
+          "schema": "public",
+          "items": [
+            "RAF_PROGRAM",
+            "LFP",
+            "IGF_PROGRAM",
+            "BRF",
+            "EFP"
           ]
         }
       },
@@ -6458,6 +6612,17 @@
             "MOOE",
             "CO"
           ]
+        },
+        "upr_fund_utilization_section_enum": {
+          "name": "upr_fund_utilization_section_enum",
+          "schema": "public",
+          "items": [
+            "RAF_PROGRAM",
+            "LFP",
+            "IGF_PROGRAM",
+            "BRF",
+            "EFP"
+          ]
         }
       },
       "comment": null
@@ -6731,6 +6896,17 @@
             "PS",
             "MOOE",
             "CO"
+          ]
+        },
+        "upr_fund_utilization_section_enum": {
+          "name": "upr_fund_utilization_section_enum",
+          "schema": "public",
+          "items": [
+            "RAF_PROGRAM",
+            "LFP",
+            "IGF_PROGRAM",
+            "BRF",
+            "EFP"
           ]
         }
       },
@@ -7079,6 +7255,17 @@
             "PS",
             "MOOE",
             "CO"
+          ]
+        },
+        "upr_fund_utilization_section_enum": {
+          "name": "upr_fund_utilization_section_enum",
+          "schema": "public",
+          "items": [
+            "RAF_PROGRAM",
+            "LFP",
+            "IGF_PROGRAM",
+            "BRF",
+            "EFP"
           ]
         }
       },
@@ -7455,6 +7642,17 @@
             "PS",
             "MOOE",
             "CO"
+          ]
+        },
+        "upr_fund_utilization_section_enum": {
+          "name": "upr_fund_utilization_section_enum",
+          "schema": "public",
+          "items": [
+            "RAF_PROGRAM",
+            "LFP",
+            "IGF_PROGRAM",
+            "BRF",
+            "EFP"
           ]
         }
       },
@@ -7866,6 +8064,17 @@
             "MOOE",
             "CO"
           ]
+        },
+        "upr_fund_utilization_section_enum": {
+          "name": "upr_fund_utilization_section_enum",
+          "schema": "public",
+          "items": [
+            "RAF_PROGRAM",
+            "LFP",
+            "IGF_PROGRAM",
+            "BRF",
+            "EFP"
+          ]
         }
       },
       "comment": null
@@ -8157,6 +8366,17 @@
             "MOOE",
             "CO"
           ]
+        },
+        "upr_fund_utilization_section_enum": {
+          "name": "upr_fund_utilization_section_enum",
+          "schema": "public",
+          "items": [
+            "RAF_PROGRAM",
+            "LFP",
+            "IGF_PROGRAM",
+            "BRF",
+            "EFP"
+          ]
         }
       },
       "comment": null
@@ -8446,6 +8666,17 @@
             "PS",
             "MOOE",
             "CO"
+          ]
+        },
+        "upr_fund_utilization_section_enum": {
+          "name": "upr_fund_utilization_section_enum",
+          "schema": "public",
+          "items": [
+            "RAF_PROGRAM",
+            "LFP",
+            "IGF_PROGRAM",
+            "BRF",
+            "EFP"
           ]
         }
       },
@@ -8781,6 +9012,17 @@
             "MOOE",
             "CO"
           ]
+        },
+        "upr_fund_utilization_section_enum": {
+          "name": "upr_fund_utilization_section_enum",
+          "schema": "public",
+          "items": [
+            "RAF_PROGRAM",
+            "LFP",
+            "IGF_PROGRAM",
+            "BRF",
+            "EFP"
+          ]
         }
       },
       "comment": null
@@ -8990,6 +9232,17 @@
             "PS",
             "MOOE",
             "CO"
+          ]
+        },
+        "upr_fund_utilization_section_enum": {
+          "name": "upr_fund_utilization_section_enum",
+          "schema": "public",
+          "items": [
+            "RAF_PROGRAM",
+            "LFP",
+            "IGF_PROGRAM",
+            "BRF",
+            "EFP"
           ]
         }
       },
@@ -9306,6 +9559,17 @@
             "MOOE",
             "CO"
           ]
+        },
+        "upr_fund_utilization_section_enum": {
+          "name": "upr_fund_utilization_section_enum",
+          "schema": "public",
+          "items": [
+            "RAF_PROGRAM",
+            "LFP",
+            "IGF_PROGRAM",
+            "BRF",
+            "EFP"
+          ]
         }
       },
       "comment": null
@@ -9592,6 +9856,17 @@
             "MOOE",
             "CO"
           ]
+        },
+        "upr_fund_utilization_section_enum": {
+          "name": "upr_fund_utilization_section_enum",
+          "schema": "public",
+          "items": [
+            "RAF_PROGRAM",
+            "LFP",
+            "IGF_PROGRAM",
+            "BRF",
+            "EFP"
+          ]
         }
       },
       "comment": null
@@ -9832,6 +10107,17 @@
             "PS",
             "MOOE",
             "CO"
+          ]
+        },
+        "upr_fund_utilization_section_enum": {
+          "name": "upr_fund_utilization_section_enum",
+          "schema": "public",
+          "items": [
+            "RAF_PROGRAM",
+            "LFP",
+            "IGF_PROGRAM",
+            "BRF",
+            "EFP"
           ]
         }
       },
@@ -10202,6 +10488,17 @@
             "PS",
             "MOOE",
             "CO"
+          ]
+        },
+        "upr_fund_utilization_section_enum": {
+          "name": "upr_fund_utilization_section_enum",
+          "schema": "public",
+          "items": [
+            "RAF_PROGRAM",
+            "LFP",
+            "IGF_PROGRAM",
+            "BRF",
+            "EFP"
           ]
         }
       },
@@ -10707,6 +11004,17 @@
             "MOOE",
             "CO"
           ]
+        },
+        "upr_fund_utilization_section_enum": {
+          "name": "upr_fund_utilization_section_enum",
+          "schema": "public",
+          "items": [
+            "RAF_PROGRAM",
+            "LFP",
+            "IGF_PROGRAM",
+            "BRF",
+            "EFP"
+          ]
         }
       },
       "comment": null
@@ -11019,6 +11327,17 @@
             "MOOE",
             "CO"
           ]
+        },
+        "upr_fund_utilization_section_enum": {
+          "name": "upr_fund_utilization_section_enum",
+          "schema": "public",
+          "items": [
+            "RAF_PROGRAM",
+            "LFP",
+            "IGF_PROGRAM",
+            "BRF",
+            "EFP"
+          ]
         }
       },
       "comment": null
@@ -11202,6 +11521,17 @@
             "PS",
             "MOOE",
             "CO"
+          ]
+        },
+        "upr_fund_utilization_section_enum": {
+          "name": "upr_fund_utilization_section_enum",
+          "schema": "public",
+          "items": [
+            "RAF_PROGRAM",
+            "LFP",
+            "IGF_PROGRAM",
+            "BRF",
+            "EFP"
           ]
         }
       },
@@ -11482,6 +11812,17 @@
             "PS",
             "MOOE",
             "CO"
+          ]
+        },
+        "upr_fund_utilization_section_enum": {
+          "name": "upr_fund_utilization_section_enum",
+          "schema": "public",
+          "items": [
+            "RAF_PROGRAM",
+            "LFP",
+            "IGF_PROGRAM",
+            "BRF",
+            "EFP"
           ]
         }
       },
@@ -11907,6 +12248,17 @@
             "MOOE",
             "CO"
           ]
+        },
+        "upr_fund_utilization_section_enum": {
+          "name": "upr_fund_utilization_section_enum",
+          "schema": "public",
+          "items": [
+            "RAF_PROGRAM",
+            "LFP",
+            "IGF_PROGRAM",
+            "BRF",
+            "EFP"
+          ]
         }
       },
       "comment": null
@@ -12250,6 +12602,17 @@
             "PS",
             "MOOE",
             "CO"
+          ]
+        },
+        "upr_fund_utilization_section_enum": {
+          "name": "upr_fund_utilization_section_enum",
+          "schema": "public",
+          "items": [
+            "RAF_PROGRAM",
+            "LFP",
+            "IGF_PROGRAM",
+            "BRF",
+            "EFP"
           ]
         }
       },
@@ -12659,6 +13022,17 @@
             "MOOE",
             "CO"
           ]
+        },
+        "upr_fund_utilization_section_enum": {
+          "name": "upr_fund_utilization_section_enum",
+          "schema": "public",
+          "items": [
+            "RAF_PROGRAM",
+            "LFP",
+            "IGF_PROGRAM",
+            "BRF",
+            "EFP"
+          ]
         }
       },
       "comment": null
@@ -12987,6 +13361,17 @@
             "MOOE",
             "CO"
           ]
+        },
+        "upr_fund_utilization_section_enum": {
+          "name": "upr_fund_utilization_section_enum",
+          "schema": "public",
+          "items": [
+            "RAF_PROGRAM",
+            "LFP",
+            "IGF_PROGRAM",
+            "BRF",
+            "EFP"
+          ]
         }
       },
       "comment": null
@@ -13314,6 +13699,17 @@
             "PS",
             "MOOE",
             "CO"
+          ]
+        },
+        "upr_fund_utilization_section_enum": {
+          "name": "upr_fund_utilization_section_enum",
+          "schema": "public",
+          "items": [
+            "RAF_PROGRAM",
+            "LFP",
+            "IGF_PROGRAM",
+            "BRF",
+            "EFP"
           ]
         }
       },
@@ -13659,6 +14055,17 @@
             "MOOE",
             "CO"
           ]
+        },
+        "upr_fund_utilization_section_enum": {
+          "name": "upr_fund_utilization_section_enum",
+          "schema": "public",
+          "items": [
+            "RAF_PROGRAM",
+            "LFP",
+            "IGF_PROGRAM",
+            "BRF",
+            "EFP"
+          ]
         }
       },
       "comment": null
@@ -13986,6 +14393,17 @@
             "PS",
             "MOOE",
             "CO"
+          ]
+        },
+        "upr_fund_utilization_section_enum": {
+          "name": "upr_fund_utilization_section_enum",
+          "schema": "public",
+          "items": [
+            "RAF_PROGRAM",
+            "LFP",
+            "IGF_PROGRAM",
+            "BRF",
+            "EFP"
           ]
         }
       },
@@ -14619,6 +15037,17 @@
             "MOOE",
             "CO"
           ]
+        },
+        "upr_fund_utilization_section_enum": {
+          "name": "upr_fund_utilization_section_enum",
+          "schema": "public",
+          "items": [
+            "RAF_PROGRAM",
+            "LFP",
+            "IGF_PROGRAM",
+            "BRF",
+            "EFP"
+          ]
         }
       },
       "comment": null
@@ -14876,6 +15305,17 @@
             "PS",
             "MOOE",
             "CO"
+          ]
+        },
+        "upr_fund_utilization_section_enum": {
+          "name": "upr_fund_utilization_section_enum",
+          "schema": "public",
+          "items": [
+            "RAF_PROGRAM",
+            "LFP",
+            "IGF_PROGRAM",
+            "BRF",
+            "EFP"
           ]
         }
       },
@@ -15418,6 +15858,17 @@
             "PS",
             "MOOE",
             "CO"
+          ]
+        },
+        "upr_fund_utilization_section_enum": {
+          "name": "upr_fund_utilization_section_enum",
+          "schema": "public",
+          "items": [
+            "RAF_PROGRAM",
+            "LFP",
+            "IGF_PROGRAM",
+            "BRF",
+            "EFP"
           ]
         }
       },
@@ -16000,6 +16451,17 @@
             "PS",
             "MOOE",
             "CO"
+          ]
+        },
+        "upr_fund_utilization_section_enum": {
+          "name": "upr_fund_utilization_section_enum",
+          "schema": "public",
+          "items": [
+            "RAF_PROGRAM",
+            "LFP",
+            "IGF_PROGRAM",
+            "BRF",
+            "EFP"
           ]
         }
       },
@@ -17314,6 +17776,17 @@
             "MOOE",
             "CO"
           ]
+        },
+        "upr_fund_utilization_section_enum": {
+          "name": "upr_fund_utilization_section_enum",
+          "schema": "public",
+          "items": [
+            "RAF_PROGRAM",
+            "LFP",
+            "IGF_PROGRAM",
+            "BRF",
+            "EFP"
+          ]
         }
       },
       "comment": null
@@ -17636,6 +18109,17 @@
             "MOOE",
             "CO"
           ]
+        },
+        "upr_fund_utilization_section_enum": {
+          "name": "upr_fund_utilization_section_enum",
+          "schema": "public",
+          "items": [
+            "RAF_PROGRAM",
+            "LFP",
+            "IGF_PROGRAM",
+            "BRF",
+            "EFP"
+          ]
         }
       },
       "comment": null
@@ -17934,6 +18418,17 @@
             "MOOE",
             "CO"
           ]
+        },
+        "upr_fund_utilization_section_enum": {
+          "name": "upr_fund_utilization_section_enum",
+          "schema": "public",
+          "items": [
+            "RAF_PROGRAM",
+            "LFP",
+            "IGF_PROGRAM",
+            "BRF",
+            "EFP"
+          ]
         }
       },
       "comment": null
@@ -18149,6 +18644,17 @@
             "PS",
             "MOOE",
             "CO"
+          ]
+        },
+        "upr_fund_utilization_section_enum": {
+          "name": "upr_fund_utilization_section_enum",
+          "schema": "public",
+          "items": [
+            "RAF_PROGRAM",
+            "LFP",
+            "IGF_PROGRAM",
+            "BRF",
+            "EFP"
           ]
         }
       },
@@ -18528,6 +19034,17 @@
             "MOOE",
             "CO"
           ]
+        },
+        "upr_fund_utilization_section_enum": {
+          "name": "upr_fund_utilization_section_enum",
+          "schema": "public",
+          "items": [
+            "RAF_PROGRAM",
+            "LFP",
+            "IGF_PROGRAM",
+            "BRF",
+            "EFP"
+          ]
         }
       },
       "comment": null
@@ -18824,6 +19341,17 @@
             "MOOE",
             "CO"
           ]
+        },
+        "upr_fund_utilization_section_enum": {
+          "name": "upr_fund_utilization_section_enum",
+          "schema": "public",
+          "items": [
+            "RAF_PROGRAM",
+            "LFP",
+            "IGF_PROGRAM",
+            "BRF",
+            "EFP"
+          ]
         }
       },
       "comment": null
@@ -19071,6 +19599,17 @@
             "PS",
             "MOOE",
             "CO"
+          ]
+        },
+        "upr_fund_utilization_section_enum": {
+          "name": "upr_fund_utilization_section_enum",
+          "schema": "public",
+          "items": [
+            "RAF_PROGRAM",
+            "LFP",
+            "IGF_PROGRAM",
+            "BRF",
+            "EFP"
           ]
         }
       },
@@ -19459,6 +19998,17 @@
             "MOOE",
             "CO"
           ]
+        },
+        "upr_fund_utilization_section_enum": {
+          "name": "upr_fund_utilization_section_enum",
+          "schema": "public",
+          "items": [
+            "RAF_PROGRAM",
+            "LFP",
+            "IGF_PROGRAM",
+            "BRF",
+            "EFP"
+          ]
         }
       },
       "comment": null
@@ -19802,6 +20352,17 @@
             "PS",
             "MOOE",
             "CO"
+          ]
+        },
+        "upr_fund_utilization_section_enum": {
+          "name": "upr_fund_utilization_section_enum",
+          "schema": "public",
+          "items": [
+            "RAF_PROGRAM",
+            "LFP",
+            "IGF_PROGRAM",
+            "BRF",
+            "EFP"
           ]
         }
       },
@@ -20227,6 +20788,17 @@
             "MOOE",
             "CO"
           ]
+        },
+        "upr_fund_utilization_section_enum": {
+          "name": "upr_fund_utilization_section_enum",
+          "schema": "public",
+          "items": [
+            "RAF_PROGRAM",
+            "LFP",
+            "IGF_PROGRAM",
+            "BRF",
+            "EFP"
+          ]
         }
       },
       "comment": null
@@ -20522,6 +21094,17 @@
             "PS",
             "MOOE",
             "CO"
+          ]
+        },
+        "upr_fund_utilization_section_enum": {
+          "name": "upr_fund_utilization_section_enum",
+          "schema": "public",
+          "items": [
+            "RAF_PROGRAM",
+            "LFP",
+            "IGF_PROGRAM",
+            "BRF",
+            "EFP"
           ]
         }
       },
@@ -20963,6 +21546,17 @@
             "MOOE",
             "CO"
           ]
+        },
+        "upr_fund_utilization_section_enum": {
+          "name": "upr_fund_utilization_section_enum",
+          "schema": "public",
+          "items": [
+            "RAF_PROGRAM",
+            "LFP",
+            "IGF_PROGRAM",
+            "BRF",
+            "EFP"
+          ]
         }
       },
       "comment": null
@@ -21307,6 +21901,17 @@
             "MOOE",
             "CO"
           ]
+        },
+        "upr_fund_utilization_section_enum": {
+          "name": "upr_fund_utilization_section_enum",
+          "schema": "public",
+          "items": [
+            "RAF_PROGRAM",
+            "LFP",
+            "IGF_PROGRAM",
+            "BRF",
+            "EFP"
+          ]
         }
       },
       "comment": null
@@ -21586,6 +22191,17 @@
             "PS",
             "MOOE",
             "CO"
+          ]
+        },
+        "upr_fund_utilization_section_enum": {
+          "name": "upr_fund_utilization_section_enum",
+          "schema": "public",
+          "items": [
+            "RAF_PROGRAM",
+            "LFP",
+            "IGF_PROGRAM",
+            "BRF",
+            "EFP"
           ]
         }
       },
@@ -22415,6 +23031,17 @@
             "MOOE",
             "CO"
           ]
+        },
+        "upr_fund_utilization_section_enum": {
+          "name": "upr_fund_utilization_section_enum",
+          "schema": "public",
+          "items": [
+            "RAF_PROGRAM",
+            "LFP",
+            "IGF_PROGRAM",
+            "BRF",
+            "EFP"
+          ]
         }
       },
       "comment": null
@@ -22679,6 +23306,17 @@
             "MOOE",
             "CO"
           ]
+        },
+        "upr_fund_utilization_section_enum": {
+          "name": "upr_fund_utilization_section_enum",
+          "schema": "public",
+          "items": [
+            "RAF_PROGRAM",
+            "LFP",
+            "IGF_PROGRAM",
+            "BRF",
+            "EFP"
+          ]
         }
       },
       "comment": null
@@ -22847,6 +23485,17 @@
             "PS",
             "MOOE",
             "CO"
+          ]
+        },
+        "upr_fund_utilization_section_enum": {
+          "name": "upr_fund_utilization_section_enum",
+          "schema": "public",
+          "items": [
+            "RAF_PROGRAM",
+            "LFP",
+            "IGF_PROGRAM",
+            "BRF",
+            "EFP"
           ]
         }
       },
@@ -23154,6 +23803,17 @@
             "MOOE",
             "CO"
           ]
+        },
+        "upr_fund_utilization_section_enum": {
+          "name": "upr_fund_utilization_section_enum",
+          "schema": "public",
+          "items": [
+            "RAF_PROGRAM",
+            "LFP",
+            "IGF_PROGRAM",
+            "BRF",
+            "EFP"
+          ]
         }
       },
       "comment": null
@@ -23395,6 +24055,17 @@
             "PS",
             "MOOE",
             "CO"
+          ]
+        },
+        "upr_fund_utilization_section_enum": {
+          "name": "upr_fund_utilization_section_enum",
+          "schema": "public",
+          "items": [
+            "RAF_PROGRAM",
+            "LFP",
+            "IGF_PROGRAM",
+            "BRF",
+            "EFP"
           ]
         }
       },
@@ -23723,6 +24394,17 @@
             "PS",
             "MOOE",
             "CO"
+          ]
+        },
+        "upr_fund_utilization_section_enum": {
+          "name": "upr_fund_utilization_section_enum",
+          "schema": "public",
+          "items": [
+            "RAF_PROGRAM",
+            "LFP",
+            "IGF_PROGRAM",
+            "BRF",
+            "EFP"
           ]
         }
       },
@@ -24318,6 +25000,17 @@
             "MOOE",
             "CO"
           ]
+        },
+        "upr_fund_utilization_section_enum": {
+          "name": "upr_fund_utilization_section_enum",
+          "schema": "public",
+          "items": [
+            "RAF_PROGRAM",
+            "LFP",
+            "IGF_PROGRAM",
+            "BRF",
+            "EFP"
+          ]
         }
       },
       "comment": null
@@ -24687,6 +25380,17 @@
             "MOOE",
             "CO"
           ]
+        },
+        "upr_fund_utilization_section_enum": {
+          "name": "upr_fund_utilization_section_enum",
+          "schema": "public",
+          "items": [
+            "RAF_PROGRAM",
+            "LFP",
+            "IGF_PROGRAM",
+            "BRF",
+            "EFP"
+          ]
         }
       },
       "comment": null
@@ -24894,6 +25598,17 @@
             "PS",
             "MOOE",
             "CO"
+          ]
+        },
+        "upr_fund_utilization_section_enum": {
+          "name": "upr_fund_utilization_section_enum",
+          "schema": "public",
+          "items": [
+            "RAF_PROGRAM",
+            "LFP",
+            "IGF_PROGRAM",
+            "BRF",
+            "EFP"
           ]
         }
       },
@@ -25122,6 +25837,17 @@
             "PS",
             "MOOE",
             "CO"
+          ]
+        },
+        "upr_fund_utilization_section_enum": {
+          "name": "upr_fund_utilization_section_enum",
+          "schema": "public",
+          "items": [
+            "RAF_PROGRAM",
+            "LFP",
+            "IGF_PROGRAM",
+            "BRF",
+            "EFP"
           ]
         }
       },
@@ -25362,6 +26088,17 @@
             "PS",
             "MOOE",
             "CO"
+          ]
+        },
+        "upr_fund_utilization_section_enum": {
+          "name": "upr_fund_utilization_section_enum",
+          "schema": "public",
+          "items": [
+            "RAF_PROGRAM",
+            "LFP",
+            "IGF_PROGRAM",
+            "BRF",
+            "EFP"
           ]
         }
       },
@@ -25658,6 +26395,17 @@
             "MOOE",
             "CO"
           ]
+        },
+        "upr_fund_utilization_section_enum": {
+          "name": "upr_fund_utilization_section_enum",
+          "schema": "public",
+          "items": [
+            "RAF_PROGRAM",
+            "LFP",
+            "IGF_PROGRAM",
+            "BRF",
+            "EFP"
+          ]
         }
       },
       "comment": null
@@ -25935,6 +26683,17 @@
             "PS",
             "MOOE",
             "CO"
+          ]
+        },
+        "upr_fund_utilization_section_enum": {
+          "name": "upr_fund_utilization_section_enum",
+          "schema": "public",
+          "items": [
+            "RAF_PROGRAM",
+            "LFP",
+            "IGF_PROGRAM",
+            "BRF",
+            "EFP"
           ]
         }
       },
@@ -26345,6 +27104,17 @@
             "MOOE",
             "CO"
           ]
+        },
+        "upr_fund_utilization_section_enum": {
+          "name": "upr_fund_utilization_section_enum",
+          "schema": "public",
+          "items": [
+            "RAF_PROGRAM",
+            "LFP",
+            "IGF_PROGRAM",
+            "BRF",
+            "EFP"
+          ]
         }
       },
       "comment": null
@@ -26529,6 +27299,17 @@
             "PS",
             "MOOE",
             "CO"
+          ]
+        },
+        "upr_fund_utilization_section_enum": {
+          "name": "upr_fund_utilization_section_enum",
+          "schema": "public",
+          "items": [
+            "RAF_PROGRAM",
+            "LFP",
+            "IGF_PROGRAM",
+            "BRF",
+            "EFP"
           ]
         }
       },
@@ -26774,6 +27555,17 @@
             "PS",
             "MOOE",
             "CO"
+          ]
+        },
+        "upr_fund_utilization_section_enum": {
+          "name": "upr_fund_utilization_section_enum",
+          "schema": "public",
+          "items": [
+            "RAF_PROGRAM",
+            "LFP",
+            "IGF_PROGRAM",
+            "BRF",
+            "EFP"
           ]
         }
       },
@@ -27030,6 +27822,17 @@
             "MOOE",
             "CO"
           ]
+        },
+        "upr_fund_utilization_section_enum": {
+          "name": "upr_fund_utilization_section_enum",
+          "schema": "public",
+          "items": [
+            "RAF_PROGRAM",
+            "LFP",
+            "IGF_PROGRAM",
+            "BRF",
+            "EFP"
+          ]
         }
       },
       "comment": null
@@ -27278,6 +28081,17 @@
             "MOOE",
             "CO"
           ]
+        },
+        "upr_fund_utilization_section_enum": {
+          "name": "upr_fund_utilization_section_enum",
+          "schema": "public",
+          "items": [
+            "RAF_PROGRAM",
+            "LFP",
+            "IGF_PROGRAM",
+            "BRF",
+            "EFP"
+          ]
         }
       },
       "comment": null
@@ -27466,6 +28280,17 @@
             "PS",
             "MOOE",
             "CO"
+          ]
+        },
+        "upr_fund_utilization_section_enum": {
+          "name": "upr_fund_utilization_section_enum",
+          "schema": "public",
+          "items": [
+            "RAF_PROGRAM",
+            "LFP",
+            "IGF_PROGRAM",
+            "BRF",
+            "EFP"
           ]
         }
       },
@@ -27683,6 +28508,17 @@
             "PS",
             "MOOE",
             "CO"
+          ]
+        },
+        "upr_fund_utilization_section_enum": {
+          "name": "upr_fund_utilization_section_enum",
+          "schema": "public",
+          "items": [
+            "RAF_PROGRAM",
+            "LFP",
+            "IGF_PROGRAM",
+            "BRF",
+            "EFP"
           ]
         }
       },
@@ -28243,6 +29079,17 @@
             "MOOE",
             "CO"
           ]
+        },
+        "upr_fund_utilization_section_enum": {
+          "name": "upr_fund_utilization_section_enum",
+          "schema": "public",
+          "items": [
+            "RAF_PROGRAM",
+            "LFP",
+            "IGF_PROGRAM",
+            "BRF",
+            "EFP"
+          ]
         }
       },
       "comment": null
@@ -28739,6 +29586,17 @@
             "PS",
             "MOOE",
             "CO"
+          ]
+        },
+        "upr_fund_utilization_section_enum": {
+          "name": "upr_fund_utilization_section_enum",
+          "schema": "public",
+          "items": [
+            "RAF_PROGRAM",
+            "LFP",
+            "IGF_PROGRAM",
+            "BRF",
+            "EFP"
           ]
         }
       }
@@ -29377,6 +30235,17 @@
             "MOOE",
             "CO"
           ]
+        },
+        "upr_fund_utilization_section_enum": {
+          "name": "upr_fund_utilization_section_enum",
+          "schema": "public",
+          "items": [
+            "RAF_PROGRAM",
+            "LFP",
+            "IGF_PROGRAM",
+            "BRF",
+            "EFP"
+          ]
         }
       }
     },
@@ -29676,6 +30545,391 @@
             "MOOE",
             "CO"
           ]
+        },
+        "upr_fund_utilization_section_enum": {
+          "name": "upr_fund_utilization_section_enum",
+          "schema": "public",
+          "items": [
+            "RAF_PROGRAM",
+            "LFP",
+            "IGF_PROGRAM",
+            "BRF",
+            "EFP"
+          ]
+        }
+      }
+    },
+    {
+      "columns": {
+        "id": {
+          "name": "id",
+          "type": "uuid",
+          "unsigned": false,
+          "autoincrement": false,
+          "primary": true,
+          "nullable": false,
+          "unique": false,
+          "length": null,
+          "precision": null,
+          "scale": null,
+          "default": "gen_random_uuid()",
+          "comment": null,
+          "enumItems": [],
+          "mappedType": "uuid"
+        },
+        "report_id": {
+          "name": "report_id",
+          "type": "uuid",
+          "unsigned": false,
+          "autoincrement": false,
+          "primary": false,
+          "nullable": false,
+          "unique": false,
+          "length": null,
+          "precision": null,
+          "scale": null,
+          "default": null,
+          "comment": null,
+          "enumItems": [],
+          "mappedType": "uuid"
+        },
+        "section": {
+          "name": "section",
+          "type": "upr_fund_utilization_section_enum",
+          "unsigned": false,
+          "autoincrement": false,
+          "primary": false,
+          "nullable": false,
+          "unique": false,
+          "length": null,
+          "precision": null,
+          "scale": null,
+          "default": null,
+          "comment": null,
+          "enumItems": [
+            "RAF_PROGRAM",
+            "LFP",
+            "IGF_PROGRAM",
+            "BRF",
+            "EFP"
+          ],
+          "mappedType": "enum",
+          "nativeEnumName": "upr_fund_utilization_section_enum"
+        },
+        "name": {
+          "name": "name",
+          "type": "text",
+          "unsigned": false,
+          "autoincrement": false,
+          "primary": false,
+          "nullable": true,
+          "unique": false,
+          "length": null,
+          "precision": null,
+          "scale": null,
+          "default": null,
+          "comment": null,
+          "enumItems": [],
+          "mappedType": "text"
+        },
+        "allotment": {
+          "name": "allotment",
+          "type": "decimal(15,2)",
+          "unsigned": false,
+          "autoincrement": false,
+          "primary": false,
+          "nullable": true,
+          "unique": false,
+          "length": null,
+          "precision": 15,
+          "scale": 2,
+          "default": null,
+          "comment": null,
+          "enumItems": [],
+          "mappedType": "decimal"
+        },
+        "target": {
+          "name": "target",
+          "type": "decimal(15,2)",
+          "unsigned": false,
+          "autoincrement": false,
+          "primary": false,
+          "nullable": true,
+          "unique": false,
+          "length": null,
+          "precision": 15,
+          "scale": 2,
+          "default": null,
+          "comment": null,
+          "enumItems": [],
+          "mappedType": "decimal"
+        },
+        "obligation": {
+          "name": "obligation",
+          "type": "decimal(15,2)",
+          "unsigned": false,
+          "autoincrement": false,
+          "primary": false,
+          "nullable": true,
+          "unique": false,
+          "length": null,
+          "precision": 15,
+          "scale": 2,
+          "default": null,
+          "comment": null,
+          "enumItems": [],
+          "mappedType": "decimal"
+        },
+        "disbursement": {
+          "name": "disbursement",
+          "type": "decimal(15,2)",
+          "unsigned": false,
+          "autoincrement": false,
+          "primary": false,
+          "nullable": true,
+          "unique": false,
+          "length": null,
+          "precision": 15,
+          "scale": 2,
+          "default": null,
+          "comment": null,
+          "enumItems": [],
+          "mappedType": "decimal"
+        },
+        "sort_order": {
+          "name": "sort_order",
+          "type": "int",
+          "unsigned": false,
+          "autoincrement": false,
+          "primary": false,
+          "nullable": false,
+          "unique": false,
+          "length": null,
+          "precision": null,
+          "scale": null,
+          "default": null,
+          "comment": null,
+          "enumItems": [],
+          "mappedType": "integer"
+        },
+        "created_at": {
+          "name": "created_at",
+          "type": "timestamptz",
+          "unsigned": false,
+          "autoincrement": false,
+          "primary": false,
+          "nullable": false,
+          "unique": false,
+          "length": 6,
+          "precision": null,
+          "scale": null,
+          "default": "now()",
+          "comment": null,
+          "enumItems": [],
+          "mappedType": "datetime"
+        },
+        "updated_at": {
+          "name": "updated_at",
+          "type": "timestamptz",
+          "unsigned": false,
+          "autoincrement": false,
+          "primary": false,
+          "nullable": false,
+          "unique": false,
+          "length": 6,
+          "precision": null,
+          "scale": null,
+          "default": "now()",
+          "comment": null,
+          "enumItems": [],
+          "mappedType": "datetime"
+        },
+        "deleted_at": {
+          "name": "deleted_at",
+          "type": "timestamptz",
+          "unsigned": false,
+          "autoincrement": false,
+          "primary": false,
+          "nullable": true,
+          "unique": false,
+          "length": 6,
+          "precision": null,
+          "scale": null,
+          "default": null,
+          "comment": null,
+          "enumItems": [],
+          "mappedType": "datetime"
+        }
+      },
+      "name": "upr_fund_utilizations",
+      "schema": "public",
+      "indexes": [
+        {
+          "keyName": "upr_fund_utilizations_report_order_index",
+          "columnNames": [
+            "report_id",
+            "section",
+            "sort_order"
+          ],
+          "composite": true,
+          "constraint": false,
+          "primary": false,
+          "unique": false
+        },
+        {
+          "keyName": "uq_upr_fund_utilizations_brf",
+          "columnNames": [],
+          "composite": false,
+          "constraint": false,
+          "primary": false,
+          "unique": false,
+          "expression": "create unique index \"uq_upr_fund_utilizations_brf\" on \"upr_fund_utilizations\" (\"report_id\") where \"section\" = 'BRF' and \"deleted_at\" is null"
+        },
+        {
+          "keyName": "upr_fund_utilizations_pkey",
+          "columnNames": [
+            "id"
+          ],
+          "composite": false,
+          "constraint": true,
+          "primary": true,
+          "unique": true
+        }
+      ],
+      "checks": [
+        {
+          "name": "upr_fund_utilizations_disbursement_check",
+          "expression": "\"disbursement\" >= 0",
+          "definition": "check ((\"disbursement\" >= 0))"
+        },
+        {
+          "name": "upr_fund_utilizations_obligation_check",
+          "expression": "\"obligation\" >= 0",
+          "definition": "check ((\"obligation\" >= 0))"
+        },
+        {
+          "name": "upr_fund_utilizations_target_check",
+          "expression": "\"target\" >= 0",
+          "definition": "check ((\"target\" >= 0))"
+        },
+        {
+          "name": "upr_fund_utilizations_allotment_check",
+          "expression": "\"allotment\" >= 0",
+          "definition": "check ((\"allotment\" >= 0))"
+        },
+        {
+          "name": "upr_fund_utilizations_name_check",
+          "expression": "\"section\" = 'BRF' or \"name\" is not null",
+          "definition": "check ((\"section\" = 'BRF' or \"name\" is not null))"
+        }
+      ],
+      "foreignKeys": {
+        "upr_fund_utilizations_report_id_foreign": {
+          "constraintName": "upr_fund_utilizations_report_id_foreign",
+          "columnNames": [
+            "report_id"
+          ],
+          "localTableName": "public.upr_fund_utilizations",
+          "referencedColumnNames": [
+            "id"
+          ],
+          "referencedTableName": "public.upr_reports",
+          "deleteRule": "cascade",
+          "updateRule": "cascade"
+        }
+      },
+      "nativeEnums": {
+        "challenge_opportunity_type_enum": {
+          "name": "challenge_opportunity_type_enum",
+          "schema": "public",
+          "items": [
+            "CHALLENGE",
+            "OPPORTUNITY"
+          ]
+        },
+        "media_type_enum": {
+          "name": "media_type_enum",
+          "schema": "public",
+          "items": [
+            "IMAGE",
+            "VIDEO",
+            "DOCUMENT",
+            "OTHER"
+          ]
+        },
+        "module_type": {
+          "name": "module_type",
+          "schema": "public",
+          "items": [
+            "CONSTRUCTION",
+            "REPAIR",
+            "OPERATIONS",
+            "ALL"
+          ]
+        },
+        "upr_status_enum": {
+          "name": "upr_status_enum",
+          "schema": "public",
+          "items": [
+            "DRAFT",
+            "SUBMITTED",
+            "UNDER_REVIEW",
+            "APPROVED",
+            "RETURNED"
+          ]
+        },
+        "upr_rdie_category_enum": {
+          "name": "upr_rdie_category_enum",
+          "schema": "public",
+          "items": [
+            "RESEARCH",
+            "EXTENSION"
+          ]
+        },
+        "upr_funding_type_enum": {
+          "name": "upr_funding_type_enum",
+          "schema": "public",
+          "items": [
+            "LOCAL",
+            "EXTERNAL"
+          ]
+        },
+        "upr_physical_annex_enum": {
+          "name": "upr_physical_annex_enum",
+          "schema": "public",
+          "items": [
+            "INFRASTRUCTURE",
+            "REPAIR"
+          ]
+        },
+        "upr_fund_enum": {
+          "name": "upr_fund_enum",
+          "schema": "public",
+          "items": [
+            "RAF",
+            "IGF",
+            "BRF"
+          ]
+        },
+        "upr_expense_class_enum": {
+          "name": "upr_expense_class_enum",
+          "schema": "public",
+          "items": [
+            "PS",
+            "MOOE",
+            "CO"
+          ]
+        },
+        "upr_fund_utilization_section_enum": {
+          "name": "upr_fund_utilization_section_enum",
+          "schema": "public",
+          "items": [
+            "RAF_PROGRAM",
+            "LFP",
+            "IGF_PROGRAM",
+            "BRF",
+            "EFP"
+          ]
         }
       }
     }
@@ -29760,6 +31014,17 @@
         "PS",
         "MOOE",
         "CO"
+      ]
+    },
+    "upr_fund_utilization_section_enum": {
+      "name": "upr_fund_utilization_section_enum",
+      "schema": "public",
+      "items": [
+        "RAF_PROGRAM",
+        "LFP",
+        "IGF_PROGRAM",
+        "BRF",
+        "EFP"
       ]
     }
   }
