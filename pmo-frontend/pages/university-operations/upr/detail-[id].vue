@@ -133,8 +133,6 @@ const counts = reactive({
   initiatives: 0, bestPractices: 0, challenges: 0, opportunities: 0, goals: 0,
   rdie: 0, infrastructure: 0, repair: 0, financialCells: 0, fundUtilization: 0, catchUp: 0,
 })
-const activeTab = ref<string>((route.query.tab as string) || 'initiatives')
-watch(activeTab, tab => router.replace({ query: { ...route.query, tab } }))
 
 const reportTabs = computed(() => [
   { value: 'initiatives', label: 'Initiatives', roman: 'I', icon: 'mdi-lightbulb-on-outline', count: counts.initiatives },
@@ -150,15 +148,16 @@ const annexTabs = computed(() => [
   { value: 'annex-d5', label: 'Catch-up Plans', roman: 'D.5', icon: 'mdi-run-fast', count: counts.catchUp },
 ])
 
+// Each group keeps its own selected tab and its own v-window, so switching groups never
+// animates across the other group's sections, and returns to the tab last open there.
 type TabGroup = 'report' | 'annex'
-const tabGroup = computed<TabGroup>(() => (activeTab.value.startsWith('annex-') ? 'annex' : 'report'))
-const tabs = computed(() => (tabGroup.value === 'annex' ? annexTabs.value : reportTabs.value))
-// Switching groups returns to the tab last open in that group.
-const lastTab: Record<TabGroup, string> = { report: 'initiatives', annex: 'annex-a' }
-watch(activeTab, tab => { lastTab[tab.startsWith('annex-') ? 'annex' : 'report'] = tab }, { immediate: true })
-function switchGroup(group: TabGroup) {
-  if (group !== tabGroup.value) activeTab.value = lastTab[group]
-}
+const initialTab = String(route.query.tab || '')
+const isAnnexTab = (tab: string) => tab.startsWith('annex-')
+const tabGroup = ref<TabGroup>(isAnnexTab(initialTab) ? 'annex' : 'report')
+const reportTab = ref(initialTab && !isAnnexTab(initialTab) ? initialTab : 'initiatives')
+const annexTab = ref(isAnnexTab(initialTab) ? initialTab : 'annex-a')
+const activeTab = computed(() => (tabGroup.value === 'annex' ? annexTab.value : reportTab.value))
+watch(activeTab, tab => router.replace({ query: { ...route.query, tab } }))
 
 const completedParts = computed(() => reportTabs.value.filter(t => t.count > 0).length)
 
@@ -464,12 +463,11 @@ onMounted(() => {
       <!-- Report Parts / M&E Annexes -->
       <div class="d-flex flex-wrap align-center ga-3 mt-4 mb-2">
         <v-btn-toggle
-          :model-value="tabGroup"
+          v-model="tabGroup"
           mandatory
           color="primary"
           variant="outlined"
           density="comfortable"
-          @update:model-value="switchGroup"
         >
           <v-btn value="report" prepend-icon="mdi-text-box-outline" class="text-none">Report Parts I–IV</v-btn>
           <v-btn value="annex" prepend-icon="mdi-table-large" class="text-none">M&amp;E Annexes A–D</v-btn>
@@ -481,8 +479,37 @@ onMounted(() => {
         </span>
       </div>
       <v-card class="mb-4">
-        <v-tabs v-model="activeTab" bg-color="primary" show-arrows>
-          <v-tab v-for="tab in tabs" :key="tab.value" :value="tab.value" class="text-none">
+        <!-- Keyed per group: a fresh v-tabs measures its own slider instead of sliding from
+             the other group's tab, which may sit off-screen. -->
+        <v-tabs
+          v-if="tabGroup === 'report'"
+          key="report-tabs"
+          v-model="reportTab"
+          bg-color="primary"
+          show-arrows
+        >
+          <v-tab v-for="tab in reportTabs" :key="tab.value" :value="tab.value" class="text-none">
+            <v-icon start>{{ tab.icon }}</v-icon>
+            <span class="d-none d-sm-inline mr-1 font-weight-bold">{{ tab.roman }}.</span>
+            {{ tab.label }}
+            <v-chip
+              size="x-small"
+              :color="tab.count ? 'secondary' : undefined"
+              :variant="tab.count ? 'flat' : 'tonal'"
+              class="ml-2"
+            >
+              {{ tab.count }}
+            </v-chip>
+          </v-tab>
+        </v-tabs>
+        <v-tabs
+          v-else
+          key="annex-tabs"
+          v-model="annexTab"
+          bg-color="primary"
+          show-arrows
+        >
+          <v-tab v-for="tab in annexTabs" :key="tab.value" :value="tab.value" class="text-none">
             <v-icon start>{{ tab.icon }}</v-icon>
             <span class="d-none d-sm-inline mr-1 font-weight-bold">{{ tab.roman }}.</span>
             {{ tab.label }}
@@ -498,8 +525,9 @@ onMounted(() => {
         </v-tabs>
       </v-card>
 
-      <!-- eager: every part loads once so the tab counts and progress are correct up front -->
-      <v-window v-model="activeTab">
+      <!-- eager: every part loads once so the tab counts and progress are correct up front.
+           v-show (not v-if) keeps the hidden group mounted, so its data and counts stay. -->
+      <v-window v-show="tabGroup === 'report'" v-model="reportTab">
         <v-window-item value="initiatives" eager>
           <UprInitiativesSection
             :report-id="report.id"
@@ -573,8 +601,10 @@ onMounted(() => {
             @count="counts.goals = $event"
           />
         </v-window-item>
+      </v-window>
 
-        <!-- M&E Annexes A–D -->
+      <!-- M&E Annexes A–D -->
+      <v-window v-show="tabGroup === 'annex'" v-model="annexTab">
         <v-window-item value="annex-a" eager>
           <UprAnnexRdieSection
             :report-id="report.id"
