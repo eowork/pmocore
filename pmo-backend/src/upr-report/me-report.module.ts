@@ -24,6 +24,8 @@ import { ChallengesOpportunityService } from './services/challenges-opportunity.
 import { ChallengesOpportunityController } from './controller/challenges-opportunity.controller';
 import { FutureGoalService } from './services/future-goal.service';
 import { FutureGoalController } from './controller/future-goal.controller';
+import { RdieProjectService } from './services/rdie-project.service';
+import { RdieProjectController } from './controller/rdie-project.controller';
 
 @Module({
   imports: [
@@ -48,6 +50,7 @@ import { FutureGoalController } from './controller/future-goal.controller';
     BestPracticesService,
     ChallengesOpportunityService,
     FutureGoalService,
+    RdieProjectService,
   ],
   controllers: [
     MeReportController,
@@ -55,6 +58,7 @@ import { FutureGoalController } from './controller/future-goal.controller';
     BestPracticesController,
     ChallengesOpportunityController,
     FutureGoalController,
+    RdieProjectController,
   ],
 })
 export class MeReportModule {}
