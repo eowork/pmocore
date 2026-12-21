@@ -25,22 +25,15 @@ import {
   ReorderReportSectionDto,
   ReportSectionQueryDto,
 } from './report-section.dto';
-
-const trim = ({ value }: { value: unknown }) =>
-  typeof value === 'string' ? value.trim() : value;
-
-// Amounts arrive as a JSON number or a numeric string. Both are turned into a string so the
-// regex below checks the digits; the service stores them unchanged (decimal(15,2)).
-const toDecimalString = ({ value }: { value: unknown }) =>
-  typeof value === 'number' && Number.isFinite(value)
-    ? String(value)
-    : trim({ value });
-
-const DATE_REGEX = /^\d{4}-\d{2}-\d{2}$/;
-// decimal(15,2): up to 13 digits before the point, up to 2 after, never negative.
-const AMOUNT_REGEX = /^\d{1,13}(\.\d{1,2})?$/;
-// decimal(5,2) between 0 and 100.
-const PERCENT_REGEX = /^(100(\.0{1,2})?|\d{1,2}(\.\d{1,2})?)$/;
+import {
+  AMOUNT_REGEX,
+  DATE_REGEX,
+  PERCENT_REGEX,
+  toDateOnly,
+  toDecimalString,
+  toFixed2,
+  trim,
+} from './annex-fields';
 
 /** Body for POST /upr/rdie-projects. */
 export class CreateRdieProjectDto {
@@ -353,22 +346,4 @@ export class RdieProjectResponseDto {
       updated_at: project.updated_at,
     };
   }
-}
-
-/**
- * Decimals read from Postgres already have two places ("1500.00"); a value just written
- * through the ORM is still what the client sent ("1500"). Pad it so both look the same.
- * Done on the string, not via Number, so large amounts keep every digit.
- */
-function toFixed2(value?: string | null): string | null {
-  if (value === undefined || value === null) return null;
-  const [whole, fraction = ''] = String(value).split('.');
-  return `${whole}.${fraction.padEnd(2, '0').slice(0, 2)}`;
-}
-
-/** Date columns may come back as a Date or a YYYY-MM-DD string; always return the string. */
-function toDateOnly(value?: string | Date | null): string | null {
-  if (value === undefined || value === null) return null;
-  if (value instanceof Date) return value.toISOString().slice(0, 10);
-  return value.slice(0, 10);
 }
