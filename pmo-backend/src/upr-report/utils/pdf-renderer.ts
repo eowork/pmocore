@@ -420,12 +420,14 @@ function signatures(report: Report): string {
   // prints as soon as one is assigned; their designation and date stay blank for now.
   const approvedName = fullName(basic.approved_by);
 
-  const nameCell = (name: string, designation: string) => `
-    <td class="name-cell">
-      <div class="signatory">${text(name)}</div>
-      <div class="designation">${text(designation)}</div>
-      <div class="caption">Position/Designation, Office</div>
-    </td>`;
+  // The name sits on the line; under it goes the designation, or the form's caption while
+  // there is none.
+  const nameCell = (name: string, designation?: string | null) => {
+    const below = designation?.trim()
+      ? `<div class="designation">${text(designation)}</div>`
+      : '<div class="caption">Position/Designation, Office</div>';
+    return `<td class="name-cell"><div class="signatory">${text(name)}</div>${below}</td>`;
+  };
 
   // The signature row stays blank for the hand signature.
   return `
@@ -433,7 +435,7 @@ function signatures(report: Report): string {
       ${colgroup([143, 195, 212])}
       <tr class="sig-head"><th></th><th>Prepared by:</th><th>Reviewed and approved by:</th></tr>
       <tr class="sig-signature"><th>Signature</th><td></td><td></td></tr>
-      <tr class="sig-name"><th>Name</th>${nameCell(preparedName, basic.office_name)}${nameCell(approvedName, '')}</tr>
+      <tr class="sig-name"><th>Name</th>${nameCell(preparedName, basic.office_name)}${nameCell(approvedName, null)}</tr>
       <tr class="sig-date">
         <th>Date</th>
         <td>${text(formatDate(basic.updated_at ?? basic.created_at))}</td>
@@ -574,15 +576,14 @@ function styles(font: string): string {
     /* The cell holds markup, not text, so its own whitespace must not print; the text inside does. */
     .name-cell { text-align: center !important; padding: 2pt 4pt !important; white-space: normal !important; }
     .name-cell > div { white-space: pre-wrap; }
-    .signatory { min-height: 12pt; }
-    .designation {
-      width: 120pt;
-      margin: 2pt auto 0;
-      min-height: 11pt;
+    .signatory {
+      width: 150pt;
+      margin: 10pt auto 0;
+      min-height: 12pt;
       border-bottom: 0.9pt solid #000;
-      font-size: 9pt;
     }
-    .caption { font-style: italic; font-size: 7.5pt; margin-top: 1pt; }
+    .designation { font-size: 9pt; margin-top: 1.5pt; }
+    .caption { font-style: italic; font-size: 7.5pt; margin-top: 1.5pt; }
   `;
 }
 
