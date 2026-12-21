@@ -11,8 +11,8 @@ import { htmlToPdf } from './pdf-browser';
  * page, the same column widths, row heights, greys and section order, all in points measured off
  * that template. Unlike the AcroForm it replaces, rows grow with their text and a table that
  * runs past the page continues on the next one with its column headings repeated, so nothing
- * is shrunk to fit or dropped. Each table still offers at least the template's number of rows,
- * so a short report looks like the printed form.
+ * is shrunk to fit or dropped. A section whose data fits on one page is filled to the bottom
+ * of that page with empty rows, so a short report looks like the printed form.
  *
  * The input is described by what the form prints rather than by the entity classes, so the
  * stored entities satisfy it as they are, and any other caller only has to supply the fields
@@ -91,13 +91,9 @@ const CONTENT_HEIGHT = PAGE_HEIGHT - MARGIN_TOP - MARGIN_BOTTOM;
 // Template rows: 42.5 pt apart (alternating 42 and 43).
 const ROW_HEIGHT = 42.5;
 
-// How many rows each table offers at least, as on the template.
-const MIN_ROWS = {
-  initiatives: 15,
-  best_practices: 16,
-  challenges_opportunities: 14,
-  future_goals: 16,
-};
+// Empty rows rendered after each table's data: more than an empty page can hold, so that
+// prepareForPrint can keep just the ones that fill the table's page and drop the rest.
+const PAD_ROWS = Math.ceil(CONTENT_HEIGHT / ROW_HEIGHT) + 1;
 
 // ---------------------------------------------------------------------------------------------
 // Text helpers.
@@ -221,11 +217,9 @@ function loadAssets(): Promise<{ header: string; font: string }> {
 // HTML.
 // ---------------------------------------------------------------------------------------------
 
-/** Pads a list of rows with empty ones up to the template's row count. */
-function padRows<T>(rows: T[], minimum: number): (T | null)[] {
-  const padded: (T | null)[] = [...rows];
-  while (padded.length < minimum) padded.push(null);
-  return padded;
+/** The rows followed by PAD_ROWS empty ones (see prepareForPrint). */
+function padRows<T>(rows: T[]): (T | null)[] {
+  return [...rows, ...Array<null>(PAD_ROWS).fill(null)];
 }
 
 function checkbox(checked: boolean, label: string): string {
@@ -283,7 +277,7 @@ function qualityObjectives(report: Report): string {
 }
 
 function initiatives(report: Report): string {
-  const rows = padRows(report.initiatives, MIN_ROWS.initiatives)
+  const rows = padRows(report.initiatives)
     .map((item, index) =>
       item
         ? `<tr>
@@ -317,7 +311,7 @@ function initiatives(report: Report): string {
 }
 
 function bestPractices(report: Report): string {
-  const rows = padRows(report.best_practices, MIN_ROWS.best_practices)
+  const rows = padRows(report.best_practices)
     .map((item, index) =>
       item
         ? `<tr><td class="no">${index + 1}</td><td>${text(item.description)}</td></tr>`
@@ -345,11 +339,7 @@ function challengesAndOpportunities(report: Report): string {
   const opportunities = report.challenge_opportunities.filter(
     (item) => item.item_type === ChallengeOpportunityType.OPPORTUNITY,
   );
-  const count = Math.max(
-    challenges.length,
-    opportunities.length,
-    MIN_ROWS.challenges_opportunities,
-  );
+  const count = Math.max(challenges.length, opportunities.length) + PAD_ROWS;
 
   const cells = (
     item: ReportChallengeOpportunity | undefined,
@@ -384,7 +374,7 @@ function challengesAndOpportunities(report: Report): string {
 }
 
 function futureGoals(report: Report): string {
-  const rows = padRows(report.future_goals, MIN_ROWS.future_goals)
+  const rows = padRows(report.future_goals)
     .map((item, index) =>
       item
         ? `<tr>
@@ -621,8 +611,9 @@ function headerTemplate(header: string): string {
  * Lays the page out the way the template is filled. Runs in the page, so it must not use
  * anything from this module's scope.
  *
- *  1. The empty rows that pad each table to the template's row count only fill out the page
- *     the real rows end on; any that would start a page of nothing but empty rows are removed.
+ *  1. Empty rows fill a table's page down to the bottom when its data fits on that one page,
+ *     so a short section still looks like the printed form. A table whose data runs onto
+ *     further pages gets no empty rows: it simply grows by as many rows as it has data.
  *  2. Each page-wide answer box is stretched down to the bottom of its page.
  *
  * Chromium does not paginate until it prints, so page breaks are worked out here from the
@@ -690,13 +681,16 @@ function prepareForPrint(): void {
       const pages = paginate(sheet);
       const rows = Array.from(table.querySelectorAll('tbody > tr'));
       const real = rows.filter((row) => !row.classList.contains('pad'));
+      const firstPage = pages.get(rows[0]) ?? 0;
       const lastPage = real.length
         ? (pages.get(real[real.length - 1]) ?? 0)
-        : (pages.get(rows[0]) ?? 0);
+        : firstPage;
+      const fitsOnePage = lastPage === firstPage;
       rows
         .filter(
           (row) =>
-            row.classList.contains('pad') && (pages.get(row) ?? 0) > lastPage,
+            row.classList.contains('pad') &&
+            (!fitsOnePage || (pages.get(row) ?? 0) > lastPage),
         )
         .forEach((row) => row.remove());
     });
