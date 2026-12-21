@@ -15,3 +15,4 @@ export * from './future-goal.dto';
 export * from './upr-report-full-response.dto';
 export * from './status-change.dto';
 export * from './rdie-project.dto';
+export * from './physical-project.dto';
