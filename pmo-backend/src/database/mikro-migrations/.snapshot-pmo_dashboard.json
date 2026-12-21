@@ -314,6 +314,24 @@
             "INFRASTRUCTURE",
             "REPAIR"
           ]
+        },
+        "upr_fund_enum": {
+          "name": "upr_fund_enum",
+          "schema": "public",
+          "items": [
+            "RAF",
+            "IGF",
+            "BRF"
+          ]
+        },
+        "upr_expense_class_enum": {
+          "name": "upr_expense_class_enum",
+          "schema": "public",
+          "items": [
+            "PS",
+            "MOOE",
+            "CO"
+          ]
         }
       },
       "comment": null
@@ -597,6 +615,24 @@
             "INFRASTRUCTURE",
             "REPAIR"
           ]
+        },
+        "upr_fund_enum": {
+          "name": "upr_fund_enum",
+          "schema": "public",
+          "items": [
+            "RAF",
+            "IGF",
+            "BRF"
+          ]
+        },
+        "upr_expense_class_enum": {
+          "name": "upr_expense_class_enum",
+          "schema": "public",
+          "items": [
+            "PS",
+            "MOOE",
+            "CO"
+          ]
         }
       },
       "comment": null
@@ -810,6 +846,24 @@
           "items": [
             "INFRASTRUCTURE",
             "REPAIR"
+          ]
+        },
+        "upr_fund_enum": {
+          "name": "upr_fund_enum",
+          "schema": "public",
+          "items": [
+            "RAF",
+            "IGF",
+            "BRF"
+          ]
+        },
+        "upr_expense_class_enum": {
+          "name": "upr_expense_class_enum",
+          "schema": "public",
+          "items": [
+            "PS",
+            "MOOE",
+            "CO"
           ]
         }
       },
@@ -1143,6 +1197,24 @@
             "INFRASTRUCTURE",
             "REPAIR"
           ]
+        },
+        "upr_fund_enum": {
+          "name": "upr_fund_enum",
+          "schema": "public",
+          "items": [
+            "RAF",
+            "IGF",
+            "BRF"
+          ]
+        },
+        "upr_expense_class_enum": {
+          "name": "upr_expense_class_enum",
+          "schema": "public",
+          "items": [
+            "PS",
+            "MOOE",
+            "CO"
+          ]
         }
       },
       "comment": null
@@ -1437,6 +1509,24 @@
             "INFRASTRUCTURE",
             "REPAIR"
           ]
+        },
+        "upr_fund_enum": {
+          "name": "upr_fund_enum",
+          "schema": "public",
+          "items": [
+            "RAF",
+            "IGF",
+            "BRF"
+          ]
+        },
+        "upr_expense_class_enum": {
+          "name": "upr_expense_class_enum",
+          "schema": "public",
+          "items": [
+            "PS",
+            "MOOE",
+            "CO"
+          ]
         }
       },
       "comment": null
@@ -1666,6 +1756,24 @@
           "items": [
             "INFRASTRUCTURE",
             "REPAIR"
+          ]
+        },
+        "upr_fund_enum": {
+          "name": "upr_fund_enum",
+          "schema": "public",
+          "items": [
+            "RAF",
+            "IGF",
+            "BRF"
+          ]
+        },
+        "upr_expense_class_enum": {
+          "name": "upr_expense_class_enum",
+          "schema": "public",
+          "items": [
+            "PS",
+            "MOOE",
+            "CO"
           ]
         }
       },
@@ -1923,6 +2031,24 @@
             "INFRASTRUCTURE",
             "REPAIR"
           ]
+        },
+        "upr_fund_enum": {
+          "name": "upr_fund_enum",
+          "schema": "public",
+          "items": [
+            "RAF",
+            "IGF",
+            "BRF"
+          ]
+        },
+        "upr_expense_class_enum": {
+          "name": "upr_expense_class_enum",
+          "schema": "public",
+          "items": [
+            "PS",
+            "MOOE",
+            "CO"
+          ]
         }
       },
       "comment": null
@@ -2136,6 +2262,24 @@
           "items": [
             "INFRASTRUCTURE",
             "REPAIR"
+          ]
+        },
+        "upr_fund_enum": {
+          "name": "upr_fund_enum",
+          "schema": "public",
+          "items": [
+            "RAF",
+            "IGF",
+            "BRF"
+          ]
+        },
+        "upr_expense_class_enum": {
+          "name": "upr_expense_class_enum",
+          "schema": "public",
+          "items": [
+            "PS",
+            "MOOE",
+            "CO"
           ]
         }
       },
@@ -2478,6 +2622,24 @@
           "items": [
             "INFRASTRUCTURE",
             "REPAIR"
+          ]
+        },
+        "upr_fund_enum": {
+          "name": "upr_fund_enum",
+          "schema": "public",
+          "items": [
+            "RAF",
+            "IGF",
+            "BRF"
+          ]
+        },
+        "upr_expense_class_enum": {
+          "name": "upr_expense_class_enum",
+          "schema": "public",
+          "items": [
+            "PS",
+            "MOOE",
+            "CO"
           ]
         }
       },
@@ -2852,6 +3014,24 @@
           "items": [
             "INFRASTRUCTURE",
             "REPAIR"
+          ]
+        },
+        "upr_fund_enum": {
+          "name": "upr_fund_enum",
+          "schema": "public",
+          "items": [
+            "RAF",
+            "IGF",
+            "BRF"
+          ]
+        },
+        "upr_expense_class_enum": {
+          "name": "upr_expense_class_enum",
+          "schema": "public",
+          "items": [
+            "PS",
+            "MOOE",
+            "CO"
           ]
         }
       },
@@ -3338,6 +3518,24 @@
           "items": [
             "INFRASTRUCTURE",
             "REPAIR"
+          ]
+        },
+        "upr_fund_enum": {
+          "name": "upr_fund_enum",
+          "schema": "public",
+          "items": [
+            "RAF",
+            "IGF",
+            "BRF"
+          ]
+        },
+        "upr_expense_class_enum": {
+          "name": "upr_expense_class_enum",
+          "schema": "public",
+          "items": [
+            "PS",
+            "MOOE",
+            "CO"
           ]
         }
       },
@@ -4938,6 +5136,24 @@
             "INFRASTRUCTURE",
             "REPAIR"
           ]
+        },
+        "upr_fund_enum": {
+          "name": "upr_fund_enum",
+          "schema": "public",
+          "items": [
+            "RAF",
+            "IGF",
+            "BRF"
+          ]
+        },
+        "upr_expense_class_enum": {
+          "name": "upr_expense_class_enum",
+          "schema": "public",
+          "items": [
+            "PS",
+            "MOOE",
+            "CO"
+          ]
         }
       },
       "comment": null
@@ -5296,6 +5512,24 @@
             "INFRASTRUCTURE",
             "REPAIR"
           ]
+        },
+        "upr_fund_enum": {
+          "name": "upr_fund_enum",
+          "schema": "public",
+          "items": [
+            "RAF",
+            "IGF",
+            "BRF"
+          ]
+        },
+        "upr_expense_class_enum": {
+          "name": "upr_expense_class_enum",
+          "schema": "public",
+          "items": [
+            "PS",
+            "MOOE",
+            "CO"
+          ]
         }
       },
       "comment": null
@@ -5541,6 +5775,24 @@
           "items": [
             "INFRASTRUCTURE",
             "REPAIR"
+          ]
+        },
+        "upr_fund_enum": {
+          "name": "upr_fund_enum",
+          "schema": "public",
+          "items": [
+            "RAF",
+            "IGF",
+            "BRF"
+          ]
+        },
+        "upr_expense_class_enum": {
+          "name": "upr_expense_class_enum",
+          "schema": "public",
+          "items": [
+            "PS",
+            "MOOE",
+            "CO"
           ]
         }
       },
@@ -6188,6 +6440,24 @@
             "INFRASTRUCTURE",
             "REPAIR"
           ]
+        },
+        "upr_fund_enum": {
+          "name": "upr_fund_enum",
+          "schema": "public",
+          "items": [
+            "RAF",
+            "IGF",
+            "BRF"
+          ]
+        },
+        "upr_expense_class_enum": {
+          "name": "upr_expense_class_enum",
+          "schema": "public",
+          "items": [
+            "PS",
+            "MOOE",
+            "CO"
+          ]
         }
       },
       "comment": null
@@ -6443,6 +6713,24 @@
           "items": [
             "INFRASTRUCTURE",
             "REPAIR"
+          ]
+        },
+        "upr_fund_enum": {
+          "name": "upr_fund_enum",
+          "schema": "public",
+          "items": [
+            "RAF",
+            "IGF",
+            "BRF"
+          ]
+        },
+        "upr_expense_class_enum": {
+          "name": "upr_expense_class_enum",
+          "schema": "public",
+          "items": [
+            "PS",
+            "MOOE",
+            "CO"
           ]
         }
       },
@@ -6773,6 +7061,24 @@
           "items": [
             "INFRASTRUCTURE",
             "REPAIR"
+          ]
+        },
+        "upr_fund_enum": {
+          "name": "upr_fund_enum",
+          "schema": "public",
+          "items": [
+            "RAF",
+            "IGF",
+            "BRF"
+          ]
+        },
+        "upr_expense_class_enum": {
+          "name": "upr_expense_class_enum",
+          "schema": "public",
+          "items": [
+            "PS",
+            "MOOE",
+            "CO"
           ]
         }
       },
@@ -7131,6 +7437,24 @@
           "items": [
             "INFRASTRUCTURE",
             "REPAIR"
+          ]
+        },
+        "upr_fund_enum": {
+          "name": "upr_fund_enum",
+          "schema": "public",
+          "items": [
+            "RAF",
+            "IGF",
+            "BRF"
+          ]
+        },
+        "upr_expense_class_enum": {
+          "name": "upr_expense_class_enum",
+          "schema": "public",
+          "items": [
+            "PS",
+            "MOOE",
+            "CO"
           ]
         }
       },
@@ -7524,6 +7848,24 @@
             "INFRASTRUCTURE",
             "REPAIR"
           ]
+        },
+        "upr_fund_enum": {
+          "name": "upr_fund_enum",
+          "schema": "public",
+          "items": [
+            "RAF",
+            "IGF",
+            "BRF"
+          ]
+        },
+        "upr_expense_class_enum": {
+          "name": "upr_expense_class_enum",
+          "schema": "public",
+          "items": [
+            "PS",
+            "MOOE",
+            "CO"
+          ]
         }
       },
       "comment": null
@@ -7797,6 +8139,24 @@
             "INFRASTRUCTURE",
             "REPAIR"
           ]
+        },
+        "upr_fund_enum": {
+          "name": "upr_fund_enum",
+          "schema": "public",
+          "items": [
+            "RAF",
+            "IGF",
+            "BRF"
+          ]
+        },
+        "upr_expense_class_enum": {
+          "name": "upr_expense_class_enum",
+          "schema": "public",
+          "items": [
+            "PS",
+            "MOOE",
+            "CO"
+          ]
         }
       },
       "comment": null
@@ -8068,6 +8428,24 @@
           "items": [
             "INFRASTRUCTURE",
             "REPAIR"
+          ]
+        },
+        "upr_fund_enum": {
+          "name": "upr_fund_enum",
+          "schema": "public",
+          "items": [
+            "RAF",
+            "IGF",
+            "BRF"
+          ]
+        },
+        "upr_expense_class_enum": {
+          "name": "upr_expense_class_enum",
+          "schema": "public",
+          "items": [
+            "PS",
+            "MOOE",
+            "CO"
           ]
         }
       },
@@ -8385,6 +8763,24 @@
             "INFRASTRUCTURE",
             "REPAIR"
           ]
+        },
+        "upr_fund_enum": {
+          "name": "upr_fund_enum",
+          "schema": "public",
+          "items": [
+            "RAF",
+            "IGF",
+            "BRF"
+          ]
+        },
+        "upr_expense_class_enum": {
+          "name": "upr_expense_class_enum",
+          "schema": "public",
+          "items": [
+            "PS",
+            "MOOE",
+            "CO"
+          ]
         }
       },
       "comment": null
@@ -8576,6 +8972,24 @@
           "items": [
             "INFRASTRUCTURE",
             "REPAIR"
+          ]
+        },
+        "upr_fund_enum": {
+          "name": "upr_fund_enum",
+          "schema": "public",
+          "items": [
+            "RAF",
+            "IGF",
+            "BRF"
+          ]
+        },
+        "upr_expense_class_enum": {
+          "name": "upr_expense_class_enum",
+          "schema": "public",
+          "items": [
+            "PS",
+            "MOOE",
+            "CO"
           ]
         }
       },
@@ -8874,6 +9288,24 @@
             "INFRASTRUCTURE",
             "REPAIR"
           ]
+        },
+        "upr_fund_enum": {
+          "name": "upr_fund_enum",
+          "schema": "public",
+          "items": [
+            "RAF",
+            "IGF",
+            "BRF"
+          ]
+        },
+        "upr_expense_class_enum": {
+          "name": "upr_expense_class_enum",
+          "schema": "public",
+          "items": [
+            "PS",
+            "MOOE",
+            "CO"
+          ]
         }
       },
       "comment": null
@@ -9142,6 +9574,24 @@
             "INFRASTRUCTURE",
             "REPAIR"
           ]
+        },
+        "upr_fund_enum": {
+          "name": "upr_fund_enum",
+          "schema": "public",
+          "items": [
+            "RAF",
+            "IGF",
+            "BRF"
+          ]
+        },
+        "upr_expense_class_enum": {
+          "name": "upr_expense_class_enum",
+          "schema": "public",
+          "items": [
+            "PS",
+            "MOOE",
+            "CO"
+          ]
         }
       },
       "comment": null
@@ -9364,6 +9814,24 @@
           "items": [
             "INFRASTRUCTURE",
             "REPAIR"
+          ]
+        },
+        "upr_fund_enum": {
+          "name": "upr_fund_enum",
+          "schema": "public",
+          "items": [
+            "RAF",
+            "IGF",
+            "BRF"
+          ]
+        },
+        "upr_expense_class_enum": {
+          "name": "upr_expense_class_enum",
+          "schema": "public",
+          "items": [
+            "PS",
+            "MOOE",
+            "CO"
           ]
         }
       },
@@ -9716,6 +10184,24 @@
           "items": [
             "INFRASTRUCTURE",
             "REPAIR"
+          ]
+        },
+        "upr_fund_enum": {
+          "name": "upr_fund_enum",
+          "schema": "public",
+          "items": [
+            "RAF",
+            "IGF",
+            "BRF"
+          ]
+        },
+        "upr_expense_class_enum": {
+          "name": "upr_expense_class_enum",
+          "schema": "public",
+          "items": [
+            "PS",
+            "MOOE",
+            "CO"
           ]
         }
       },
@@ -10203,6 +10689,24 @@
             "INFRASTRUCTURE",
             "REPAIR"
           ]
+        },
+        "upr_fund_enum": {
+          "name": "upr_fund_enum",
+          "schema": "public",
+          "items": [
+            "RAF",
+            "IGF",
+            "BRF"
+          ]
+        },
+        "upr_expense_class_enum": {
+          "name": "upr_expense_class_enum",
+          "schema": "public",
+          "items": [
+            "PS",
+            "MOOE",
+            "CO"
+          ]
         }
       },
       "comment": null
@@ -10497,6 +11001,24 @@
             "INFRASTRUCTURE",
             "REPAIR"
           ]
+        },
+        "upr_fund_enum": {
+          "name": "upr_fund_enum",
+          "schema": "public",
+          "items": [
+            "RAF",
+            "IGF",
+            "BRF"
+          ]
+        },
+        "upr_expense_class_enum": {
+          "name": "upr_expense_class_enum",
+          "schema": "public",
+          "items": [
+            "PS",
+            "MOOE",
+            "CO"
+          ]
         }
       },
       "comment": null
@@ -10662,6 +11184,24 @@
           "items": [
             "INFRASTRUCTURE",
             "REPAIR"
+          ]
+        },
+        "upr_fund_enum": {
+          "name": "upr_fund_enum",
+          "schema": "public",
+          "items": [
+            "RAF",
+            "IGF",
+            "BRF"
+          ]
+        },
+        "upr_expense_class_enum": {
+          "name": "upr_expense_class_enum",
+          "schema": "public",
+          "items": [
+            "PS",
+            "MOOE",
+            "CO"
           ]
         }
       },
@@ -10924,6 +11464,24 @@
           "items": [
             "INFRASTRUCTURE",
             "REPAIR"
+          ]
+        },
+        "upr_fund_enum": {
+          "name": "upr_fund_enum",
+          "schema": "public",
+          "items": [
+            "RAF",
+            "IGF",
+            "BRF"
+          ]
+        },
+        "upr_expense_class_enum": {
+          "name": "upr_expense_class_enum",
+          "schema": "public",
+          "items": [
+            "PS",
+            "MOOE",
+            "CO"
           ]
         }
       },
@@ -11331,6 +11889,24 @@
             "INFRASTRUCTURE",
             "REPAIR"
           ]
+        },
+        "upr_fund_enum": {
+          "name": "upr_fund_enum",
+          "schema": "public",
+          "items": [
+            "RAF",
+            "IGF",
+            "BRF"
+          ]
+        },
+        "upr_expense_class_enum": {
+          "name": "upr_expense_class_enum",
+          "schema": "public",
+          "items": [
+            "PS",
+            "MOOE",
+            "CO"
+          ]
         }
       },
       "comment": null
@@ -11656,6 +12232,24 @@
           "items": [
             "INFRASTRUCTURE",
             "REPAIR"
+          ]
+        },
+        "upr_fund_enum": {
+          "name": "upr_fund_enum",
+          "schema": "public",
+          "items": [
+            "RAF",
+            "IGF",
+            "BRF"
+          ]
+        },
+        "upr_expense_class_enum": {
+          "name": "upr_expense_class_enum",
+          "schema": "public",
+          "items": [
+            "PS",
+            "MOOE",
+            "CO"
           ]
         }
       },
@@ -12047,6 +12641,24 @@
             "INFRASTRUCTURE",
             "REPAIR"
           ]
+        },
+        "upr_fund_enum": {
+          "name": "upr_fund_enum",
+          "schema": "public",
+          "items": [
+            "RAF",
+            "IGF",
+            "BRF"
+          ]
+        },
+        "upr_expense_class_enum": {
+          "name": "upr_expense_class_enum",
+          "schema": "public",
+          "items": [
+            "PS",
+            "MOOE",
+            "CO"
+          ]
         }
       },
       "comment": null
@@ -12357,6 +12969,24 @@
             "INFRASTRUCTURE",
             "REPAIR"
           ]
+        },
+        "upr_fund_enum": {
+          "name": "upr_fund_enum",
+          "schema": "public",
+          "items": [
+            "RAF",
+            "IGF",
+            "BRF"
+          ]
+        },
+        "upr_expense_class_enum": {
+          "name": "upr_expense_class_enum",
+          "schema": "public",
+          "items": [
+            "PS",
+            "MOOE",
+            "CO"
+          ]
         }
       },
       "comment": null
@@ -12666,6 +13296,24 @@
           "items": [
             "INFRASTRUCTURE",
             "REPAIR"
+          ]
+        },
+        "upr_fund_enum": {
+          "name": "upr_fund_enum",
+          "schema": "public",
+          "items": [
+            "RAF",
+            "IGF",
+            "BRF"
+          ]
+        },
+        "upr_expense_class_enum": {
+          "name": "upr_expense_class_enum",
+          "schema": "public",
+          "items": [
+            "PS",
+            "MOOE",
+            "CO"
           ]
         }
       },
@@ -12993,6 +13641,24 @@
             "INFRASTRUCTURE",
             "REPAIR"
           ]
+        },
+        "upr_fund_enum": {
+          "name": "upr_fund_enum",
+          "schema": "public",
+          "items": [
+            "RAF",
+            "IGF",
+            "BRF"
+          ]
+        },
+        "upr_expense_class_enum": {
+          "name": "upr_expense_class_enum",
+          "schema": "public",
+          "items": [
+            "PS",
+            "MOOE",
+            "CO"
+          ]
         }
       },
       "comment": null
@@ -13302,6 +13968,24 @@
           "items": [
             "INFRASTRUCTURE",
             "REPAIR"
+          ]
+        },
+        "upr_fund_enum": {
+          "name": "upr_fund_enum",
+          "schema": "public",
+          "items": [
+            "RAF",
+            "IGF",
+            "BRF"
+          ]
+        },
+        "upr_expense_class_enum": {
+          "name": "upr_expense_class_enum",
+          "schema": "public",
+          "items": [
+            "PS",
+            "MOOE",
+            "CO"
           ]
         }
       },
@@ -13917,6 +14601,24 @@
             "INFRASTRUCTURE",
             "REPAIR"
           ]
+        },
+        "upr_fund_enum": {
+          "name": "upr_fund_enum",
+          "schema": "public",
+          "items": [
+            "RAF",
+            "IGF",
+            "BRF"
+          ]
+        },
+        "upr_expense_class_enum": {
+          "name": "upr_expense_class_enum",
+          "schema": "public",
+          "items": [
+            "PS",
+            "MOOE",
+            "CO"
+          ]
         }
       },
       "comment": null
@@ -14156,6 +14858,24 @@
           "items": [
             "INFRASTRUCTURE",
             "REPAIR"
+          ]
+        },
+        "upr_fund_enum": {
+          "name": "upr_fund_enum",
+          "schema": "public",
+          "items": [
+            "RAF",
+            "IGF",
+            "BRF"
+          ]
+        },
+        "upr_expense_class_enum": {
+          "name": "upr_expense_class_enum",
+          "schema": "public",
+          "items": [
+            "PS",
+            "MOOE",
+            "CO"
           ]
         }
       },
@@ -14680,6 +15400,24 @@
           "items": [
             "INFRASTRUCTURE",
             "REPAIR"
+          ]
+        },
+        "upr_fund_enum": {
+          "name": "upr_fund_enum",
+          "schema": "public",
+          "items": [
+            "RAF",
+            "IGF",
+            "BRF"
+          ]
+        },
+        "upr_expense_class_enum": {
+          "name": "upr_expense_class_enum",
+          "schema": "public",
+          "items": [
+            "PS",
+            "MOOE",
+            "CO"
           ]
         }
       },
@@ -15244,6 +15982,24 @@
           "items": [
             "INFRASTRUCTURE",
             "REPAIR"
+          ]
+        },
+        "upr_fund_enum": {
+          "name": "upr_fund_enum",
+          "schema": "public",
+          "items": [
+            "RAF",
+            "IGF",
+            "BRF"
+          ]
+        },
+        "upr_expense_class_enum": {
+          "name": "upr_expense_class_enum",
+          "schema": "public",
+          "items": [
+            "PS",
+            "MOOE",
+            "CO"
           ]
         }
       },
@@ -16540,6 +17296,24 @@
             "INFRASTRUCTURE",
             "REPAIR"
           ]
+        },
+        "upr_fund_enum": {
+          "name": "upr_fund_enum",
+          "schema": "public",
+          "items": [
+            "RAF",
+            "IGF",
+            "BRF"
+          ]
+        },
+        "upr_expense_class_enum": {
+          "name": "upr_expense_class_enum",
+          "schema": "public",
+          "items": [
+            "PS",
+            "MOOE",
+            "CO"
+          ]
         }
       },
       "comment": null
@@ -16844,6 +17618,24 @@
             "INFRASTRUCTURE",
             "REPAIR"
           ]
+        },
+        "upr_fund_enum": {
+          "name": "upr_fund_enum",
+          "schema": "public",
+          "items": [
+            "RAF",
+            "IGF",
+            "BRF"
+          ]
+        },
+        "upr_expense_class_enum": {
+          "name": "upr_expense_class_enum",
+          "schema": "public",
+          "items": [
+            "PS",
+            "MOOE",
+            "CO"
+          ]
         }
       },
       "comment": null
@@ -17124,6 +17916,24 @@
             "INFRASTRUCTURE",
             "REPAIR"
           ]
+        },
+        "upr_fund_enum": {
+          "name": "upr_fund_enum",
+          "schema": "public",
+          "items": [
+            "RAF",
+            "IGF",
+            "BRF"
+          ]
+        },
+        "upr_expense_class_enum": {
+          "name": "upr_expense_class_enum",
+          "schema": "public",
+          "items": [
+            "PS",
+            "MOOE",
+            "CO"
+          ]
         }
       },
       "comment": null
@@ -17321,6 +18131,24 @@
           "items": [
             "INFRASTRUCTURE",
             "REPAIR"
+          ]
+        },
+        "upr_fund_enum": {
+          "name": "upr_fund_enum",
+          "schema": "public",
+          "items": [
+            "RAF",
+            "IGF",
+            "BRF"
+          ]
+        },
+        "upr_expense_class_enum": {
+          "name": "upr_expense_class_enum",
+          "schema": "public",
+          "items": [
+            "PS",
+            "MOOE",
+            "CO"
           ]
         }
       },
@@ -17682,6 +18510,24 @@
             "INFRASTRUCTURE",
             "REPAIR"
           ]
+        },
+        "upr_fund_enum": {
+          "name": "upr_fund_enum",
+          "schema": "public",
+          "items": [
+            "RAF",
+            "IGF",
+            "BRF"
+          ]
+        },
+        "upr_expense_class_enum": {
+          "name": "upr_expense_class_enum",
+          "schema": "public",
+          "items": [
+            "PS",
+            "MOOE",
+            "CO"
+          ]
         }
       },
       "comment": null
@@ -17960,6 +18806,24 @@
             "INFRASTRUCTURE",
             "REPAIR"
           ]
+        },
+        "upr_fund_enum": {
+          "name": "upr_fund_enum",
+          "schema": "public",
+          "items": [
+            "RAF",
+            "IGF",
+            "BRF"
+          ]
+        },
+        "upr_expense_class_enum": {
+          "name": "upr_expense_class_enum",
+          "schema": "public",
+          "items": [
+            "PS",
+            "MOOE",
+            "CO"
+          ]
         }
       },
       "comment": null
@@ -18189,6 +19053,24 @@
           "items": [
             "INFRASTRUCTURE",
             "REPAIR"
+          ]
+        },
+        "upr_fund_enum": {
+          "name": "upr_fund_enum",
+          "schema": "public",
+          "items": [
+            "RAF",
+            "IGF",
+            "BRF"
+          ]
+        },
+        "upr_expense_class_enum": {
+          "name": "upr_expense_class_enum",
+          "schema": "public",
+          "items": [
+            "PS",
+            "MOOE",
+            "CO"
           ]
         }
       },
@@ -18559,6 +19441,24 @@
             "INFRASTRUCTURE",
             "REPAIR"
           ]
+        },
+        "upr_fund_enum": {
+          "name": "upr_fund_enum",
+          "schema": "public",
+          "items": [
+            "RAF",
+            "IGF",
+            "BRF"
+          ]
+        },
+        "upr_expense_class_enum": {
+          "name": "upr_expense_class_enum",
+          "schema": "public",
+          "items": [
+            "PS",
+            "MOOE",
+            "CO"
+          ]
         }
       },
       "comment": null
@@ -18884,6 +19784,24 @@
           "items": [
             "INFRASTRUCTURE",
             "REPAIR"
+          ]
+        },
+        "upr_fund_enum": {
+          "name": "upr_fund_enum",
+          "schema": "public",
+          "items": [
+            "RAF",
+            "IGF",
+            "BRF"
+          ]
+        },
+        "upr_expense_class_enum": {
+          "name": "upr_expense_class_enum",
+          "schema": "public",
+          "items": [
+            "PS",
+            "MOOE",
+            "CO"
           ]
         }
       },
@@ -19291,6 +20209,24 @@
             "INFRASTRUCTURE",
             "REPAIR"
           ]
+        },
+        "upr_fund_enum": {
+          "name": "upr_fund_enum",
+          "schema": "public",
+          "items": [
+            "RAF",
+            "IGF",
+            "BRF"
+          ]
+        },
+        "upr_expense_class_enum": {
+          "name": "upr_expense_class_enum",
+          "schema": "public",
+          "items": [
+            "PS",
+            "MOOE",
+            "CO"
+          ]
         }
       },
       "comment": null
@@ -19568,6 +20504,24 @@
           "items": [
             "INFRASTRUCTURE",
             "REPAIR"
+          ]
+        },
+        "upr_fund_enum": {
+          "name": "upr_fund_enum",
+          "schema": "public",
+          "items": [
+            "RAF",
+            "IGF",
+            "BRF"
+          ]
+        },
+        "upr_expense_class_enum": {
+          "name": "upr_expense_class_enum",
+          "schema": "public",
+          "items": [
+            "PS",
+            "MOOE",
+            "CO"
           ]
         }
       },
@@ -19991,6 +20945,24 @@
             "INFRASTRUCTURE",
             "REPAIR"
           ]
+        },
+        "upr_fund_enum": {
+          "name": "upr_fund_enum",
+          "schema": "public",
+          "items": [
+            "RAF",
+            "IGF",
+            "BRF"
+          ]
+        },
+        "upr_expense_class_enum": {
+          "name": "upr_expense_class_enum",
+          "schema": "public",
+          "items": [
+            "PS",
+            "MOOE",
+            "CO"
+          ]
         }
       },
       "comment": null
@@ -20317,6 +21289,24 @@
             "INFRASTRUCTURE",
             "REPAIR"
           ]
+        },
+        "upr_fund_enum": {
+          "name": "upr_fund_enum",
+          "schema": "public",
+          "items": [
+            "RAF",
+            "IGF",
+            "BRF"
+          ]
+        },
+        "upr_expense_class_enum": {
+          "name": "upr_expense_class_enum",
+          "schema": "public",
+          "items": [
+            "PS",
+            "MOOE",
+            "CO"
+          ]
         }
       },
       "comment": null
@@ -20578,6 +21568,24 @@
           "items": [
             "INFRASTRUCTURE",
             "REPAIR"
+          ]
+        },
+        "upr_fund_enum": {
+          "name": "upr_fund_enum",
+          "schema": "public",
+          "items": [
+            "RAF",
+            "IGF",
+            "BRF"
+          ]
+        },
+        "upr_expense_class_enum": {
+          "name": "upr_expense_class_enum",
+          "schema": "public",
+          "items": [
+            "PS",
+            "MOOE",
+            "CO"
           ]
         }
       },
@@ -21389,6 +22397,24 @@
             "INFRASTRUCTURE",
             "REPAIR"
           ]
+        },
+        "upr_fund_enum": {
+          "name": "upr_fund_enum",
+          "schema": "public",
+          "items": [
+            "RAF",
+            "IGF",
+            "BRF"
+          ]
+        },
+        "upr_expense_class_enum": {
+          "name": "upr_expense_class_enum",
+          "schema": "public",
+          "items": [
+            "PS",
+            "MOOE",
+            "CO"
+          ]
         }
       },
       "comment": null
@@ -21635,6 +22661,24 @@
             "INFRASTRUCTURE",
             "REPAIR"
           ]
+        },
+        "upr_fund_enum": {
+          "name": "upr_fund_enum",
+          "schema": "public",
+          "items": [
+            "RAF",
+            "IGF",
+            "BRF"
+          ]
+        },
+        "upr_expense_class_enum": {
+          "name": "upr_expense_class_enum",
+          "schema": "public",
+          "items": [
+            "PS",
+            "MOOE",
+            "CO"
+          ]
         }
       },
       "comment": null
@@ -21785,6 +22829,24 @@
           "items": [
             "INFRASTRUCTURE",
             "REPAIR"
+          ]
+        },
+        "upr_fund_enum": {
+          "name": "upr_fund_enum",
+          "schema": "public",
+          "items": [
+            "RAF",
+            "IGF",
+            "BRF"
+          ]
+        },
+        "upr_expense_class_enum": {
+          "name": "upr_expense_class_enum",
+          "schema": "public",
+          "items": [
+            "PS",
+            "MOOE",
+            "CO"
           ]
         }
       },
@@ -22074,6 +23136,24 @@
             "INFRASTRUCTURE",
             "REPAIR"
           ]
+        },
+        "upr_fund_enum": {
+          "name": "upr_fund_enum",
+          "schema": "public",
+          "items": [
+            "RAF",
+            "IGF",
+            "BRF"
+          ]
+        },
+        "upr_expense_class_enum": {
+          "name": "upr_expense_class_enum",
+          "schema": "public",
+          "items": [
+            "PS",
+            "MOOE",
+            "CO"
+          ]
         }
       },
       "comment": null
@@ -22297,6 +23377,24 @@
           "items": [
             "INFRASTRUCTURE",
             "REPAIR"
+          ]
+        },
+        "upr_fund_enum": {
+          "name": "upr_fund_enum",
+          "schema": "public",
+          "items": [
+            "RAF",
+            "IGF",
+            "BRF"
+          ]
+        },
+        "upr_expense_class_enum": {
+          "name": "upr_expense_class_enum",
+          "schema": "public",
+          "items": [
+            "PS",
+            "MOOE",
+            "CO"
           ]
         }
       },
@@ -22607,6 +23705,24 @@
           "items": [
             "INFRASTRUCTURE",
             "REPAIR"
+          ]
+        },
+        "upr_fund_enum": {
+          "name": "upr_fund_enum",
+          "schema": "public",
+          "items": [
+            "RAF",
+            "IGF",
+            "BRF"
+          ]
+        },
+        "upr_expense_class_enum": {
+          "name": "upr_expense_class_enum",
+          "schema": "public",
+          "items": [
+            "PS",
+            "MOOE",
+            "CO"
           ]
         }
       },
@@ -23184,6 +24300,24 @@
             "INFRASTRUCTURE",
             "REPAIR"
           ]
+        },
+        "upr_fund_enum": {
+          "name": "upr_fund_enum",
+          "schema": "public",
+          "items": [
+            "RAF",
+            "IGF",
+            "BRF"
+          ]
+        },
+        "upr_expense_class_enum": {
+          "name": "upr_expense_class_enum",
+          "schema": "public",
+          "items": [
+            "PS",
+            "MOOE",
+            "CO"
+          ]
         }
       },
       "comment": null
@@ -23535,6 +24669,24 @@
             "INFRASTRUCTURE",
             "REPAIR"
           ]
+        },
+        "upr_fund_enum": {
+          "name": "upr_fund_enum",
+          "schema": "public",
+          "items": [
+            "RAF",
+            "IGF",
+            "BRF"
+          ]
+        },
+        "upr_expense_class_enum": {
+          "name": "upr_expense_class_enum",
+          "schema": "public",
+          "items": [
+            "PS",
+            "MOOE",
+            "CO"
+          ]
         }
       },
       "comment": null
@@ -23724,6 +24876,24 @@
           "items": [
             "INFRASTRUCTURE",
             "REPAIR"
+          ]
+        },
+        "upr_fund_enum": {
+          "name": "upr_fund_enum",
+          "schema": "public",
+          "items": [
+            "RAF",
+            "IGF",
+            "BRF"
+          ]
+        },
+        "upr_expense_class_enum": {
+          "name": "upr_expense_class_enum",
+          "schema": "public",
+          "items": [
+            "PS",
+            "MOOE",
+            "CO"
           ]
         }
       },
@@ -23934,6 +25104,24 @@
           "items": [
             "INFRASTRUCTURE",
             "REPAIR"
+          ]
+        },
+        "upr_fund_enum": {
+          "name": "upr_fund_enum",
+          "schema": "public",
+          "items": [
+            "RAF",
+            "IGF",
+            "BRF"
+          ]
+        },
+        "upr_expense_class_enum": {
+          "name": "upr_expense_class_enum",
+          "schema": "public",
+          "items": [
+            "PS",
+            "MOOE",
+            "CO"
           ]
         }
       },
@@ -24156,6 +25344,24 @@
           "items": [
             "INFRASTRUCTURE",
             "REPAIR"
+          ]
+        },
+        "upr_fund_enum": {
+          "name": "upr_fund_enum",
+          "schema": "public",
+          "items": [
+            "RAF",
+            "IGF",
+            "BRF"
+          ]
+        },
+        "upr_expense_class_enum": {
+          "name": "upr_expense_class_enum",
+          "schema": "public",
+          "items": [
+            "PS",
+            "MOOE",
+            "CO"
           ]
         }
       },
@@ -24434,6 +25640,24 @@
             "INFRASTRUCTURE",
             "REPAIR"
           ]
+        },
+        "upr_fund_enum": {
+          "name": "upr_fund_enum",
+          "schema": "public",
+          "items": [
+            "RAF",
+            "IGF",
+            "BRF"
+          ]
+        },
+        "upr_expense_class_enum": {
+          "name": "upr_expense_class_enum",
+          "schema": "public",
+          "items": [
+            "PS",
+            "MOOE",
+            "CO"
+          ]
         }
       },
       "comment": null
@@ -24693,6 +25917,24 @@
           "items": [
             "INFRASTRUCTURE",
             "REPAIR"
+          ]
+        },
+        "upr_fund_enum": {
+          "name": "upr_fund_enum",
+          "schema": "public",
+          "items": [
+            "RAF",
+            "IGF",
+            "BRF"
+          ]
+        },
+        "upr_expense_class_enum": {
+          "name": "upr_expense_class_enum",
+          "schema": "public",
+          "items": [
+            "PS",
+            "MOOE",
+            "CO"
           ]
         }
       },
@@ -25085,6 +26327,24 @@
             "INFRASTRUCTURE",
             "REPAIR"
           ]
+        },
+        "upr_fund_enum": {
+          "name": "upr_fund_enum",
+          "schema": "public",
+          "items": [
+            "RAF",
+            "IGF",
+            "BRF"
+          ]
+        },
+        "upr_expense_class_enum": {
+          "name": "upr_expense_class_enum",
+          "schema": "public",
+          "items": [
+            "PS",
+            "MOOE",
+            "CO"
+          ]
         }
       },
       "comment": null
@@ -25251,6 +26511,24 @@
           "items": [
             "INFRASTRUCTURE",
             "REPAIR"
+          ]
+        },
+        "upr_fund_enum": {
+          "name": "upr_fund_enum",
+          "schema": "public",
+          "items": [
+            "RAF",
+            "IGF",
+            "BRF"
+          ]
+        },
+        "upr_expense_class_enum": {
+          "name": "upr_expense_class_enum",
+          "schema": "public",
+          "items": [
+            "PS",
+            "MOOE",
+            "CO"
           ]
         }
       },
@@ -25478,6 +26756,24 @@
           "items": [
             "INFRASTRUCTURE",
             "REPAIR"
+          ]
+        },
+        "upr_fund_enum": {
+          "name": "upr_fund_enum",
+          "schema": "public",
+          "items": [
+            "RAF",
+            "IGF",
+            "BRF"
+          ]
+        },
+        "upr_expense_class_enum": {
+          "name": "upr_expense_class_enum",
+          "schema": "public",
+          "items": [
+            "PS",
+            "MOOE",
+            "CO"
           ]
         }
       },
@@ -25716,6 +27012,24 @@
             "INFRASTRUCTURE",
             "REPAIR"
           ]
+        },
+        "upr_fund_enum": {
+          "name": "upr_fund_enum",
+          "schema": "public",
+          "items": [
+            "RAF",
+            "IGF",
+            "BRF"
+          ]
+        },
+        "upr_expense_class_enum": {
+          "name": "upr_expense_class_enum",
+          "schema": "public",
+          "items": [
+            "PS",
+            "MOOE",
+            "CO"
+          ]
         }
       },
       "comment": null
@@ -25946,6 +27260,24 @@
             "INFRASTRUCTURE",
             "REPAIR"
           ]
+        },
+        "upr_fund_enum": {
+          "name": "upr_fund_enum",
+          "schema": "public",
+          "items": [
+            "RAF",
+            "IGF",
+            "BRF"
+          ]
+        },
+        "upr_expense_class_enum": {
+          "name": "upr_expense_class_enum",
+          "schema": "public",
+          "items": [
+            "PS",
+            "MOOE",
+            "CO"
+          ]
         }
       },
       "comment": null
@@ -26116,6 +27448,24 @@
           "items": [
             "INFRASTRUCTURE",
             "REPAIR"
+          ]
+        },
+        "upr_fund_enum": {
+          "name": "upr_fund_enum",
+          "schema": "public",
+          "items": [
+            "RAF",
+            "IGF",
+            "BRF"
+          ]
+        },
+        "upr_expense_class_enum": {
+          "name": "upr_expense_class_enum",
+          "schema": "public",
+          "items": [
+            "PS",
+            "MOOE",
+            "CO"
           ]
         }
       },
@@ -26315,6 +27665,24 @@
           "items": [
             "INFRASTRUCTURE",
             "REPAIR"
+          ]
+        },
+        "upr_fund_enum": {
+          "name": "upr_fund_enum",
+          "schema": "public",
+          "items": [
+            "RAF",
+            "IGF",
+            "BRF"
+          ]
+        },
+        "upr_expense_class_enum": {
+          "name": "upr_expense_class_enum",
+          "schema": "public",
+          "items": [
+            "PS",
+            "MOOE",
+            "CO"
           ]
         }
       },
@@ -26857,6 +28225,24 @@
             "INFRASTRUCTURE",
             "REPAIR"
           ]
+        },
+        "upr_fund_enum": {
+          "name": "upr_fund_enum",
+          "schema": "public",
+          "items": [
+            "RAF",
+            "IGF",
+            "BRF"
+          ]
+        },
+        "upr_expense_class_enum": {
+          "name": "upr_expense_class_enum",
+          "schema": "public",
+          "items": [
+            "PS",
+            "MOOE",
+            "CO"
+          ]
         }
       },
       "comment": null
@@ -27335,6 +28721,24 @@
           "items": [
             "INFRASTRUCTURE",
             "REPAIR"
+          ]
+        },
+        "upr_fund_enum": {
+          "name": "upr_fund_enum",
+          "schema": "public",
+          "items": [
+            "RAF",
+            "IGF",
+            "BRF"
+          ]
+        },
+        "upr_expense_class_enum": {
+          "name": "upr_expense_class_enum",
+          "schema": "public",
+          "items": [
+            "PS",
+            "MOOE",
+            "CO"
           ]
         }
       }
@@ -27955,6 +29359,323 @@
             "INFRASTRUCTURE",
             "REPAIR"
           ]
+        },
+        "upr_fund_enum": {
+          "name": "upr_fund_enum",
+          "schema": "public",
+          "items": [
+            "RAF",
+            "IGF",
+            "BRF"
+          ]
+        },
+        "upr_expense_class_enum": {
+          "name": "upr_expense_class_enum",
+          "schema": "public",
+          "items": [
+            "PS",
+            "MOOE",
+            "CO"
+          ]
+        }
+      }
+    },
+    {
+      "columns": {
+        "id": {
+          "name": "id",
+          "type": "uuid",
+          "unsigned": false,
+          "autoincrement": false,
+          "primary": true,
+          "nullable": false,
+          "unique": false,
+          "length": null,
+          "precision": null,
+          "scale": null,
+          "default": "gen_random_uuid()",
+          "comment": null,
+          "enumItems": [],
+          "mappedType": "uuid"
+        },
+        "report_id": {
+          "name": "report_id",
+          "type": "uuid",
+          "unsigned": false,
+          "autoincrement": false,
+          "primary": false,
+          "nullable": false,
+          "unique": false,
+          "length": null,
+          "precision": null,
+          "scale": null,
+          "default": null,
+          "comment": null,
+          "enumItems": [],
+          "mappedType": "uuid"
+        },
+        "fund": {
+          "name": "fund",
+          "type": "upr_fund_enum",
+          "unsigned": false,
+          "autoincrement": false,
+          "primary": false,
+          "nullable": false,
+          "unique": false,
+          "length": null,
+          "precision": null,
+          "scale": null,
+          "default": null,
+          "comment": null,
+          "enumItems": [
+            "RAF",
+            "IGF",
+            "BRF"
+          ],
+          "mappedType": "enum",
+          "nativeEnumName": "upr_fund_enum"
+        },
+        "expense_class": {
+          "name": "expense_class",
+          "type": "upr_expense_class_enum",
+          "unsigned": false,
+          "autoincrement": false,
+          "primary": false,
+          "nullable": false,
+          "unique": false,
+          "length": null,
+          "precision": null,
+          "scale": null,
+          "default": null,
+          "comment": null,
+          "enumItems": [
+            "PS",
+            "MOOE",
+            "CO"
+          ],
+          "mappedType": "enum",
+          "nativeEnumName": "upr_expense_class_enum"
+        },
+        "allocation": {
+          "name": "allocation",
+          "type": "decimal(15,2)",
+          "unsigned": false,
+          "autoincrement": false,
+          "primary": false,
+          "nullable": true,
+          "unique": false,
+          "length": null,
+          "precision": 15,
+          "scale": 2,
+          "default": null,
+          "comment": null,
+          "enumItems": [],
+          "mappedType": "decimal"
+        },
+        "obligation": {
+          "name": "obligation",
+          "type": "decimal(15,2)",
+          "unsigned": false,
+          "autoincrement": false,
+          "primary": false,
+          "nullable": true,
+          "unique": false,
+          "length": null,
+          "precision": 15,
+          "scale": 2,
+          "default": null,
+          "comment": null,
+          "enumItems": [],
+          "mappedType": "decimal"
+        },
+        "disbursement": {
+          "name": "disbursement",
+          "type": "decimal(15,2)",
+          "unsigned": false,
+          "autoincrement": false,
+          "primary": false,
+          "nullable": true,
+          "unique": false,
+          "length": null,
+          "precision": 15,
+          "scale": 2,
+          "default": null,
+          "comment": null,
+          "enumItems": [],
+          "mappedType": "decimal"
+        },
+        "created_at": {
+          "name": "created_at",
+          "type": "timestamptz",
+          "unsigned": false,
+          "autoincrement": false,
+          "primary": false,
+          "nullable": false,
+          "unique": false,
+          "length": 6,
+          "precision": null,
+          "scale": null,
+          "default": "now()",
+          "comment": null,
+          "enumItems": [],
+          "mappedType": "datetime"
+        },
+        "updated_at": {
+          "name": "updated_at",
+          "type": "timestamptz",
+          "unsigned": false,
+          "autoincrement": false,
+          "primary": false,
+          "nullable": false,
+          "unique": false,
+          "length": 6,
+          "precision": null,
+          "scale": null,
+          "default": "now()",
+          "comment": null,
+          "enumItems": [],
+          "mappedType": "datetime"
+        }
+      },
+      "name": "upr_financial_summaries",
+      "schema": "public",
+      "indexes": [
+        {
+          "keyName": "upr_financial_summaries_report_fund_class_unique",
+          "columnNames": [
+            "report_id",
+            "fund",
+            "expense_class"
+          ],
+          "composite": true,
+          "constraint": true,
+          "primary": false,
+          "unique": true
+        },
+        {
+          "keyName": "upr_financial_summaries_pkey",
+          "columnNames": [
+            "id"
+          ],
+          "composite": false,
+          "constraint": true,
+          "primary": true,
+          "unique": true
+        }
+      ],
+      "checks": [
+        {
+          "name": "upr_financial_summaries_disbursement_check",
+          "expression": "\"disbursement\" >= 0",
+          "definition": "check ((\"disbursement\" >= 0))"
+        },
+        {
+          "name": "upr_financial_summaries_obligation_check",
+          "expression": "\"obligation\" >= 0",
+          "definition": "check ((\"obligation\" >= 0))"
+        },
+        {
+          "name": "upr_financial_summaries_allocation_check",
+          "expression": "\"allocation\" >= 0",
+          "definition": "check ((\"allocation\" >= 0))"
+        }
+      ],
+      "foreignKeys": {
+        "upr_financial_summaries_report_id_foreign": {
+          "constraintName": "upr_financial_summaries_report_id_foreign",
+          "columnNames": [
+            "report_id"
+          ],
+          "localTableName": "public.upr_financial_summaries",
+          "referencedColumnNames": [
+            "id"
+          ],
+          "referencedTableName": "public.upr_reports",
+          "deleteRule": "cascade",
+          "updateRule": "cascade"
+        }
+      },
+      "nativeEnums": {
+        "challenge_opportunity_type_enum": {
+          "name": "challenge_opportunity_type_enum",
+          "schema": "public",
+          "items": [
+            "CHALLENGE",
+            "OPPORTUNITY"
+          ]
+        },
+        "media_type_enum": {
+          "name": "media_type_enum",
+          "schema": "public",
+          "items": [
+            "IMAGE",
+            "VIDEO",
+            "DOCUMENT",
+            "OTHER"
+          ]
+        },
+        "module_type": {
+          "name": "module_type",
+          "schema": "public",
+          "items": [
+            "CONSTRUCTION",
+            "REPAIR",
+            "OPERATIONS",
+            "ALL"
+          ]
+        },
+        "upr_status_enum": {
+          "name": "upr_status_enum",
+          "schema": "public",
+          "items": [
+            "DRAFT",
+            "SUBMITTED",
+            "UNDER_REVIEW",
+            "APPROVED",
+            "RETURNED"
+          ]
+        },
+        "upr_rdie_category_enum": {
+          "name": "upr_rdie_category_enum",
+          "schema": "public",
+          "items": [
+            "RESEARCH",
+            "EXTENSION"
+          ]
+        },
+        "upr_funding_type_enum": {
+          "name": "upr_funding_type_enum",
+          "schema": "public",
+          "items": [
+            "LOCAL",
+            "EXTERNAL"
+          ]
+        },
+        "upr_physical_annex_enum": {
+          "name": "upr_physical_annex_enum",
+          "schema": "public",
+          "items": [
+            "INFRASTRUCTURE",
+            "REPAIR"
+          ]
+        },
+        "upr_fund_enum": {
+          "name": "upr_fund_enum",
+          "schema": "public",
+          "items": [
+            "RAF",
+            "IGF",
+            "BRF"
+          ]
+        },
+        "upr_expense_class_enum": {
+          "name": "upr_expense_class_enum",
+          "schema": "public",
+          "items": [
+            "PS",
+            "MOOE",
+            "CO"
+          ]
         }
       }
     }
@@ -28021,6 +29742,24 @@
       "items": [
         "INFRASTRUCTURE",
         "REPAIR"
+      ]
+    },
+    "upr_fund_enum": {
+      "name": "upr_fund_enum",
+      "schema": "public",
+      "items": [
+        "RAF",
+        "IGF",
+        "BRF"
+      ]
+    },
+    "upr_expense_class_enum": {
+      "name": "upr_expense_class_enum",
+      "schema": "public",
+      "items": [
+        "PS",
+        "MOOE",
+        "CO"
       ]
     }
   }
