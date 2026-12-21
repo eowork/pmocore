@@ -54,7 +54,7 @@ import { PAGE, RequirePage } from '../../access-control/page-grant';
 export class MeReportController {
   constructor(private readonly service: MeReportService) {}
 
-  // A stored report rendered onto the M&E PDF template.
+  // A stored report printed as the M&E quarterly report PDF.
   @Get(':id/pdf')
   @Roles('Admin', 'Staff')
   @ApiOperation({ summary: 'Generate the M&E PDF for a stored UPR report' })
@@ -64,7 +64,7 @@ export class MeReportController {
     required: false,
     enum: ['true', 'false'],
     description:
-      'false keeps the AcroForm fields editable; anything else flattens them.',
+      'Deprecated and ignored: the report is now printed by Chromium and has no form fields to flatten.',
   })
   @ApiProduces('application/pdf')
   @ApiOkResponse({

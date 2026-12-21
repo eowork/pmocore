@@ -1,27 +1,22 @@
 import { ChallengeOpportunityType } from '../enums';
 import { readFile } from 'node:fs/promises';
-import { getFontPath, getTemplatePath } from '../helper';
-import * as fontkit from '@pdf-lib/fontkit';
-import {
-  layoutMultilineText,
-  layoutSinglelineText,
-  PDFCheckBox,
-  PDFDocument,
-  PDFDropdown,
-  PDFFont,
-  PDFForm,
-  PDFName,
-  PDFOptionList,
-  PDFRadioGroup,
-  PDFString,
-  PDFTextField,
-} from 'pdf-lib';
+import { getFontPath, getHeaderImagePath } from '../helper';
 import { StreamableFile } from '@nestjs/common';
+import { htmlToPdf } from './pdf-browser';
 
 /*
+ * The M&E quarterly report, printed by headless Chromium from HTML.
+ *
+ * The page reproduces src/me-pdf/template/me_quarterly_report_fillable.pdf: the same 8.5 x 13 in
+ * page, the same column widths, row heights, greys and section order, all in points measured off
+ * that template. Unlike the AcroForm it replaces, rows grow with their text and a table that
+ * runs past the page continues on the next one with its column headings repeated, so nothing
+ * is shrunk to fit or dropped. Each table still offers at least the template's number of rows,
+ * so a short report looks like the printed form.
+ *
  * The input is described by what the form prints rather than by the entity classes, so the
- * stored entities satisfy it as they are, and any other caller only has to supply the
- * fields that are printed.
+ * stored entities satisfy it as they are, and any other caller only has to supply the fields
+ * that are printed.
  */
 
 export interface ReportBasicInformation {
@@ -74,17 +69,39 @@ export interface Report {
   future_goals: ReportFutureGoal[];
 }
 
-/** How many rows each repeating section of the template offers. */
-interface RowCapacity {
-  initiatives: number;
-  best_practices: number;
-  challenges: number;
-  opportunities: number;
-  future_goals: number;
-}
+// ---------------------------------------------------------------------------------------------
+// Page geometry, in points (1/72 in), measured off the template.
+// ---------------------------------------------------------------------------------------------
 
-/** A filled template field: text for the text fields, a tick state for the quarter boxes. */
-type FormFields = Record<string, string | boolean>;
+const PAGE_WIDTH = 612; // 8.5 in
+const PAGE_HEIGHT = 936; // 13 in, long bond
+// The template's tables run from x = 31.5 to x = 581.5.
+const MARGIN_X = 31;
+const CONTENT_WIDTH = PAGE_WIDTH - MARGIN_X * 2; // 550
+
+// The official header is drawn across the content width, in the top margin of every page.
+const HEADER_TOP = 16;
+const HEADER_IMAGE_ASPECT = 653 / 120; // pixel size of CSU_PMO_Official_Header.png
+const HEADER_HEIGHT = CONTENT_WIDTH / HEADER_IMAGE_ASPECT;
+const MARGIN_TOP = Math.ceil(HEADER_TOP + HEADER_HEIGHT + 11);
+const MARGIN_BOTTOM = 50;
+// The printable height of one page; the profile and quality-objective boxes stretch to fill it.
+const CONTENT_HEIGHT = PAGE_HEIGHT - MARGIN_TOP - MARGIN_BOTTOM;
+
+// Template rows: 42.5 pt apart (alternating 42 and 43).
+const ROW_HEIGHT = 42.5;
+
+// How many rows each table offers at least, as on the template.
+const MIN_ROWS = {
+  initiatives: 15,
+  best_practices: 16,
+  challenges_opportunities: 14,
+  future_goals: 16,
+};
+
+// ---------------------------------------------------------------------------------------------
+// Text helpers.
+// ---------------------------------------------------------------------------------------------
 
 /** The date style the printed form uses — "July 15, 2026". */
 const REPORT_DATE = new Intl.DateTimeFormat('en-US', {
@@ -120,10 +137,10 @@ const LIST_ITEM = /^(?:[-*\u2022\u25aa\u25e6]|\d+[.)]|[a-zA-Z][.)])\s+/;
  * Turns hard line breaks inside a paragraph back into running text.
  *
  * Text arrives from a textarea or a paste out of Word or a PDF with a newline at the end of
- * every sentence or visual line. In the narrow textarea that reads as a paragraph, but on the
- * page-wide form field each break is kept, so every sentence starts a new line and the right
- * side of the box stays empty. A blank line still separates paragraphs, and list items keep
- * their own line.
+ * every sentence or visual line. In the narrow textarea that reads as a paragraph, but in the
+ * page-wide box each break is kept, so every sentence starts a new line and the right side of
+ * the box stays empty. A blank line still separates paragraphs, and list items keep their own
+ * line.
  */
 function reflowParagraphs(value: string): string {
   return value
@@ -152,77 +169,175 @@ function fullName(
   return [user.firstName, user.lastName].filter(Boolean).join(' ');
 }
 
-/**
- * Maps a report onto the template's field names.
- *
- * The repeating sections are numbered from 1 and stop at the template's own row count: a
- * report with more initiatives than the form has rows loses the overflow rather than writing
- * into fields that do not exist, and the caller is told how many were dropped.
- */
-function toFormFields(
-  report: Report,
-  capacity: RowCapacity,
-): { fields: FormFields; dropped: string[] } {
+// Invisible characters that survive a copy-paste out of Word or a browser. Written as code
+// points because the characters themselves are unreadable in source.
+const INVISIBLE = /[\u200b\u200c\u200d\ufeff]/g;
+const ODD_SPACES = /[\u00a0\u2007\u202f]/g;
+
+const HTML_ESCAPES: Record<string, string> = {
+  '&': '&amp;',
+  '<': '&lt;',
+  '>': '&gt;',
+  '"': '&quot;',
+  "'": '&#39;',
+};
+
+/** A value as HTML text: every character escaped, stray invisible characters taken out. */
+function text(value: unknown): string {
+  if (value === null || value === undefined) return '';
+  const raw = value instanceof Date ? formatDate(value) : String(value);
+  return raw
+    .replace(INVISIBLE, '')
+    .replace(ODD_SPACES, ' ')
+    .replace(/\r\n?|\u2028|\u2029/g, '\n')
+    .replace(/[&<>"']/g, (character) => HTML_ESCAPES[character]);
+}
+
+// ---------------------------------------------------------------------------------------------
+// Assets, read once per process.
+// ---------------------------------------------------------------------------------------------
+
+let assetsCache: Promise<{ header: string; font: string }> | null = null;
+
+function loadAssets(): Promise<{ header: string; font: string }> {
+  if (!assetsCache) {
+    assetsCache = Promise.all([
+      readFile(getHeaderImagePath()),
+      readFile(getFontPath()),
+    ])
+      .then(([header, font]) => ({
+        header: `data:image/png;base64,${header.toString('base64')}`,
+        font: `data:font/ttf;base64,${font.toString('base64')}`,
+      }))
+      .catch((error: unknown) => {
+        assetsCache = null;
+        throw error;
+      });
+  }
+  return assetsCache;
+}
+
+// ---------------------------------------------------------------------------------------------
+// HTML.
+// ---------------------------------------------------------------------------------------------
+
+/** Pads a list of rows with empty ones up to the template's row count. */
+function padRows<T>(rows: T[], minimum: number): (T | null)[] {
+  const padded: (T | null)[] = [...rows];
+  while (padded.length < minimum) padded.push(null);
+  return padded;
+}
+
+function checkbox(checked: boolean, label: string): string {
+  return `<span class="quarter"><span class="box${checked ? ' checked' : ''}"></span>${label}</span>`;
+}
+
+function sectionTitle(title: string, instruction?: string): string {
+  return `<div class="section-title"><div class="title">${title}</div>${
+    instruction ? `<div class="instruction">${instruction}</div>` : ''
+  }</div>`;
+}
+
+function colgroup(widths: number[]): string {
+  return `<colgroup>${widths.map((w) => `<col style="width:${w}pt">`).join('')}</colgroup>`;
+}
+
+function basicInformation(report: Report): string {
   const basic = report.basic_information;
-  const preparedName =
-    fullName(basic.prepared_by) || fullName(basic.created_by);
-  const approvedName = fullName(basic.approved_by);
-  const fields: FormFields = {
-    s1_fiscal_year: String(basic.fiscal_year),
-    prepared_name: preparedName,
-    s1_name: basic.office_name,
-    s1_unit_profile: reflowParagraphs(basic.unit_office_profile ?? ''),
-    s1_quality_objective: reflowParagraphs(basic.quality_objective ?? ''),
+  const quarters = [1, 2, 3, 4]
+    .map((q) =>
+      checkbox(basic.quarter === q, ['1st', '2nd', '3rd', '4th'][q - 1]),
+    )
+    .join('');
 
-    // The form carries one tick box per quarter rather than a quarter field.
-    s1_quarter_1: basic.quarter === 1,
-    s1_quarter_2: basic.quarter === 2,
-    s1_quarter_3: basic.quarter === 3,
-    s1_quarter_4: basic.quarter === 4,
+  return `
+    <h1 class="report-title">QUARTERLY MONITORING AND EVALUATION</h1>
+    <table class="grid basic">
+      ${colgroup([112.5, 157, 83.6, 196.9])}
+      <tr><td colspan="4" class="section-cell">Section I. Basic Information</td></tr>
+      <tr class="quarter-row">
+        <th rowspan="2" class="label">Name of Office/<br>Unit/College:</th>
+        <td rowspan="2" class="value middle">${text(basic.office_name)}</td>
+        <th class="label">Quarter:</th>
+        <td class="quarters">${quarters}</td>
+      </tr>
+      <tr class="fiscal-row">
+        <th class="label">Fiscal Year:</th>
+        <td class="value middle">${text(basic.fiscal_year)}</td>
+      </tr>
+      <tr><th colspan="4" class="subhead">Unit/Office Profile</th></tr>
+    </table>
+    <div class="fill-box" data-fill-page>${text(
+      reflowParagraphs(basic.unit_office_profile ?? ''),
+    )}</div>`;
+}
 
-    // prepared_signature and approved_signature stay blank: they are for the hand signature,
-    // and the printed names already appear in prepared_name and approved_name.
-    prepared_designation_office: basic.office_name,
-    designation_date_1: formatDate(basic.updated_at ?? basic.created_at),
-  };
+function qualityObjectives(report: Report): string {
+  return `
+    <table class="grid">
+      <tr><th class="subhead">Quality Objectives</th></tr>
+    </table>
+    <div class="fill-box" data-fill-page>${text(
+      reflowParagraphs(report.basic_information.quality_objective ?? ''),
+    )}</div>`;
+}
 
-  // approved_by is the user assigned as approver when the report was created. Their name
-  // prints as soon as one is assigned.
-  // approved_designation_office and designation_date_2 stay blank for now.
-  if (approvedName) fields.approved_name = approvedName;
+function initiatives(report: Report): string {
+  const rows = padRows(report.initiatives, MIN_ROWS.initiatives)
+    .map((item, index) =>
+      item
+        ? `<tr>
+            <td class="no">${index + 1}</td>
+            <td>${text(item.title)}</td>
+            <td>${text(formatDate(item.date_conducted))}</td>
+            <td>${text(item.description)}</td>
+            <td class="link">${text(
+              // The means of verification is whichever evidence the initiative carries: the
+              // uploaded file if there is one, otherwise the link that stands in for it.
+              item.attachment?.original_filename ?? item.drive_link ?? '',
+            )}</td>
+          </tr>`
+        : '<tr class="pad"><td></td><td></td><td></td><td></td><td></td></tr>',
+    )
+    .join('');
 
-  const dropped: string[] = [];
-  const take = <T>(rows: T[], limit: number, section: string): T[] => {
-    if (rows.length > limit) {
-      dropped.push(`${section}: ${rows.length - limit} of ${rows.length}`);
-    }
-    return rows.slice(0, limit);
-  };
+  return `
+    ${sectionTitle(
+      'Section II. Initiatives and Achievements',
+      'Instruction: List the highlights of accomplishments of the office/unit/college during the reporting period.',
+    )}
+    <table class="grid rows">
+      ${colgroup([31, 99, 92, 189, 139])}
+      <thead><tr>
+        <th>No.</th><th>Title of the Activity</th><th>Date Conducted</th>
+        <th>Description</th><th>Link to Means of Verification (MOVs)</th>
+      </tr></thead>
+      <tbody>${rows}</tbody>
+    </table>`;
+}
 
-  take(report.initiatives, capacity.initiatives, 'initiatives').forEach(
-    (initiative, index) => {
-      const row = index + 1;
-      fields[`s2_row_${row}`] = String(row);
-      fields[`s2_title_${row}`] = initiative.title;
-      fields[`s2_conducted_${row}`] = formatDate(initiative.date_conducted);
-      fields[`s2_description_${row}`] = initiative.description;
-      // The means of verification is whichever evidence the initiative carries: the uploaded
-      // file if there is one, otherwise the link that stands in for it.
-      fields[`s2_mov_${row}`] =
-        initiative.attachment?.original_filename ?? initiative.drive_link ?? '';
-    },
-  );
+function bestPractices(report: Report): string {
+  const rows = padRows(report.best_practices, MIN_ROWS.best_practices)
+    .map((item, index) =>
+      item
+        ? `<tr><td class="no">${index + 1}</td><td>${text(item.description)}</td></tr>`
+        : '<tr class="pad"><td></td><td></td></tr>',
+    )
+    .join('');
 
-  take(
-    report.best_practices,
-    capacity.best_practices,
-    'best practices',
-  ).forEach((practice, index) => {
-    const row = index + 1;
-    fields[`s3_row_${row}`] = String(row);
-    fields[`s3_content_${row}`] = practice.description;
-  });
+  // The template has no column headings here: the rows start right under the section title.
+  return `
+    ${sectionTitle(
+      'Section III. Best Practices',
+      'Instruction: Identify notable practices or approaches that contributed to effective implementation or improved outcomes based on the highlights of accomplishments',
+    )}
+    <table class="grid rows">
+      ${colgroup([28, 522])}
+      <tbody>${rows}</tbody>
+    </table>`;
+}
 
+function challengesAndOpportunities(report: Report): string {
   // One table in the entity, two columns on the form, each numbered from 1 on its own.
   const challenges = report.challenge_opportunities.filter(
     (item) => item.item_type === ChallengeOpportunityType.CHALLENGE,
@@ -230,426 +345,401 @@ function toFormFields(
   const opportunities = report.challenge_opportunities.filter(
     (item) => item.item_type === ChallengeOpportunityType.OPPORTUNITY,
   );
+  const count = Math.max(
+    challenges.length,
+    opportunities.length,
+    MIN_ROWS.challenges_opportunities,
+  );
 
-  take(challenges, capacity.challenges, 'challenges').forEach((item, index) => {
-    const row = index + 1;
-    fields[`s4_challenge_row_${row}`] = String(row);
-    fields[`s4_challenge_${row}`] = item.description;
+  const cells = (
+    item: ReportChallengeOpportunity | undefined,
+    index: number,
+  ) =>
+    item
+      ? `<td class="no">${index + 1}</td><td>${text(item.description)}</td>`
+      : '<td></td><td></td>';
+
+  const rows = Array.from(
+    { length: count },
+    (_, index) =>
+      `<tr${
+        index >= Math.max(challenges.length, opportunities.length)
+          ? ' class="pad"'
+          : ''
+      }>${cells(challenges[index], index)}${cells(opportunities[index], index)}</tr>`,
+  ).join('');
+
+  return `
+    ${sectionTitle(
+      'Section IV. Challenges and Opportunities',
+      'Instruction: Indicate significant issues encountered and potential areas that may be leveraged for improvement.',
+    )}
+    <table class="grid rows">
+      ${colgroup([28, 241, 28, 253])}
+      <thead><tr>
+        <th>No.</th><th>Challenges</th><th>No.</th><th>Opportunities</th>
+      </tr></thead>
+      <tbody>${rows}</tbody>
+    </table>`;
+}
+
+function futureGoals(report: Report): string {
+  const rows = padRows(report.future_goals, MIN_ROWS.future_goals)
+    .map((item, index) =>
+      item
+        ? `<tr>
+            <td class="no">${index + 1}</td>
+            <td>${text(item.initiative)}</td>
+            <td>${text(formatDay(item.target_date_of_completion))}</td>
+            <td>${text((item.outcomes ?? []).join('; '))}</td>
+          </tr>`
+        : '<tr class="pad"><td></td><td></td><td></td><td></td></tr>',
+    )
+    .join('');
+
+  return `
+    ${sectionTitle(
+      'Section V. Future Goals and Initiatives',
+      'Instruction: Identify priority activities planned for the succeeding quarters.',
+    )}
+    <table class="grid rows">
+      ${colgroup([31, 173, 128, 218])}
+      <thead><tr>
+        <th>No.</th><th>Proposed Activity/Initiative</th>
+        <th>Target Date of Completion</th><th>Description/Intended Outcomes</th>
+      </tr></thead>
+      <tbody>${rows}</tbody>
+    </table>`;
+}
+
+function signatures(report: Report): string {
+  const basic = report.basic_information;
+  const preparedName =
+    fullName(basic.prepared_by) || fullName(basic.created_by);
+  // approved_by is the user assigned as approver when the report was created. Their name
+  // prints as soon as one is assigned; their designation and date stay blank for now.
+  const approvedName = fullName(basic.approved_by);
+
+  const nameCell = (name: string, designation: string) => `
+    <td class="name-cell">
+      <div class="signatory">${text(name)}</div>
+      <div class="designation">${text(designation)}</div>
+      <div class="caption">Position/Designation, Office</div>
+    </td>`;
+
+  // The signature row stays blank for the hand signature.
+  return `
+    <table class="grid signatures">
+      ${colgroup([143, 195, 212])}
+      <tr class="sig-head"><th></th><th>Prepared by:</th><th>Reviewed and approved by:</th></tr>
+      <tr class="sig-signature"><th>Signature</th><td></td><td></td></tr>
+      <tr class="sig-name"><th>Name</th>${nameCell(preparedName, basic.office_name)}${nameCell(approvedName, '')}</tr>
+      <tr class="sig-date">
+        <th>Date</th>
+        <td>${text(formatDate(basic.updated_at ?? basic.created_at))}</td>
+        <td></td>
+      </tr>
+    </table>`;
+}
+
+function styles(font: string): string {
+  return `
+    @font-face { font-family: 'Arimo'; src: url(${font}) format('truetype'); }
+    @page { size: ${PAGE_WIDTH}pt ${PAGE_HEIGHT}pt; margin: ${MARGIN_TOP}pt ${MARGIN_X}pt ${MARGIN_BOTTOM}pt; }
+    * { box-sizing: border-box; }
+    html, body { margin: 0; padding: 0; }
+    body {
+      width: ${CONTENT_WIDTH}pt;
+      /* Arial is what the template was set in; Liberation Sans and Arimo share its metrics. */
+      font-family: Arial, 'Liberation Sans', Arimo, Helvetica, sans-serif;
+      font-size: 9.5pt;
+      line-height: 1.2;
+      color: #000;
+      -webkit-print-color-adjust: exact;
+      print-color-adjust: exact;
+    }
+    .sheet { break-before: page; }
+    .sheet:first-child { break-before: auto; }
+
+    .report-title {
+      margin: 0 0 22pt;
+      padding-top: 4pt;
+      font-size: 10pt;
+      font-weight: bold;
+      text-align: center;
+    }
+
+    table.grid {
+      width: ${CONTENT_WIDTH}pt;
+      border-collapse: collapse;
+      table-layout: fixed;
+    }
+    table.grid th, table.grid td {
+      border: 0.75pt solid #000;
+      padding: 2.5pt 4pt;
+      vertical-align: top;
+      text-align: left;
+      white-space: pre-wrap;
+      overflow-wrap: anywhere;
+    }
+    table.grid th { font-weight: bold; }
+
+    .section-cell, .section-title {
+      background: #a6a6a6;
+      font-weight: bold;
+      font-size: 10pt;
+    }
+    .section-cell { height: 22pt; vertical-align: middle !important; }
+    .section-title {
+      border: 0.75pt solid #000;
+      padding: 4pt 6pt 5pt;
+      break-inside: avoid;
+      break-after: avoid;
+    }
+    .section-title .instruction {
+      font-weight: normal;
+      font-style: italic;
+      font-size: 7.5pt;
+      margin-top: 1pt;
+    }
+    /* Shares its top line with the section title above it. */
+    .section-title + table.grid { margin-top: -0.75pt; }
+
+    .subhead {
+      background: #d9d9d9;
+      font-size: 10pt;
+      padding: 1pt 6pt !important;
+      height: 16pt;
+    }
+    .basic .label { font-size: 10pt; vertical-align: middle; padding-left: 6pt; }
+    .basic .value { font-size: 10pt; }
+    .basic .middle { vertical-align: middle; }
+    .quarter-row td, .quarter-row th { height: 20.7pt; }
+    .fiscal-row td, .fiscal-row th { height: 27.3pt; }
+    .quarters { vertical-align: middle !important; white-space: nowrap !important; }
+    .quarter { display: inline-block; width: 25%; font-size: 10pt; }
+    .box {
+      display: inline-block;
+      position: relative;
+      width: 8pt;
+      height: 8pt;
+      margin: 0 5pt 0 1pt;
+      border: 1.25pt solid #000;
+      vertical-align: -0.5pt;
+    }
+    .box.checked::after {
+      content: '';
+      position: absolute;
+      left: 1.6pt;
+      top: -1.5pt;
+      width: 2.5pt;
+      height: 5.5pt;
+      border: solid #000;
+      border-width: 0 1.3pt 1.3pt 0;
+      transform: rotate(45deg);
+    }
+
+    /* The page-wide answer boxes stretch to the bottom of their page, like the template. */
+    .fill-box {
+      border: 0.75pt solid #000;
+      border-top: none;
+      padding: 5pt 6pt;
+      font-size: 10pt;
+      line-height: 1.3;
+      white-space: pre-wrap;
+      overflow-wrap: anywhere;
+      box-decoration-break: clone;
+      -webkit-box-decoration-break: clone;
+    }
+
+    table.rows thead th {
+      background: #d9d9d9;
+      text-align: center;
+      vertical-align: middle;
+      height: 34.5pt;
+      font-size: 9.5pt;
+    }
+    table.rows thead { display: table-header-group; }
+    table.rows tbody td { height: ${ROW_HEIGHT}pt; }
+    table.rows tr { break-inside: avoid; }
+    table.rows td.no { text-align: center; vertical-align: middle; }
+    table.rows td.link { font-size: 8.5pt; }
+
+    table.signatures th, table.signatures td { font-size: 10pt; }
+    .sig-head th { height: 17.5pt; padding: 1pt 6pt; }
+    .sig-signature th, .sig-signature td { height: 37pt; }
+    .sig-name th, .sig-name td { height: 41.5pt; }
+    .sig-date th, .sig-date td { height: 22pt; vertical-align: middle; }
+    table.signatures tr > th:first-child { padding-left: 6pt; }
+    /* The cell holds markup, not text, so its own whitespace must not print; the text inside does. */
+    .name-cell { text-align: center !important; padding: 2pt 4pt !important; white-space: normal !important; }
+    .name-cell > div { white-space: pre-wrap; }
+    .signatory { min-height: 12pt; }
+    .designation {
+      width: 120pt;
+      margin: 2pt auto 0;
+      min-height: 11pt;
+      border-bottom: 0.9pt solid #000;
+      font-size: 9pt;
+    }
+    .caption { font-style: italic; font-size: 7.5pt; margin-top: 1pt; }
+  `;
+}
+
+function buildHtml(report: Report, font: string): string {
+  return `<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Quarterly Monitoring and Evaluation</title>
+<style>${styles(font)}</style>
+</head>
+<body data-content-height="${CONTENT_HEIGHT}">
+  <section class="sheet">${basicInformation(report)}</section>
+  <section class="sheet">${qualityObjectives(report)}</section>
+  <section class="sheet">${initiatives(report)}</section>
+  <section class="sheet">${bestPractices(report)}</section>
+  <section class="sheet">${challengesAndOpportunities(report)}${futureGoals(report)}</section>
+  <section class="sheet">${signatures(report)}</section>
+</body>
+</html>`;
+}
+
+/**
+ * Puppeteer's header template: the official header in the top margin of every page. Placed
+ * absolutely because the header box has its own padding, which would push a flowed image
+ * down into the page content.
+ */
+function headerTemplate(header: string): string {
+  return `<div style="position:absolute;top:0;left:0;width:${PAGE_WIDTH}pt;height:${MARGIN_TOP}pt;margin:0;padding:0;-webkit-print-color-adjust:exact;print-color-adjust:exact;">
+    <img src="${header}" style="position:absolute;top:${HEADER_TOP}pt;left:${MARGIN_X}pt;width:${CONTENT_WIDTH}pt;height:${HEADER_HEIGHT}pt;">
+  </div>`;
+}
+
+/**
+ * Lays the page out the way the template is filled. Runs in the page, so it must not use
+ * anything from this module's scope.
+ *
+ *  1. The empty rows that pad each table to the template's row count only fill out the page
+ *     the real rows end on; any that would start a page of nothing but empty rows are removed.
+ *  2. Each page-wide answer box is stretched down to the bottom of its page.
+ *
+ * Chromium does not paginate until it prints, so page breaks are worked out here from the
+ * laid-out heights: a sheet starts on a new page, rows never split (break-inside: avoid), a
+ * section title moves to the next page with its heading row and first row, and a table's
+ * heading row repeats at the top of every page it continues on.
+ */
+function prepareForPrint(): void {
+  const px = 96 / 72;
+  // Two points of slack, so a rounding difference cannot push a row Chromium would fit.
+  const pageHeight = Number(document.body.dataset.contentHeight) * px - 2 * px;
+  const heightOf = (el: Element | null | undefined) =>
+    el ? el.getBoundingClientRect().height : 0;
+
+  /** The page index of every padding row in a sheet, in document order. */
+  const paginate = (sheet: Element) => {
+    const pages = new Map<Element, number>();
+    let page = 0;
+    let y = 0;
+    const children = Array.from(sheet.children);
+    children.forEach((child, index) => {
+      if (child.matches('table.rows')) {
+        const head = child.querySelector('thead');
+        const headHeight = heightOf(head);
+        const rows = Array.from(child.querySelectorAll('tbody > tr'));
+        const first = heightOf(rows[0]);
+        if (y > 0 && y + headHeight + first > pageHeight) {
+          page += 1;
+          y = 0;
+        }
+        y += headHeight;
+        for (const row of rows) {
+          const rowHeight = heightOf(row);
+          if (y + rowHeight > pageHeight && y > headHeight) {
+            page += 1;
+            y = headHeight;
+          }
+          y += rowHeight;
+          pages.set(row, page);
+        }
+        return;
+      }
+
+      let blockHeight = heightOf(child);
+      // A section title keeps with the heading row and first row of the table after it.
+      const next = children[index + 1];
+      if (child.matches('.section-title') && next?.matches('table.rows')) {
+        blockHeight +=
+          heightOf(next.querySelector('thead')) +
+          heightOf(next.querySelector('tbody > tr'));
+      }
+      if (y > 0 && y + blockHeight > pageHeight) {
+        page += 1;
+        y = 0;
+      }
+      y += heightOf(child);
+    });
+    return pages;
+  };
+
+  document.querySelectorAll('.sheet').forEach((sheet) => {
+    // Tables later in a sheet move up when padding above them is removed, so the sheet is
+    // paginated again after each table.
+    sheet.querySelectorAll('table.rows').forEach((table) => {
+      const pages = paginate(sheet);
+      const rows = Array.from(table.querySelectorAll('tbody > tr'));
+      const real = rows.filter((row) => !row.classList.contains('pad'));
+      const lastPage = real.length
+        ? (pages.get(real[real.length - 1]) ?? 0)
+        : (pages.get(rows[0]) ?? 0);
+      rows
+        .filter(
+          (row) =>
+            row.classList.contains('pad') && (pages.get(row) ?? 0) > lastPage,
+        )
+        .forEach((row) => row.remove());
+    });
   });
 
-  take(opportunities, capacity.opportunities, 'opportunities').forEach(
-    (item, index) => {
-      const row = index + 1;
-      fields[`s4_opportunities_row_${row}`] = String(row);
-      fields[`s4_opportunities_${row}`] = item.description;
-    },
-  );
-
-  take(report.future_goals, capacity.future_goals, 'future goals').forEach(
-    (goal, index) => {
-      const row = index + 1;
-      fields[`s5_row_${row}`] = String(row);
-      fields[`s5_initiative_${row}`] = goal.initiative;
-      fields[`s5_target_${row}`] = formatDay(goal.target_date_of_completion);
-      fields[`s5_outcome_${row}`] = (goal.outcomes ?? []).join('; ');
-    },
-  );
-
-  return { fields, dropped };
-}
-
-/**
- * How many rows the template offers for a section, counted from its own field names so a
- * revised template with more or fewer rows needs no change here.
- */
-function rowCapacity(byKey: Map<string, string>, prefix: string): number {
-  let rows = 0;
-  while (byKey.has(`${prefix}_${rows + 1}`)) rows += 1;
-  return rows;
-}
-
-// The template declares `/Helv 0 Tf` on nearly every field. The zero means auto-size, and
-// pdf-lib reads that as "grow the text until it fills the widget": a one-line answer in a
-// full-page box comes out as headline text, while a long answer in a table cell is shrunk to
-// 4pt. Rendering against a fixed size range is what keeps the filled form looking like the
-// printed one.
-const BASE_FONT_SIZE = 10;
-// Below this the text stops being readable in print, so an over-long answer is allowed to
-// overflow its box instead of shrinking further — that at least shows the author it did not fit.
-const MIN_FONT_SIZE = 6;
-// The inset pdf-lib itself applies between a widget's border and its text.
-const WIDGET_PADDING = 1;
-
-// Whitespace the layout needs and the font has no glyph for, so it must skip the glyph check
-// below rather than be replaced.
-const LAYOUT_WHITESPACE = new Set(
-  ['\n', '\r', '\t', ' '].map((c) => c.charCodeAt(0)),
-);
-
-// Invisible characters that survive a copy-paste out of Word or a browser and would otherwise
-// be measured as if they were real text. Written as code points because the characters
-// themselves are unreadable in source.
-const CHARACTER_FIXES = new Map<number, string>([
-  [0x200b, ''], // zero width space
-  [0x200c, ''], // zero width non-joiner
-  [0x200d, ''], // zero width joiner
-  [0xfeff, ''], // byte order mark
-  [0x00a0, ' '], // no-break space
-  [0x2007, ' '], // figure space
-  [0x202f, ' '], // narrow no-break space
-  [0x2028, '\n'], // line separator
-  [0x2029, '\n'], // paragraph separator
-]);
-
-// The embedded font is read once per process: it is half a megabyte, and every report renders
-// from the same file.
-let fontBytesCache: Promise<Buffer> | null = null;
-
-function loadFontBytes(): Promise<Buffer> {
-  if (!fontBytesCache) {
-    fontBytesCache = readFile(getFontPath());
-  }
-  return fontBytesCache;
-}
-
-/** A form field value as text, with anything the font cannot draw taken out. */
-function toFieldText(
-  value: unknown,
-  supportsCodePoint: (cp: number) => boolean,
-): string {
-  if (value === null || value === undefined) return '';
-  if (value instanceof Date) return value.toISOString().slice(0, 10);
-
-  const text = typeof value === 'string' ? value : String(value);
-
-  // Arimo covers Latin, the typographic punctuation and the peso sign, but not everything a
-  // user can paste — an emoji or a check mark would come out as a blank box. A visible '?' says
-  // plainly that a character was dropped.
-  return Array.from(text)
-    .map((character) => {
-      const codePoint = character.codePointAt(0) ?? 0;
-      const fix = CHARACTER_FIXES.get(codePoint);
-      if (fix !== undefined) return fix;
-      if (LAYOUT_WHITESPACE.has(codePoint)) return character;
-      return supportsCodePoint(codePoint) ? character : '?';
-    })
-    .join('');
-}
-
-// How finely a multiline field's size is stepped down while looking for a fit.
-const FONT_SIZE_STEP = 0.5;
-// Where a word too long for its cell is best broken: after the separators of a link or a
-// file name, so "drive.google.com/drive/folders/" splits at a slash rather than mid-word.
-const WORD_BREAK_AFTER = new Set(['/', '?', '&', '=', '-', '_', '.', ',']);
-
-/** The text area of each widget, inset the same way pdf-lib insets it when drawing. */
-function textBounds(field: PDFTextField) {
-  return field.acroField
-    .getWidgets()
-    .map((widget) => {
-      const rectangle = widget.getRectangle();
-      const inset = (widget.getBorderStyle()?.getWidth() ?? 0) + WIDGET_PADDING;
-      return {
-        x: inset,
-        y: inset,
-        width: rectangle.width - inset * 2,
-        height: rectangle.height - inset * 2,
-      };
-    })
-    .filter((bounds) => bounds.width > 0 && bounds.height > 0);
-}
-
-/**
- * Splits a word wider than the box into pieces that each fit, breaking after a link or
- * file-name separator when one falls in the second half of the piece.
- */
-function breakWord(
-  word: string,
-  font: PDFFont,
-  size: number,
-  maxWidth: number,
-): string[] {
-  const pieces: string[] = [];
-  let rest = Array.from(word);
-  // pdf-lib keeps a line only if it is strictly narrower than the box, so the same test is
-  // used here: a piece that passes is never broken again when the field is drawn.
-  const fits = (chars: string[]) =>
-    font.widthOfTextAtSize(chars.join(''), size) < maxWidth;
-
-  while (!fits(rest)) {
-    let end = 1;
-    while (end < rest.length && fits(rest.slice(0, end + 1))) end += 1;
-
-    for (let at = end; at > end / 2; at -= 1) {
-      if (WORD_BREAK_AFTER.has(rest[at - 1])) {
-        end = at;
-        break;
-      }
-    }
-    pieces.push(rest.slice(0, end).join(''));
-    rest = rest.slice(end);
-  }
-  pieces.push(rest.join(''));
-  return pieces;
-}
-
-/**
- * pdf-lib wraps only at whitespace, so a link or file name longer than the cell stays on one
- * line and is clipped at the cell's edge. Each such word is cut into pieces on their own lines;
- * every other word is left for pdf-lib to wrap as usual.
- */
-function breakLongWords(
-  text: string,
-  font: PDFFont,
-  size: number,
-  maxWidth: number,
-): string {
-  return text
-    .split('\n')
-    .map((line) =>
-      line
-        .split(/(\s+)/)
-        .map((token) =>
-          token.trim() && font.widthOfTextAtSize(token, size) >= maxWidth
-            ? breakWord(token, font, size, maxWidth).join('\n')
-            : token,
-        )
-        .join(''),
-    )
-    .join('\n');
-}
-
-/**
- * The largest size at or below BASE_FONT_SIZE at which a multiline field's text, wrapped,
- * fits its box, together with the text as it has to be set for that wrap.
- */
-function fitMultiline(
-  field: PDFTextField,
-  font: PDFFont,
-): { size: number; text: string } {
-  const original = field.getText() ?? '';
-  const boxes = textBounds(field);
-  if (boxes.length === 0) return { size: BASE_FONT_SIZE, text: original };
-
-  // A field with a maximum length cannot take the extra line breaks.
-  const canBreakWords = field.getMaxLength() === undefined;
-  const narrowest = Math.min(...boxes.map((bounds) => bounds.width));
-
-  const wrapAt = (size: number) =>
-    canBreakWords ? breakLongWords(original, font, size, narrowest) : original;
-
-  for (
-    let size = BASE_FONT_SIZE;
-    size >= MIN_FONT_SIZE;
-    size -= FONT_SIZE_STEP
-  ) {
-    const text = wrapAt(size);
-    const lineHeight = font.heightAtSize(size) * 1.2; // pdf-lib's own line spacing
-    const fitsEveryBox = boxes.every(
-      (bounds) =>
-        layoutMultilineText(text, {
-          alignment: field.getAlignment(),
-          fontSize: size,
-          font,
-          bounds,
-        }).lines.length *
-          lineHeight <=
-        bounds.height,
-    );
-    if (fitsEveryBox) return { size, text };
-  }
-
-  return { size: MIN_FONT_SIZE, text: wrapAt(MIN_FONT_SIZE) };
-}
-
-/**
- * The largest size at or below BASE_FONT_SIZE at which a single-line field's text fits.
- *
- * pdf-lib's own auto-sizing is asked for the best fit (by passing 0) and then used only to
- * shrink, never to grow, so every field reads at the same size unless its box forces otherwise.
- */
-function fitSingleLine(field: PDFTextField, font: PDFFont): number {
-  const text = field.getText() ?? '';
-  let fitted = BASE_FONT_SIZE;
-  for (const bounds of textBounds(field)) {
-    const layout = layoutSinglelineText(text, {
-      alignment: field.getAlignment(),
-      fontSize: 0,
-      font,
-      bounds,
-    });
-    fitted = Math.min(fitted, layout.fontSize);
-  }
-  return Math.max(fitted, MIN_FONT_SIZE);
-}
-
-// The font-size token inside a default-appearance string, e.g. `/Helv 12 Tf` — captured so it
-// can be rewritten without disturbing the colour operators around it.
-const DEFAULT_APPEARANCE_SIZE = /(\/[^\s/]+)\s+(\d*\.?\d+)\s+Tf/;
-
-/**
- * Writes the size into any default appearance the widgets carry themselves.
- *
- * A widget's own /DA wins over the field's in pdf-lib, so for the few fields in this template
- * that have one, setFontSize is read straight past and the widget keeps auto-sizing — which is
- * how s2_conducted_3 and s4_opportunities_2 still came out at 14pt and 13pt. Only the size
- * token is replaced, so a widget-specific colour survives.
- */
-function setWidgetFontSize(field: PDFTextField, size: number): void {
-  for (const widget of field.acroField.getWidgets()) {
-    const appearance = widget.dict.get(PDFName.of('DA'));
-    if (!(appearance instanceof PDFString)) continue;
-
-    const updated = appearance
-      .asString()
-      .replace(DEFAULT_APPEARANCE_SIZE, `$1 ${size} Tf`);
-    widget.dict.set(PDFName.of('DA'), PDFString.of(updated));
-  }
-}
-
-/**
- * Sets a readable size on every filled text field and redraws the widgets with the embedded
- * font. Must run after the fields are filled, because the size each one gets depends on how
- * much text it ended up holding.
- */
-function applyFieldSizes(form: PDFForm, font: PDFFont): void {
-  for (const field of form.getFields()) {
-    // Combed fields are the one case where auto-sizing is right: the size has to follow the
-    // cell grid drawn on the template, not our own scale.
-    if (!(field instanceof PDFTextField) || field.isCombed()) continue;
-    if (!field.getText()?.trim()) continue;
-
-    // The signature fields in the template carry no default appearance at all, and setFontSize
-    // refuses to edit one that is missing, so write a baseline before adjusting it.
-    if (field.acroField.getDefaultAppearance() === undefined) {
-      field.acroField.setDefaultAppearance(
-        `/${font.name} ${BASE_FONT_SIZE} Tf 0 g`,
-      );
-    }
-    let size: number;
-    if (field.isMultiline()) {
-      const fitted = fitMultiline(field, font);
-      size = fitted.size;
-      if (fitted.text !== field.getText()) field.setText(fitted.text);
-    } else {
-      size = fitSingleLine(field, font);
-    }
-    field.setFontSize(size);
-    setWidgetFontSize(field, size);
-  }
-
-  // Draws every widget with the embedded font rather than leaving pdf-lib to fall back to its
-  // built-in Helvetica at save time, which would also undo the sizes set above.
-  form.updateFieldAppearances(font);
-}
-
-/**
- * Everything a filler needs to put text into this template and have it come out readable.
- *
- * Shared rather than private to renderPdfReport because the template is filled from more than
- * one place (see MeReportService): a filler that skips this gets pdf-lib's auto-sizing, which
- * grows a short answer in a full-page box to 90pt and more.
- */
-export interface ReportTypography {
-  /** The embedded font every field is drawn with. */
-  font: PDFFont;
-  /** A value as text this font can actually draw. */
-  text(value: unknown): string;
-  /** Size and redraw every filled field. Call once, after the form is filled. */
-  apply(form: PDFForm): void;
-}
-
-export async function createReportTypography(
-  pdfDoc: PDFDocument,
-): Promise<ReportTypography> {
-  const fontBytes = await loadFontBytes();
-  pdfDoc.registerFontkit(fontkit);
-  // Subset so only the glyphs this report actually uses are written into the file; the whole
-  // face would add half a megabyte to every download.
-  const font = await pdfDoc.embedFont(fontBytes, { subset: true });
-  const probe = fontkit.create(fontBytes);
-  const supportsCodePoint = (codePoint: number) =>
-    probe.hasGlyphForCodePoint(codePoint);
-
-  return {
-    font,
-    text: (value: unknown) => toFieldText(value, supportsCodePoint),
-    apply: (form: PDFForm) => applyFieldSizes(form, font),
-  };
+  document.querySelectorAll<HTMLElement>('[data-fill-page]').forEach((box) => {
+    const sheet = box.closest('.sheet');
+    if (!sheet) return;
+    const top =
+      box.getBoundingClientRect().top - sheet.getBoundingClientRect().top;
+    const fill = pageHeight - top;
+    if (fill > 0) box.style.minHeight = `${fill}px`;
+  });
 }
 
 export async function renderPdfReport(
   report: Report,
-  is_flatten: boolean = false,
-) {
-  const path = getTemplatePath();
-  const bytes = await readFile(path);
+  // Kept for the existing ?flatten= query: the AcroForm template had editable fields, the
+  // printed page has none, so there is nothing left to flatten.
+  _flatten: boolean = true,
+): Promise<StreamableFile> {
+  const { header, font } = await loadAssets();
 
-  const pdfDoc = await PDFDocument.load(bytes);
-  const form = pdfDoc.getForm();
-  const typography = await createReportTypography(pdfDoc);
-
-  const byKey = new Map<string, string>();
-  for (const field of form.getFields()) {
-    byKey.set(field.getName().trim(), field.getName());
-  }
-
-  const { fields, dropped } = toFormFields(report, {
-    initiatives: rowCapacity(byKey, 's2_row'),
-    best_practices: rowCapacity(byKey, 's3_row'),
-    challenges: rowCapacity(byKey, 's4_challenge_row'),
-    opportunities: rowCapacity(byKey, 's4_opportunities_row'),
-    future_goals: rowCapacity(byKey, 's5_row'),
+  const bytes = await htmlToPdf(buildHtml(report, font), {
+    beforePrint: prepareForPrint,
+    pdf: {
+      width: `${PAGE_WIDTH}pt`,
+      height: `${PAGE_HEIGHT}pt`,
+      margin: {
+        top: `${MARGIN_TOP}pt`,
+        right: `${MARGIN_X}pt`,
+        bottom: `${MARGIN_BOTTOM}pt`,
+        left: `${MARGIN_X}pt`,
+      },
+      printBackground: true,
+      displayHeaderFooter: true,
+      headerTemplate: headerTemplate(header),
+      footerTemplate: '<span></span>',
+    },
   });
 
-  if (dropped.length > 0) {
-    console.warn(
-      `Rows that did not fit the template — ${dropped.join(', ')}. ` +
-        'The form has a fixed number of rows per section.',
-    );
-  }
-
-  const skipped: string[] = [];
-  for (const [key, value] of Object.entries(fields)) {
-    const fieldName = byKey.get(key);
-    if (!fieldName) {
-      skipped.push(key);
-      continue;
-    }
-    const field = form.getField(fieldName);
-    if (field instanceof PDFTextField) {
-      field.setText(typography.text(value));
-    } else if (field instanceof PDFCheckBox) {
-      if (value) {
-        field.check();
-      } else {
-        field.uncheck();
-      }
-    } else if (
-      field instanceof PDFDropdown ||
-      field instanceof PDFOptionList ||
-      field instanceof PDFRadioGroup
-    ) {
-      field.select(String(value));
-    } else {
-      skipped.push(key);
-    }
-  }
-
-  if (skipped.length > 0) {
-    console.warn(`Skipped fields: ${skipped.join(', ')}`);
-  }
-
-  typography.apply(form);
-
-  if (is_flatten) {
-    form.flatten({ updateFieldAppearances: false });
-  }
-
-  const save_bytes = await pdfDoc.save({ updateFieldAppearances: false });
   const basic = report.basic_information;
   const filename = `upr-report-${basic.fiscal_year}-Q${basic.quarter}.pdf`;
-  return new StreamableFile(Buffer.from(save_bytes), {
+  return new StreamableFile(Buffer.from(bytes), {
     type: 'application/pdf',
     disposition: `attachment; filename="${filename}"`,
   });

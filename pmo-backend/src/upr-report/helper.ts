@@ -7,6 +7,9 @@ const TEMPLATE_FILE = 'me_quarterly_report_fillable.pdf';
 // punctuation that arrives with text pasted from Word. Licence in the same folder (OFL.txt).
 const FONT_FILE = 'Arimo-Regular.ttf';
 const TEMPLATE_FILE_2 = 'upr-quarterly-report-format-2.pdf';
+// The official PMO document header, copied from shared/CSU Assets/Document Headers. The backend's
+// Docker build context is pmo-backend/, so the shared folder cannot be read at runtime.
+const HEADER_FILE = 'CSU_PMO_Official_Header.png';
 
 function resolveAsset(folder: string, file: string): string {
   const candidates = [
@@ -32,4 +35,8 @@ export function getTemplatePath2(): string {
 
 export function getFontPath(): string {
   return resolveAsset('fonts', FONT_FILE);
+}
+
+export function getHeaderImagePath(): string {
+  return resolveAsset('assets', HEADER_FILE);
 }
