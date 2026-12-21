@@ -28,6 +28,8 @@ import { RdieProjectService } from './services/rdie-project.service';
 import { RdieProjectController } from './controller/rdie-project.controller';
 import { PhysicalProjectService } from './services/physical-project.service';
 import { PhysicalProjectController } from './controller/physical-project.controller';
+import { FinancialSummaryService } from './services/financial-summary.service';
+import { FinancialSummaryController } from './controller/financial-summary.controller';
 
 @Module({
   imports: [
@@ -54,6 +56,7 @@ import { PhysicalProjectController } from './controller/physical-project.control
     FutureGoalService,
     RdieProjectService,
     PhysicalProjectService,
+    FinancialSummaryService,
   ],
   controllers: [
     MeReportController,
@@ -63,6 +66,7 @@ import { PhysicalProjectController } from './controller/physical-project.control
     FutureGoalController,
     RdieProjectController,
     PhysicalProjectController,
+    FinancialSummaryController,
   ],
 })
 export class MeReportModule {}
