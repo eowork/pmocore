@@ -90,6 +90,35 @@ export class MeReportController {
     return this.service.generateReport(id, user, flatten !== 'false');
   }
 
+  // A stored report printed as the format 2 PDF: Annexes A to D, landscape.
+  @Get(':id/annex-pdf')
+  @Roles('Admin', 'Staff')
+  @ApiOperation({
+    summary:
+      'Generate the format 2 PDF (Annexes A to D) for a stored UPR report',
+  })
+  @ApiParam({ name: 'id', description: 'UPR report id' })
+  @ApiProduces('application/pdf')
+  @ApiOkResponse({
+    description:
+      'The UPR quarterly report annexes: R&D/extension, infrastructure, repair and financial status',
+    content: {
+      'application/pdf': { schema: { type: 'string', format: 'binary' } },
+    },
+  })
+  @ApiForbiddenResponse({
+    description:
+      'Not the creator or preparer, not the approver of a SUBMITTED, UNDER_REVIEW or APPROVED report, and not an admin viewing an APPROVED report',
+  })
+  @ApiNotFoundResponse({ description: 'Report not found' })
+  @Header('Content-Type', 'application/pdf')
+  generateAnnex(
+    @Param('id', ParseUUIDPipe) id: string,
+    @CurrentUser() user: JwtPayload,
+  ): Promise<StreamableFile> {
+    return this.service.generateAnnexReport(id, user);
+  }
+
   @Get()
   @Roles('Admin', 'Staff')
   @ApiOperation({
