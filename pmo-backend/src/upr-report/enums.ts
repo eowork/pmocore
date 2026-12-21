@@ -56,3 +56,9 @@ export enum UprFundUtilizationSection {
   /** D.6 Externally Funded Projects. */
   EFP = 'EFP',
 }
+
+/** D.5 row groups: Current Appropriations and Continuing Appropriations. */
+export enum UprAppropriationType {
+  CURRENT = 'CURRENT',
+  CONTINUING = 'CONTINUING',
+}

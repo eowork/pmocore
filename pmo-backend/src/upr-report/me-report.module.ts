@@ -13,6 +13,7 @@ import {
   UprPhysicalProject,
   UprFinancialSummary,
   UprFundUtilization,
+  UprCatchUpPlan,
   UprReportStatusHistory,
 } from '../database/entities';
 import { InitiativeService } from './services/initiative.service';
@@ -38,6 +39,7 @@ import { FutureGoalController } from './controller/future-goal.controller';
       UprPhysicalProject,
       UprFinancialSummary,
       UprFundUtilization,
+      UprCatchUpPlan,
     ]),
   ],
   providers: [
