@@ -28,3 +28,17 @@ export enum UprPhysicalAnnex {
   INFRASTRUCTURE = 'INFRASTRUCTURE',
   REPAIR = 'REPAIR',
 }
+
+/** Annex D fund groups: Regular Agency Funds, Internally Generated Funds, Business Related Funds. */
+export enum UprFund {
+  RAF = 'RAF',
+  IGF = 'IGF',
+  BRF = 'BRF',
+}
+
+/** Annex D expense classes: Personnel Services, Maintenance and Other Operating Expenses, Capital Outlay. */
+export enum UprExpenseClass {
+  PS = 'PS',
+  MOOE = 'MOOE',
+  CO = 'CO',
+}
