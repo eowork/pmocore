@@ -343,6 +343,14 @@
             "BRF",
             "EFP"
           ]
+        },
+        "upr_appropriation_type_enum": {
+          "name": "upr_appropriation_type_enum",
+          "schema": "public",
+          "items": [
+            "CURRENT",
+            "CONTINUING"
+          ]
         }
       },
       "comment": null
@@ -655,6 +663,14 @@
             "BRF",
             "EFP"
           ]
+        },
+        "upr_appropriation_type_enum": {
+          "name": "upr_appropriation_type_enum",
+          "schema": "public",
+          "items": [
+            "CURRENT",
+            "CONTINUING"
+          ]
         }
       },
       "comment": null
@@ -897,6 +913,14 @@
             "IGF_PROGRAM",
             "BRF",
             "EFP"
+          ]
+        },
+        "upr_appropriation_type_enum": {
+          "name": "upr_appropriation_type_enum",
+          "schema": "public",
+          "items": [
+            "CURRENT",
+            "CONTINUING"
           ]
         }
       },
@@ -1259,6 +1283,14 @@
             "BRF",
             "EFP"
           ]
+        },
+        "upr_appropriation_type_enum": {
+          "name": "upr_appropriation_type_enum",
+          "schema": "public",
+          "items": [
+            "CURRENT",
+            "CONTINUING"
+          ]
         }
       },
       "comment": null
@@ -1582,6 +1614,14 @@
             "BRF",
             "EFP"
           ]
+        },
+        "upr_appropriation_type_enum": {
+          "name": "upr_appropriation_type_enum",
+          "schema": "public",
+          "items": [
+            "CURRENT",
+            "CONTINUING"
+          ]
         }
       },
       "comment": null
@@ -1840,6 +1880,14 @@
             "IGF_PROGRAM",
             "BRF",
             "EFP"
+          ]
+        },
+        "upr_appropriation_type_enum": {
+          "name": "upr_appropriation_type_enum",
+          "schema": "public",
+          "items": [
+            "CURRENT",
+            "CONTINUING"
           ]
         }
       },
@@ -2126,6 +2174,14 @@
             "BRF",
             "EFP"
           ]
+        },
+        "upr_appropriation_type_enum": {
+          "name": "upr_appropriation_type_enum",
+          "schema": "public",
+          "items": [
+            "CURRENT",
+            "CONTINUING"
+          ]
         }
       },
       "comment": null
@@ -2368,6 +2424,14 @@
             "IGF_PROGRAM",
             "BRF",
             "EFP"
+          ]
+        },
+        "upr_appropriation_type_enum": {
+          "name": "upr_appropriation_type_enum",
+          "schema": "public",
+          "items": [
+            "CURRENT",
+            "CONTINUING"
           ]
         }
       },
@@ -2739,6 +2803,14 @@
             "IGF_PROGRAM",
             "BRF",
             "EFP"
+          ]
+        },
+        "upr_appropriation_type_enum": {
+          "name": "upr_appropriation_type_enum",
+          "schema": "public",
+          "items": [
+            "CURRENT",
+            "CONTINUING"
           ]
         }
       },
@@ -3142,6 +3214,14 @@
             "IGF_PROGRAM",
             "BRF",
             "EFP"
+          ]
+        },
+        "upr_appropriation_type_enum": {
+          "name": "upr_appropriation_type_enum",
+          "schema": "public",
+          "items": [
+            "CURRENT",
+            "CONTINUING"
           ]
         }
       },
@@ -3657,6 +3737,14 @@
             "IGF_PROGRAM",
             "BRF",
             "EFP"
+          ]
+        },
+        "upr_appropriation_type_enum": {
+          "name": "upr_appropriation_type_enum",
+          "schema": "public",
+          "items": [
+            "CURRENT",
+            "CONTINUING"
           ]
         }
       },
@@ -5286,6 +5374,14 @@
             "BRF",
             "EFP"
           ]
+        },
+        "upr_appropriation_type_enum": {
+          "name": "upr_appropriation_type_enum",
+          "schema": "public",
+          "items": [
+            "CURRENT",
+            "CONTINUING"
+          ]
         }
       },
       "comment": null
@@ -5673,6 +5769,14 @@
             "BRF",
             "EFP"
           ]
+        },
+        "upr_appropriation_type_enum": {
+          "name": "upr_appropriation_type_enum",
+          "schema": "public",
+          "items": [
+            "CURRENT",
+            "CONTINUING"
+          ]
         }
       },
       "comment": null
@@ -5947,6 +6051,14 @@
             "IGF_PROGRAM",
             "BRF",
             "EFP"
+          ]
+        },
+        "upr_appropriation_type_enum": {
+          "name": "upr_appropriation_type_enum",
+          "schema": "public",
+          "items": [
+            "CURRENT",
+            "CONTINUING"
           ]
         }
       },
@@ -6623,6 +6735,14 @@
             "BRF",
             "EFP"
           ]
+        },
+        "upr_appropriation_type_enum": {
+          "name": "upr_appropriation_type_enum",
+          "schema": "public",
+          "items": [
+            "CURRENT",
+            "CONTINUING"
+          ]
         }
       },
       "comment": null
@@ -6907,6 +7027,14 @@
             "IGF_PROGRAM",
             "BRF",
             "EFP"
+          ]
+        },
+        "upr_appropriation_type_enum": {
+          "name": "upr_appropriation_type_enum",
+          "schema": "public",
+          "items": [
+            "CURRENT",
+            "CONTINUING"
           ]
         }
       },
@@ -7266,6 +7394,14 @@
             "IGF_PROGRAM",
             "BRF",
             "EFP"
+          ]
+        },
+        "upr_appropriation_type_enum": {
+          "name": "upr_appropriation_type_enum",
+          "schema": "public",
+          "items": [
+            "CURRENT",
+            "CONTINUING"
           ]
         }
       },
@@ -7653,6 +7789,14 @@
             "IGF_PROGRAM",
             "BRF",
             "EFP"
+          ]
+        },
+        "upr_appropriation_type_enum": {
+          "name": "upr_appropriation_type_enum",
+          "schema": "public",
+          "items": [
+            "CURRENT",
+            "CONTINUING"
           ]
         }
       },
@@ -8075,6 +8219,14 @@
             "BRF",
             "EFP"
           ]
+        },
+        "upr_appropriation_type_enum": {
+          "name": "upr_appropriation_type_enum",
+          "schema": "public",
+          "items": [
+            "CURRENT",
+            "CONTINUING"
+          ]
         }
       },
       "comment": null
@@ -8377,6 +8529,14 @@
             "BRF",
             "EFP"
           ]
+        },
+        "upr_appropriation_type_enum": {
+          "name": "upr_appropriation_type_enum",
+          "schema": "public",
+          "items": [
+            "CURRENT",
+            "CONTINUING"
+          ]
         }
       },
       "comment": null
@@ -8677,6 +8837,14 @@
             "IGF_PROGRAM",
             "BRF",
             "EFP"
+          ]
+        },
+        "upr_appropriation_type_enum": {
+          "name": "upr_appropriation_type_enum",
+          "schema": "public",
+          "items": [
+            "CURRENT",
+            "CONTINUING"
           ]
         }
       },
@@ -9023,6 +9191,14 @@
             "BRF",
             "EFP"
           ]
+        },
+        "upr_appropriation_type_enum": {
+          "name": "upr_appropriation_type_enum",
+          "schema": "public",
+          "items": [
+            "CURRENT",
+            "CONTINUING"
+          ]
         }
       },
       "comment": null
@@ -9243,6 +9419,14 @@
             "IGF_PROGRAM",
             "BRF",
             "EFP"
+          ]
+        },
+        "upr_appropriation_type_enum": {
+          "name": "upr_appropriation_type_enum",
+          "schema": "public",
+          "items": [
+            "CURRENT",
+            "CONTINUING"
           ]
         }
       },
@@ -9570,6 +9754,14 @@
             "BRF",
             "EFP"
           ]
+        },
+        "upr_appropriation_type_enum": {
+          "name": "upr_appropriation_type_enum",
+          "schema": "public",
+          "items": [
+            "CURRENT",
+            "CONTINUING"
+          ]
         }
       },
       "comment": null
@@ -9867,6 +10059,14 @@
             "BRF",
             "EFP"
           ]
+        },
+        "upr_appropriation_type_enum": {
+          "name": "upr_appropriation_type_enum",
+          "schema": "public",
+          "items": [
+            "CURRENT",
+            "CONTINUING"
+          ]
         }
       },
       "comment": null
@@ -10118,6 +10318,14 @@
             "IGF_PROGRAM",
             "BRF",
             "EFP"
+          ]
+        },
+        "upr_appropriation_type_enum": {
+          "name": "upr_appropriation_type_enum",
+          "schema": "public",
+          "items": [
+            "CURRENT",
+            "CONTINUING"
           ]
         }
       },
@@ -10499,6 +10707,14 @@
             "IGF_PROGRAM",
             "BRF",
             "EFP"
+          ]
+        },
+        "upr_appropriation_type_enum": {
+          "name": "upr_appropriation_type_enum",
+          "schema": "public",
+          "items": [
+            "CURRENT",
+            "CONTINUING"
           ]
         }
       },
@@ -11015,6 +11231,14 @@
             "BRF",
             "EFP"
           ]
+        },
+        "upr_appropriation_type_enum": {
+          "name": "upr_appropriation_type_enum",
+          "schema": "public",
+          "items": [
+            "CURRENT",
+            "CONTINUING"
+          ]
         }
       },
       "comment": null
@@ -11338,6 +11562,14 @@
             "BRF",
             "EFP"
           ]
+        },
+        "upr_appropriation_type_enum": {
+          "name": "upr_appropriation_type_enum",
+          "schema": "public",
+          "items": [
+            "CURRENT",
+            "CONTINUING"
+          ]
         }
       },
       "comment": null
@@ -11532,6 +11764,14 @@
             "IGF_PROGRAM",
             "BRF",
             "EFP"
+          ]
+        },
+        "upr_appropriation_type_enum": {
+          "name": "upr_appropriation_type_enum",
+          "schema": "public",
+          "items": [
+            "CURRENT",
+            "CONTINUING"
           ]
         }
       },
@@ -11823,6 +12063,14 @@
             "IGF_PROGRAM",
             "BRF",
             "EFP"
+          ]
+        },
+        "upr_appropriation_type_enum": {
+          "name": "upr_appropriation_type_enum",
+          "schema": "public",
+          "items": [
+            "CURRENT",
+            "CONTINUING"
           ]
         }
       },
@@ -12259,6 +12507,14 @@
             "BRF",
             "EFP"
           ]
+        },
+        "upr_appropriation_type_enum": {
+          "name": "upr_appropriation_type_enum",
+          "schema": "public",
+          "items": [
+            "CURRENT",
+            "CONTINUING"
+          ]
         }
       },
       "comment": null
@@ -12613,6 +12869,14 @@
             "IGF_PROGRAM",
             "BRF",
             "EFP"
+          ]
+        },
+        "upr_appropriation_type_enum": {
+          "name": "upr_appropriation_type_enum",
+          "schema": "public",
+          "items": [
+            "CURRENT",
+            "CONTINUING"
           ]
         }
       },
@@ -13033,6 +13297,14 @@
             "BRF",
             "EFP"
           ]
+        },
+        "upr_appropriation_type_enum": {
+          "name": "upr_appropriation_type_enum",
+          "schema": "public",
+          "items": [
+            "CURRENT",
+            "CONTINUING"
+          ]
         }
       },
       "comment": null
@@ -13372,6 +13644,14 @@
             "BRF",
             "EFP"
           ]
+        },
+        "upr_appropriation_type_enum": {
+          "name": "upr_appropriation_type_enum",
+          "schema": "public",
+          "items": [
+            "CURRENT",
+            "CONTINUING"
+          ]
         }
       },
       "comment": null
@@ -13710,6 +13990,14 @@
             "IGF_PROGRAM",
             "BRF",
             "EFP"
+          ]
+        },
+        "upr_appropriation_type_enum": {
+          "name": "upr_appropriation_type_enum",
+          "schema": "public",
+          "items": [
+            "CURRENT",
+            "CONTINUING"
           ]
         }
       },
@@ -14066,6 +14354,14 @@
             "BRF",
             "EFP"
           ]
+        },
+        "upr_appropriation_type_enum": {
+          "name": "upr_appropriation_type_enum",
+          "schema": "public",
+          "items": [
+            "CURRENT",
+            "CONTINUING"
+          ]
         }
       },
       "comment": null
@@ -14404,6 +14700,14 @@
             "IGF_PROGRAM",
             "BRF",
             "EFP"
+          ]
+        },
+        "upr_appropriation_type_enum": {
+          "name": "upr_appropriation_type_enum",
+          "schema": "public",
+          "items": [
+            "CURRENT",
+            "CONTINUING"
           ]
         }
       },
@@ -15048,6 +15352,14 @@
             "BRF",
             "EFP"
           ]
+        },
+        "upr_appropriation_type_enum": {
+          "name": "upr_appropriation_type_enum",
+          "schema": "public",
+          "items": [
+            "CURRENT",
+            "CONTINUING"
+          ]
         }
       },
       "comment": null
@@ -15316,6 +15628,14 @@
             "IGF_PROGRAM",
             "BRF",
             "EFP"
+          ]
+        },
+        "upr_appropriation_type_enum": {
+          "name": "upr_appropriation_type_enum",
+          "schema": "public",
+          "items": [
+            "CURRENT",
+            "CONTINUING"
           ]
         }
       },
@@ -15869,6 +16189,14 @@
             "IGF_PROGRAM",
             "BRF",
             "EFP"
+          ]
+        },
+        "upr_appropriation_type_enum": {
+          "name": "upr_appropriation_type_enum",
+          "schema": "public",
+          "items": [
+            "CURRENT",
+            "CONTINUING"
           ]
         }
       },
@@ -16462,6 +16790,14 @@
             "IGF_PROGRAM",
             "BRF",
             "EFP"
+          ]
+        },
+        "upr_appropriation_type_enum": {
+          "name": "upr_appropriation_type_enum",
+          "schema": "public",
+          "items": [
+            "CURRENT",
+            "CONTINUING"
           ]
         }
       },
@@ -17787,6 +18123,14 @@
             "BRF",
             "EFP"
           ]
+        },
+        "upr_appropriation_type_enum": {
+          "name": "upr_appropriation_type_enum",
+          "schema": "public",
+          "items": [
+            "CURRENT",
+            "CONTINUING"
+          ]
         }
       },
       "comment": null
@@ -18120,6 +18464,14 @@
             "BRF",
             "EFP"
           ]
+        },
+        "upr_appropriation_type_enum": {
+          "name": "upr_appropriation_type_enum",
+          "schema": "public",
+          "items": [
+            "CURRENT",
+            "CONTINUING"
+          ]
         }
       },
       "comment": null
@@ -18429,6 +18781,14 @@
             "BRF",
             "EFP"
           ]
+        },
+        "upr_appropriation_type_enum": {
+          "name": "upr_appropriation_type_enum",
+          "schema": "public",
+          "items": [
+            "CURRENT",
+            "CONTINUING"
+          ]
         }
       },
       "comment": null
@@ -18655,6 +19015,14 @@
             "IGF_PROGRAM",
             "BRF",
             "EFP"
+          ]
+        },
+        "upr_appropriation_type_enum": {
+          "name": "upr_appropriation_type_enum",
+          "schema": "public",
+          "items": [
+            "CURRENT",
+            "CONTINUING"
           ]
         }
       },
@@ -19045,6 +19413,14 @@
             "BRF",
             "EFP"
           ]
+        },
+        "upr_appropriation_type_enum": {
+          "name": "upr_appropriation_type_enum",
+          "schema": "public",
+          "items": [
+            "CURRENT",
+            "CONTINUING"
+          ]
         }
       },
       "comment": null
@@ -19352,6 +19728,14 @@
             "BRF",
             "EFP"
           ]
+        },
+        "upr_appropriation_type_enum": {
+          "name": "upr_appropriation_type_enum",
+          "schema": "public",
+          "items": [
+            "CURRENT",
+            "CONTINUING"
+          ]
         }
       },
       "comment": null
@@ -19610,6 +19994,14 @@
             "IGF_PROGRAM",
             "BRF",
             "EFP"
+          ]
+        },
+        "upr_appropriation_type_enum": {
+          "name": "upr_appropriation_type_enum",
+          "schema": "public",
+          "items": [
+            "CURRENT",
+            "CONTINUING"
           ]
         }
       },
@@ -20009,6 +20401,14 @@
             "BRF",
             "EFP"
           ]
+        },
+        "upr_appropriation_type_enum": {
+          "name": "upr_appropriation_type_enum",
+          "schema": "public",
+          "items": [
+            "CURRENT",
+            "CONTINUING"
+          ]
         }
       },
       "comment": null
@@ -20363,6 +20763,14 @@
             "IGF_PROGRAM",
             "BRF",
             "EFP"
+          ]
+        },
+        "upr_appropriation_type_enum": {
+          "name": "upr_appropriation_type_enum",
+          "schema": "public",
+          "items": [
+            "CURRENT",
+            "CONTINUING"
           ]
         }
       },
@@ -20799,6 +21207,14 @@
             "BRF",
             "EFP"
           ]
+        },
+        "upr_appropriation_type_enum": {
+          "name": "upr_appropriation_type_enum",
+          "schema": "public",
+          "items": [
+            "CURRENT",
+            "CONTINUING"
+          ]
         }
       },
       "comment": null
@@ -21105,6 +21521,14 @@
             "IGF_PROGRAM",
             "BRF",
             "EFP"
+          ]
+        },
+        "upr_appropriation_type_enum": {
+          "name": "upr_appropriation_type_enum",
+          "schema": "public",
+          "items": [
+            "CURRENT",
+            "CONTINUING"
           ]
         }
       },
@@ -21557,6 +21981,14 @@
             "BRF",
             "EFP"
           ]
+        },
+        "upr_appropriation_type_enum": {
+          "name": "upr_appropriation_type_enum",
+          "schema": "public",
+          "items": [
+            "CURRENT",
+            "CONTINUING"
+          ]
         }
       },
       "comment": null
@@ -21912,6 +22344,14 @@
             "BRF",
             "EFP"
           ]
+        },
+        "upr_appropriation_type_enum": {
+          "name": "upr_appropriation_type_enum",
+          "schema": "public",
+          "items": [
+            "CURRENT",
+            "CONTINUING"
+          ]
         }
       },
       "comment": null
@@ -22202,6 +22642,14 @@
             "IGF_PROGRAM",
             "BRF",
             "EFP"
+          ]
+        },
+        "upr_appropriation_type_enum": {
+          "name": "upr_appropriation_type_enum",
+          "schema": "public",
+          "items": [
+            "CURRENT",
+            "CONTINUING"
           ]
         }
       },
@@ -23042,6 +23490,14 @@
             "BRF",
             "EFP"
           ]
+        },
+        "upr_appropriation_type_enum": {
+          "name": "upr_appropriation_type_enum",
+          "schema": "public",
+          "items": [
+            "CURRENT",
+            "CONTINUING"
+          ]
         }
       },
       "comment": null
@@ -23317,6 +23773,14 @@
             "BRF",
             "EFP"
           ]
+        },
+        "upr_appropriation_type_enum": {
+          "name": "upr_appropriation_type_enum",
+          "schema": "public",
+          "items": [
+            "CURRENT",
+            "CONTINUING"
+          ]
         }
       },
       "comment": null
@@ -23496,6 +23960,14 @@
             "IGF_PROGRAM",
             "BRF",
             "EFP"
+          ]
+        },
+        "upr_appropriation_type_enum": {
+          "name": "upr_appropriation_type_enum",
+          "schema": "public",
+          "items": [
+            "CURRENT",
+            "CONTINUING"
           ]
         }
       },
@@ -23814,6 +24286,14 @@
             "BRF",
             "EFP"
           ]
+        },
+        "upr_appropriation_type_enum": {
+          "name": "upr_appropriation_type_enum",
+          "schema": "public",
+          "items": [
+            "CURRENT",
+            "CONTINUING"
+          ]
         }
       },
       "comment": null
@@ -24066,6 +24546,14 @@
             "IGF_PROGRAM",
             "BRF",
             "EFP"
+          ]
+        },
+        "upr_appropriation_type_enum": {
+          "name": "upr_appropriation_type_enum",
+          "schema": "public",
+          "items": [
+            "CURRENT",
+            "CONTINUING"
           ]
         }
       },
@@ -24405,6 +24893,14 @@
             "IGF_PROGRAM",
             "BRF",
             "EFP"
+          ]
+        },
+        "upr_appropriation_type_enum": {
+          "name": "upr_appropriation_type_enum",
+          "schema": "public",
+          "items": [
+            "CURRENT",
+            "CONTINUING"
           ]
         }
       },
@@ -25011,6 +25507,14 @@
             "BRF",
             "EFP"
           ]
+        },
+        "upr_appropriation_type_enum": {
+          "name": "upr_appropriation_type_enum",
+          "schema": "public",
+          "items": [
+            "CURRENT",
+            "CONTINUING"
+          ]
         }
       },
       "comment": null
@@ -25391,6 +25895,14 @@
             "BRF",
             "EFP"
           ]
+        },
+        "upr_appropriation_type_enum": {
+          "name": "upr_appropriation_type_enum",
+          "schema": "public",
+          "items": [
+            "CURRENT",
+            "CONTINUING"
+          ]
         }
       },
       "comment": null
@@ -25609,6 +26121,14 @@
             "IGF_PROGRAM",
             "BRF",
             "EFP"
+          ]
+        },
+        "upr_appropriation_type_enum": {
+          "name": "upr_appropriation_type_enum",
+          "schema": "public",
+          "items": [
+            "CURRENT",
+            "CONTINUING"
           ]
         }
       },
@@ -25848,6 +26368,14 @@
             "IGF_PROGRAM",
             "BRF",
             "EFP"
+          ]
+        },
+        "upr_appropriation_type_enum": {
+          "name": "upr_appropriation_type_enum",
+          "schema": "public",
+          "items": [
+            "CURRENT",
+            "CONTINUING"
           ]
         }
       },
@@ -26099,6 +26627,14 @@
             "IGF_PROGRAM",
             "BRF",
             "EFP"
+          ]
+        },
+        "upr_appropriation_type_enum": {
+          "name": "upr_appropriation_type_enum",
+          "schema": "public",
+          "items": [
+            "CURRENT",
+            "CONTINUING"
           ]
         }
       },
@@ -26406,6 +26942,14 @@
             "BRF",
             "EFP"
           ]
+        },
+        "upr_appropriation_type_enum": {
+          "name": "upr_appropriation_type_enum",
+          "schema": "public",
+          "items": [
+            "CURRENT",
+            "CONTINUING"
+          ]
         }
       },
       "comment": null
@@ -26694,6 +27238,14 @@
             "IGF_PROGRAM",
             "BRF",
             "EFP"
+          ]
+        },
+        "upr_appropriation_type_enum": {
+          "name": "upr_appropriation_type_enum",
+          "schema": "public",
+          "items": [
+            "CURRENT",
+            "CONTINUING"
           ]
         }
       },
@@ -27115,6 +27667,14 @@
             "BRF",
             "EFP"
           ]
+        },
+        "upr_appropriation_type_enum": {
+          "name": "upr_appropriation_type_enum",
+          "schema": "public",
+          "items": [
+            "CURRENT",
+            "CONTINUING"
+          ]
         }
       },
       "comment": null
@@ -27310,6 +27870,14 @@
             "IGF_PROGRAM",
             "BRF",
             "EFP"
+          ]
+        },
+        "upr_appropriation_type_enum": {
+          "name": "upr_appropriation_type_enum",
+          "schema": "public",
+          "items": [
+            "CURRENT",
+            "CONTINUING"
           ]
         }
       },
@@ -27566,6 +28134,14 @@
             "IGF_PROGRAM",
             "BRF",
             "EFP"
+          ]
+        },
+        "upr_appropriation_type_enum": {
+          "name": "upr_appropriation_type_enum",
+          "schema": "public",
+          "items": [
+            "CURRENT",
+            "CONTINUING"
           ]
         }
       },
@@ -27833,6 +28409,14 @@
             "BRF",
             "EFP"
           ]
+        },
+        "upr_appropriation_type_enum": {
+          "name": "upr_appropriation_type_enum",
+          "schema": "public",
+          "items": [
+            "CURRENT",
+            "CONTINUING"
+          ]
         }
       },
       "comment": null
@@ -28092,6 +28676,14 @@
             "BRF",
             "EFP"
           ]
+        },
+        "upr_appropriation_type_enum": {
+          "name": "upr_appropriation_type_enum",
+          "schema": "public",
+          "items": [
+            "CURRENT",
+            "CONTINUING"
+          ]
         }
       },
       "comment": null
@@ -28291,6 +28883,14 @@
             "IGF_PROGRAM",
             "BRF",
             "EFP"
+          ]
+        },
+        "upr_appropriation_type_enum": {
+          "name": "upr_appropriation_type_enum",
+          "schema": "public",
+          "items": [
+            "CURRENT",
+            "CONTINUING"
           ]
         }
       },
@@ -28519,6 +29119,14 @@
             "IGF_PROGRAM",
             "BRF",
             "EFP"
+          ]
+        },
+        "upr_appropriation_type_enum": {
+          "name": "upr_appropriation_type_enum",
+          "schema": "public",
+          "items": [
+            "CURRENT",
+            "CONTINUING"
           ]
         }
       },
@@ -29090,6 +29698,14 @@
             "BRF",
             "EFP"
           ]
+        },
+        "upr_appropriation_type_enum": {
+          "name": "upr_appropriation_type_enum",
+          "schema": "public",
+          "items": [
+            "CURRENT",
+            "CONTINUING"
+          ]
         }
       },
       "comment": null
@@ -29597,6 +30213,14 @@
             "IGF_PROGRAM",
             "BRF",
             "EFP"
+          ]
+        },
+        "upr_appropriation_type_enum": {
+          "name": "upr_appropriation_type_enum",
+          "schema": "public",
+          "items": [
+            "CURRENT",
+            "CONTINUING"
           ]
         }
       }
@@ -30246,6 +30870,14 @@
             "BRF",
             "EFP"
           ]
+        },
+        "upr_appropriation_type_enum": {
+          "name": "upr_appropriation_type_enum",
+          "schema": "public",
+          "items": [
+            "CURRENT",
+            "CONTINUING"
+          ]
         }
       }
     },
@@ -30555,6 +31187,14 @@
             "IGF_PROGRAM",
             "BRF",
             "EFP"
+          ]
+        },
+        "upr_appropriation_type_enum": {
+          "name": "upr_appropriation_type_enum",
+          "schema": "public",
+          "items": [
+            "CURRENT",
+            "CONTINUING"
           ]
         }
       }
@@ -30930,6 +31570,508 @@
             "BRF",
             "EFP"
           ]
+        },
+        "upr_appropriation_type_enum": {
+          "name": "upr_appropriation_type_enum",
+          "schema": "public",
+          "items": [
+            "CURRENT",
+            "CONTINUING"
+          ]
+        }
+      }
+    },
+    {
+      "columns": {
+        "id": {
+          "name": "id",
+          "type": "uuid",
+          "unsigned": false,
+          "autoincrement": false,
+          "primary": true,
+          "nullable": false,
+          "unique": false,
+          "length": null,
+          "precision": null,
+          "scale": null,
+          "default": "gen_random_uuid()",
+          "comment": null,
+          "enumItems": [],
+          "mappedType": "uuid"
+        },
+        "report_id": {
+          "name": "report_id",
+          "type": "uuid",
+          "unsigned": false,
+          "autoincrement": false,
+          "primary": false,
+          "nullable": false,
+          "unique": false,
+          "length": null,
+          "precision": null,
+          "scale": null,
+          "default": null,
+          "comment": null,
+          "enumItems": [],
+          "mappedType": "uuid"
+        },
+        "appropriation_type": {
+          "name": "appropriation_type",
+          "type": "upr_appropriation_type_enum",
+          "unsigned": false,
+          "autoincrement": false,
+          "primary": false,
+          "nullable": false,
+          "unique": false,
+          "length": null,
+          "precision": null,
+          "scale": null,
+          "default": null,
+          "comment": null,
+          "enumItems": [
+            "CURRENT",
+            "CONTINUING"
+          ],
+          "mappedType": "enum",
+          "nativeEnumName": "upr_appropriation_type_enum"
+        },
+        "fiscal_year": {
+          "name": "fiscal_year",
+          "type": "int",
+          "unsigned": false,
+          "autoincrement": false,
+          "primary": false,
+          "nullable": false,
+          "unique": false,
+          "length": null,
+          "precision": null,
+          "scale": null,
+          "default": null,
+          "comment": null,
+          "enumItems": [],
+          "mappedType": "integer"
+        },
+        "appropriation_ps": {
+          "name": "appropriation_ps",
+          "type": "decimal(15,2)",
+          "unsigned": false,
+          "autoincrement": false,
+          "primary": false,
+          "nullable": true,
+          "unique": false,
+          "length": null,
+          "precision": 15,
+          "scale": 2,
+          "default": null,
+          "comment": null,
+          "enumItems": [],
+          "mappedType": "decimal"
+        },
+        "appropriation_mooe": {
+          "name": "appropriation_mooe",
+          "type": "decimal(15,2)",
+          "unsigned": false,
+          "autoincrement": false,
+          "primary": false,
+          "nullable": true,
+          "unique": false,
+          "length": null,
+          "precision": 15,
+          "scale": 2,
+          "default": null,
+          "comment": null,
+          "enumItems": [],
+          "mappedType": "decimal"
+        },
+        "appropriation_co": {
+          "name": "appropriation_co",
+          "type": "decimal(15,2)",
+          "unsigned": false,
+          "autoincrement": false,
+          "primary": false,
+          "nullable": true,
+          "unique": false,
+          "length": null,
+          "precision": 15,
+          "scale": 2,
+          "default": null,
+          "comment": null,
+          "enumItems": [],
+          "mappedType": "decimal"
+        },
+        "allotment_ps": {
+          "name": "allotment_ps",
+          "type": "decimal(15,2)",
+          "unsigned": false,
+          "autoincrement": false,
+          "primary": false,
+          "nullable": true,
+          "unique": false,
+          "length": null,
+          "precision": 15,
+          "scale": 2,
+          "default": null,
+          "comment": null,
+          "enumItems": [],
+          "mappedType": "decimal"
+        },
+        "allotment_mooe": {
+          "name": "allotment_mooe",
+          "type": "decimal(15,2)",
+          "unsigned": false,
+          "autoincrement": false,
+          "primary": false,
+          "nullable": true,
+          "unique": false,
+          "length": null,
+          "precision": 15,
+          "scale": 2,
+          "default": null,
+          "comment": null,
+          "enumItems": [],
+          "mappedType": "decimal"
+        },
+        "allotment_co": {
+          "name": "allotment_co",
+          "type": "decimal(15,2)",
+          "unsigned": false,
+          "autoincrement": false,
+          "primary": false,
+          "nullable": true,
+          "unique": false,
+          "length": null,
+          "precision": 15,
+          "scale": 2,
+          "default": null,
+          "comment": null,
+          "enumItems": [],
+          "mappedType": "decimal"
+        },
+        "unreleased_ps": {
+          "name": "unreleased_ps",
+          "type": "decimal(15,2)",
+          "unsigned": false,
+          "autoincrement": false,
+          "primary": false,
+          "nullable": true,
+          "unique": false,
+          "length": null,
+          "precision": 15,
+          "scale": 2,
+          "default": null,
+          "comment": null,
+          "enumItems": [],
+          "mappedType": "decimal"
+        },
+        "unreleased_mooe": {
+          "name": "unreleased_mooe",
+          "type": "decimal(15,2)",
+          "unsigned": false,
+          "autoincrement": false,
+          "primary": false,
+          "nullable": true,
+          "unique": false,
+          "length": null,
+          "precision": 15,
+          "scale": 2,
+          "default": null,
+          "comment": null,
+          "enumItems": [],
+          "mappedType": "decimal"
+        },
+        "unreleased_co": {
+          "name": "unreleased_co",
+          "type": "decimal(15,2)",
+          "unsigned": false,
+          "autoincrement": false,
+          "primary": false,
+          "nullable": true,
+          "unique": false,
+          "length": null,
+          "precision": 15,
+          "scale": 2,
+          "default": null,
+          "comment": null,
+          "enumItems": [],
+          "mappedType": "decimal"
+        },
+        "reasons_underspending": {
+          "name": "reasons_underspending",
+          "type": "text",
+          "unsigned": false,
+          "autoincrement": false,
+          "primary": false,
+          "nullable": true,
+          "unique": false,
+          "length": null,
+          "precision": null,
+          "scale": null,
+          "default": null,
+          "comment": null,
+          "enumItems": [],
+          "mappedType": "text"
+        },
+        "catch_up_plans": {
+          "name": "catch_up_plans",
+          "type": "text",
+          "unsigned": false,
+          "autoincrement": false,
+          "primary": false,
+          "nullable": true,
+          "unique": false,
+          "length": null,
+          "precision": null,
+          "scale": null,
+          "default": null,
+          "comment": null,
+          "enumItems": [],
+          "mappedType": "text"
+        },
+        "facilitating_factors": {
+          "name": "facilitating_factors",
+          "type": "text",
+          "unsigned": false,
+          "autoincrement": false,
+          "primary": false,
+          "nullable": true,
+          "unique": false,
+          "length": null,
+          "precision": null,
+          "scale": null,
+          "default": null,
+          "comment": null,
+          "enumItems": [],
+          "mappedType": "text"
+        },
+        "ways_forward": {
+          "name": "ways_forward",
+          "type": "text",
+          "unsigned": false,
+          "autoincrement": false,
+          "primary": false,
+          "nullable": true,
+          "unique": false,
+          "length": null,
+          "precision": null,
+          "scale": null,
+          "default": null,
+          "comment": null,
+          "enumItems": [],
+          "mappedType": "text"
+        },
+        "sort_order": {
+          "name": "sort_order",
+          "type": "int",
+          "unsigned": false,
+          "autoincrement": false,
+          "primary": false,
+          "nullable": false,
+          "unique": false,
+          "length": null,
+          "precision": null,
+          "scale": null,
+          "default": null,
+          "comment": null,
+          "enumItems": [],
+          "mappedType": "integer"
+        },
+        "created_at": {
+          "name": "created_at",
+          "type": "timestamptz",
+          "unsigned": false,
+          "autoincrement": false,
+          "primary": false,
+          "nullable": false,
+          "unique": false,
+          "length": 6,
+          "precision": null,
+          "scale": null,
+          "default": "now()",
+          "comment": null,
+          "enumItems": [],
+          "mappedType": "datetime"
+        },
+        "updated_at": {
+          "name": "updated_at",
+          "type": "timestamptz",
+          "unsigned": false,
+          "autoincrement": false,
+          "primary": false,
+          "nullable": false,
+          "unique": false,
+          "length": 6,
+          "precision": null,
+          "scale": null,
+          "default": "now()",
+          "comment": null,
+          "enumItems": [],
+          "mappedType": "datetime"
+        },
+        "deleted_at": {
+          "name": "deleted_at",
+          "type": "timestamptz",
+          "unsigned": false,
+          "autoincrement": false,
+          "primary": false,
+          "nullable": true,
+          "unique": false,
+          "length": 6,
+          "precision": null,
+          "scale": null,
+          "default": null,
+          "comment": null,
+          "enumItems": [],
+          "mappedType": "datetime"
+        }
+      },
+      "name": "upr_catch_up_plans",
+      "schema": "public",
+      "indexes": [
+        {
+          "keyName": "upr_catch_up_plans_report_order_index",
+          "columnNames": [
+            "report_id",
+            "appropriation_type",
+            "sort_order"
+          ],
+          "composite": true,
+          "constraint": false,
+          "primary": false,
+          "unique": false
+        },
+        {
+          "keyName": "upr_catch_up_plans_pkey",
+          "columnNames": [
+            "id"
+          ],
+          "composite": false,
+          "constraint": true,
+          "primary": true,
+          "unique": true
+        }
+      ],
+      "checks": [
+        {
+          "name": "upr_catch_up_plans_amounts_check",
+          "expression": "\"appropriation_ps\" >= 0 and \"appropriation_mooe\" >= 0 and \"appropriation_co\" >= 0 and \"allotment_ps\" >= 0 and \"allotment_mooe\" >= 0 and \"allotment_co\" >= 0 and \"unreleased_ps\" >= 0 and \"unreleased_mooe\" >= 0 and \"unreleased_co\" >= 0",
+          "definition": "check ((\"appropriation_ps\" >= 0 and \"appropriation_mooe\" >= 0 and \"appropriation_co\" >= 0 and \"allotment_ps\" >= 0 and \"allotment_mooe\" >= 0 and \"allotment_co\" >= 0 and \"unreleased_ps\" >= 0 and \"unreleased_mooe\" >= 0 and \"unreleased_co\" >= 0))"
+        }
+      ],
+      "foreignKeys": {
+        "upr_catch_up_plans_report_id_foreign": {
+          "constraintName": "upr_catch_up_plans_report_id_foreign",
+          "columnNames": [
+            "report_id"
+          ],
+          "localTableName": "public.upr_catch_up_plans",
+          "referencedColumnNames": [
+            "id"
+          ],
+          "referencedTableName": "public.upr_reports",
+          "deleteRule": "cascade",
+          "updateRule": "cascade"
+        }
+      },
+      "nativeEnums": {
+        "challenge_opportunity_type_enum": {
+          "name": "challenge_opportunity_type_enum",
+          "schema": "public",
+          "items": [
+            "CHALLENGE",
+            "OPPORTUNITY"
+          ]
+        },
+        "media_type_enum": {
+          "name": "media_type_enum",
+          "schema": "public",
+          "items": [
+            "IMAGE",
+            "VIDEO",
+            "DOCUMENT",
+            "OTHER"
+          ]
+        },
+        "module_type": {
+          "name": "module_type",
+          "schema": "public",
+          "items": [
+            "CONSTRUCTION",
+            "REPAIR",
+            "OPERATIONS",
+            "ALL"
+          ]
+        },
+        "upr_status_enum": {
+          "name": "upr_status_enum",
+          "schema": "public",
+          "items": [
+            "DRAFT",
+            "SUBMITTED",
+            "UNDER_REVIEW",
+            "APPROVED",
+            "RETURNED"
+          ]
+        },
+        "upr_rdie_category_enum": {
+          "name": "upr_rdie_category_enum",
+          "schema": "public",
+          "items": [
+            "RESEARCH",
+            "EXTENSION"
+          ]
+        },
+        "upr_funding_type_enum": {
+          "name": "upr_funding_type_enum",
+          "schema": "public",
+          "items": [
+            "LOCAL",
+            "EXTERNAL"
+          ]
+        },
+        "upr_physical_annex_enum": {
+          "name": "upr_physical_annex_enum",
+          "schema": "public",
+          "items": [
+            "INFRASTRUCTURE",
+            "REPAIR"
+          ]
+        },
+        "upr_fund_enum": {
+          "name": "upr_fund_enum",
+          "schema": "public",
+          "items": [
+            "RAF",
+            "IGF",
+            "BRF"
+          ]
+        },
+        "upr_expense_class_enum": {
+          "name": "upr_expense_class_enum",
+          "schema": "public",
+          "items": [
+            "PS",
+            "MOOE",
+            "CO"
+          ]
+        },
+        "upr_fund_utilization_section_enum": {
+          "name": "upr_fund_utilization_section_enum",
+          "schema": "public",
+          "items": [
+            "RAF_PROGRAM",
+            "LFP",
+            "IGF_PROGRAM",
+            "BRF",
+            "EFP"
+          ]
+        },
+        "upr_appropriation_type_enum": {
+          "name": "upr_appropriation_type_enum",
+          "schema": "public",
+          "items": [
+            "CURRENT",
+            "CONTINUING"
+          ]
         }
       }
     }
@@ -31025,6 +32167,14 @@
         "IGF_PROGRAM",
         "BRF",
         "EFP"
+      ]
+    },
+    "upr_appropriation_type_enum": {
+      "name": "upr_appropriation_type_enum",
+      "schema": "public",
+      "items": [
+        "CURRENT",
+        "CONTINUING"
       ]
     }
   }
