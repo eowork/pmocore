@@ -9,6 +9,7 @@ import {
   UprFutureGoal,
   UprInitiative,
   UPRReport,
+  UprRdieProject,
   UprReportStatusHistory,
 } from '../database/entities';
 import { InitiativeService } from './services/initiative.service';
@@ -30,6 +31,7 @@ import { FutureGoalController } from './controller/future-goal.controller';
       UprFutureGoal,
       UprAttachment,
       UprReportStatusHistory,
+      UprRdieProject,
     ]),
   ],
   providers: [

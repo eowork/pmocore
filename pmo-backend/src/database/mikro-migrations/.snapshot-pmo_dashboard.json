@@ -290,6 +290,22 @@
             "APPROVED",
             "RETURNED"
           ]
+        },
+        "upr_rdie_category_enum": {
+          "name": "upr_rdie_category_enum",
+          "schema": "public",
+          "items": [
+            "RESEARCH",
+            "EXTENSION"
+          ]
+        },
+        "upr_funding_type_enum": {
+          "name": "upr_funding_type_enum",
+          "schema": "public",
+          "items": [
+            "LOCAL",
+            "EXTERNAL"
+          ]
         }
       },
       "comment": null
@@ -549,6 +565,22 @@
             "APPROVED",
             "RETURNED"
           ]
+        },
+        "upr_rdie_category_enum": {
+          "name": "upr_rdie_category_enum",
+          "schema": "public",
+          "items": [
+            "RESEARCH",
+            "EXTENSION"
+          ]
+        },
+        "upr_funding_type_enum": {
+          "name": "upr_funding_type_enum",
+          "schema": "public",
+          "items": [
+            "LOCAL",
+            "EXTERNAL"
+          ]
         }
       },
       "comment": null
@@ -738,6 +770,22 @@
             "UNDER_REVIEW",
             "APPROVED",
             "RETURNED"
+          ]
+        },
+        "upr_rdie_category_enum": {
+          "name": "upr_rdie_category_enum",
+          "schema": "public",
+          "items": [
+            "RESEARCH",
+            "EXTENSION"
+          ]
+        },
+        "upr_funding_type_enum": {
+          "name": "upr_funding_type_enum",
+          "schema": "public",
+          "items": [
+            "LOCAL",
+            "EXTERNAL"
           ]
         }
       },
@@ -1047,6 +1095,22 @@
             "APPROVED",
             "RETURNED"
           ]
+        },
+        "upr_rdie_category_enum": {
+          "name": "upr_rdie_category_enum",
+          "schema": "public",
+          "items": [
+            "RESEARCH",
+            "EXTENSION"
+          ]
+        },
+        "upr_funding_type_enum": {
+          "name": "upr_funding_type_enum",
+          "schema": "public",
+          "items": [
+            "LOCAL",
+            "EXTERNAL"
+          ]
         }
       },
       "comment": null
@@ -1317,6 +1381,22 @@
             "APPROVED",
             "RETURNED"
           ]
+        },
+        "upr_rdie_category_enum": {
+          "name": "upr_rdie_category_enum",
+          "schema": "public",
+          "items": [
+            "RESEARCH",
+            "EXTENSION"
+          ]
+        },
+        "upr_funding_type_enum": {
+          "name": "upr_funding_type_enum",
+          "schema": "public",
+          "items": [
+            "LOCAL",
+            "EXTERNAL"
+          ]
         }
       },
       "comment": null
@@ -1522,6 +1602,22 @@
             "UNDER_REVIEW",
             "APPROVED",
             "RETURNED"
+          ]
+        },
+        "upr_rdie_category_enum": {
+          "name": "upr_rdie_category_enum",
+          "schema": "public",
+          "items": [
+            "RESEARCH",
+            "EXTENSION"
+          ]
+        },
+        "upr_funding_type_enum": {
+          "name": "upr_funding_type_enum",
+          "schema": "public",
+          "items": [
+            "LOCAL",
+            "EXTERNAL"
           ]
         }
       },
@@ -1755,6 +1851,22 @@
             "APPROVED",
             "RETURNED"
           ]
+        },
+        "upr_rdie_category_enum": {
+          "name": "upr_rdie_category_enum",
+          "schema": "public",
+          "items": [
+            "RESEARCH",
+            "EXTENSION"
+          ]
+        },
+        "upr_funding_type_enum": {
+          "name": "upr_funding_type_enum",
+          "schema": "public",
+          "items": [
+            "LOCAL",
+            "EXTERNAL"
+          ]
         }
       },
       "comment": null
@@ -1944,6 +2056,22 @@
             "UNDER_REVIEW",
             "APPROVED",
             "RETURNED"
+          ]
+        },
+        "upr_rdie_category_enum": {
+          "name": "upr_rdie_category_enum",
+          "schema": "public",
+          "items": [
+            "RESEARCH",
+            "EXTENSION"
+          ]
+        },
+        "upr_funding_type_enum": {
+          "name": "upr_funding_type_enum",
+          "schema": "public",
+          "items": [
+            "LOCAL",
+            "EXTERNAL"
           ]
         }
       },
@@ -2262,6 +2390,22 @@
             "UNDER_REVIEW",
             "APPROVED",
             "RETURNED"
+          ]
+        },
+        "upr_rdie_category_enum": {
+          "name": "upr_rdie_category_enum",
+          "schema": "public",
+          "items": [
+            "RESEARCH",
+            "EXTENSION"
+          ]
+        },
+        "upr_funding_type_enum": {
+          "name": "upr_funding_type_enum",
+          "schema": "public",
+          "items": [
+            "LOCAL",
+            "EXTERNAL"
           ]
         }
       },
@@ -2612,6 +2756,22 @@
             "UNDER_REVIEW",
             "APPROVED",
             "RETURNED"
+          ]
+        },
+        "upr_rdie_category_enum": {
+          "name": "upr_rdie_category_enum",
+          "schema": "public",
+          "items": [
+            "RESEARCH",
+            "EXTENSION"
+          ]
+        },
+        "upr_funding_type_enum": {
+          "name": "upr_funding_type_enum",
+          "schema": "public",
+          "items": [
+            "LOCAL",
+            "EXTERNAL"
           ]
         }
       },
@@ -3074,6 +3234,22 @@
             "UNDER_REVIEW",
             "APPROVED",
             "RETURNED"
+          ]
+        },
+        "upr_rdie_category_enum": {
+          "name": "upr_rdie_category_enum",
+          "schema": "public",
+          "items": [
+            "RESEARCH",
+            "EXTENSION"
+          ]
+        },
+        "upr_funding_type_enum": {
+          "name": "upr_funding_type_enum",
+          "schema": "public",
+          "items": [
+            "LOCAL",
+            "EXTERNAL"
           ]
         }
       },
@@ -4650,6 +4826,22 @@
             "APPROVED",
             "RETURNED"
           ]
+        },
+        "upr_rdie_category_enum": {
+          "name": "upr_rdie_category_enum",
+          "schema": "public",
+          "items": [
+            "RESEARCH",
+            "EXTENSION"
+          ]
+        },
+        "upr_funding_type_enum": {
+          "name": "upr_funding_type_enum",
+          "schema": "public",
+          "items": [
+            "LOCAL",
+            "EXTERNAL"
+          ]
         }
       },
       "comment": null
@@ -4984,6 +5176,22 @@
             "APPROVED",
             "RETURNED"
           ]
+        },
+        "upr_rdie_category_enum": {
+          "name": "upr_rdie_category_enum",
+          "schema": "public",
+          "items": [
+            "RESEARCH",
+            "EXTENSION"
+          ]
+        },
+        "upr_funding_type_enum": {
+          "name": "upr_funding_type_enum",
+          "schema": "public",
+          "items": [
+            "LOCAL",
+            "EXTERNAL"
+          ]
         }
       },
       "comment": null
@@ -5205,6 +5413,22 @@
             "UNDER_REVIEW",
             "APPROVED",
             "RETURNED"
+          ]
+        },
+        "upr_rdie_category_enum": {
+          "name": "upr_rdie_category_enum",
+          "schema": "public",
+          "items": [
+            "RESEARCH",
+            "EXTENSION"
+          ]
+        },
+        "upr_funding_type_enum": {
+          "name": "upr_funding_type_enum",
+          "schema": "public",
+          "items": [
+            "LOCAL",
+            "EXTERNAL"
           ]
         }
       },
@@ -5828,6 +6052,22 @@
             "APPROVED",
             "RETURNED"
           ]
+        },
+        "upr_rdie_category_enum": {
+          "name": "upr_rdie_category_enum",
+          "schema": "public",
+          "items": [
+            "RESEARCH",
+            "EXTENSION"
+          ]
+        },
+        "upr_funding_type_enum": {
+          "name": "upr_funding_type_enum",
+          "schema": "public",
+          "items": [
+            "LOCAL",
+            "EXTERNAL"
+          ]
         }
       },
       "comment": null
@@ -6059,6 +6299,22 @@
             "UNDER_REVIEW",
             "APPROVED",
             "RETURNED"
+          ]
+        },
+        "upr_rdie_category_enum": {
+          "name": "upr_rdie_category_enum",
+          "schema": "public",
+          "items": [
+            "RESEARCH",
+            "EXTENSION"
+          ]
+        },
+        "upr_funding_type_enum": {
+          "name": "upr_funding_type_enum",
+          "schema": "public",
+          "items": [
+            "LOCAL",
+            "EXTERNAL"
           ]
         }
       },
@@ -6365,6 +6621,22 @@
             "UNDER_REVIEW",
             "APPROVED",
             "RETURNED"
+          ]
+        },
+        "upr_rdie_category_enum": {
+          "name": "upr_rdie_category_enum",
+          "schema": "public",
+          "items": [
+            "RESEARCH",
+            "EXTENSION"
+          ]
+        },
+        "upr_funding_type_enum": {
+          "name": "upr_funding_type_enum",
+          "schema": "public",
+          "items": [
+            "LOCAL",
+            "EXTERNAL"
           ]
         }
       },
@@ -6699,6 +6971,22 @@
             "UNDER_REVIEW",
             "APPROVED",
             "RETURNED"
+          ]
+        },
+        "upr_rdie_category_enum": {
+          "name": "upr_rdie_category_enum",
+          "schema": "public",
+          "items": [
+            "RESEARCH",
+            "EXTENSION"
+          ]
+        },
+        "upr_funding_type_enum": {
+          "name": "upr_funding_type_enum",
+          "schema": "public",
+          "items": [
+            "LOCAL",
+            "EXTERNAL"
           ]
         }
       },
@@ -7068,6 +7356,22 @@
             "APPROVED",
             "RETURNED"
           ]
+        },
+        "upr_rdie_category_enum": {
+          "name": "upr_rdie_category_enum",
+          "schema": "public",
+          "items": [
+            "RESEARCH",
+            "EXTENSION"
+          ]
+        },
+        "upr_funding_type_enum": {
+          "name": "upr_funding_type_enum",
+          "schema": "public",
+          "items": [
+            "LOCAL",
+            "EXTERNAL"
+          ]
         }
       },
       "comment": null
@@ -7317,6 +7621,22 @@
             "APPROVED",
             "RETURNED"
           ]
+        },
+        "upr_rdie_category_enum": {
+          "name": "upr_rdie_category_enum",
+          "schema": "public",
+          "items": [
+            "RESEARCH",
+            "EXTENSION"
+          ]
+        },
+        "upr_funding_type_enum": {
+          "name": "upr_funding_type_enum",
+          "schema": "public",
+          "items": [
+            "LOCAL",
+            "EXTERNAL"
+          ]
         }
       },
       "comment": null
@@ -7564,6 +7884,22 @@
             "UNDER_REVIEW",
             "APPROVED",
             "RETURNED"
+          ]
+        },
+        "upr_rdie_category_enum": {
+          "name": "upr_rdie_category_enum",
+          "schema": "public",
+          "items": [
+            "RESEARCH",
+            "EXTENSION"
+          ]
+        },
+        "upr_funding_type_enum": {
+          "name": "upr_funding_type_enum",
+          "schema": "public",
+          "items": [
+            "LOCAL",
+            "EXTERNAL"
           ]
         }
       },
@@ -7857,6 +8193,22 @@
             "APPROVED",
             "RETURNED"
           ]
+        },
+        "upr_rdie_category_enum": {
+          "name": "upr_rdie_category_enum",
+          "schema": "public",
+          "items": [
+            "RESEARCH",
+            "EXTENSION"
+          ]
+        },
+        "upr_funding_type_enum": {
+          "name": "upr_funding_type_enum",
+          "schema": "public",
+          "items": [
+            "LOCAL",
+            "EXTERNAL"
+          ]
         }
       },
       "comment": null
@@ -8024,6 +8376,22 @@
             "UNDER_REVIEW",
             "APPROVED",
             "RETURNED"
+          ]
+        },
+        "upr_rdie_category_enum": {
+          "name": "upr_rdie_category_enum",
+          "schema": "public",
+          "items": [
+            "RESEARCH",
+            "EXTENSION"
+          ]
+        },
+        "upr_funding_type_enum": {
+          "name": "upr_funding_type_enum",
+          "schema": "public",
+          "items": [
+            "LOCAL",
+            "EXTERNAL"
           ]
         }
       },
@@ -8298,6 +8666,22 @@
             "APPROVED",
             "RETURNED"
           ]
+        },
+        "upr_rdie_category_enum": {
+          "name": "upr_rdie_category_enum",
+          "schema": "public",
+          "items": [
+            "RESEARCH",
+            "EXTENSION"
+          ]
+        },
+        "upr_funding_type_enum": {
+          "name": "upr_funding_type_enum",
+          "schema": "public",
+          "items": [
+            "LOCAL",
+            "EXTERNAL"
+          ]
         }
       },
       "comment": null
@@ -8542,6 +8926,22 @@
             "APPROVED",
             "RETURNED"
           ]
+        },
+        "upr_rdie_category_enum": {
+          "name": "upr_rdie_category_enum",
+          "schema": "public",
+          "items": [
+            "RESEARCH",
+            "EXTENSION"
+          ]
+        },
+        "upr_funding_type_enum": {
+          "name": "upr_funding_type_enum",
+          "schema": "public",
+          "items": [
+            "LOCAL",
+            "EXTERNAL"
+          ]
         }
       },
       "comment": null
@@ -8740,6 +9140,22 @@
             "UNDER_REVIEW",
             "APPROVED",
             "RETURNED"
+          ]
+        },
+        "upr_rdie_category_enum": {
+          "name": "upr_rdie_category_enum",
+          "schema": "public",
+          "items": [
+            "RESEARCH",
+            "EXTENSION"
+          ]
+        },
+        "upr_funding_type_enum": {
+          "name": "upr_funding_type_enum",
+          "schema": "public",
+          "items": [
+            "LOCAL",
+            "EXTERNAL"
           ]
         }
       },
@@ -9068,6 +9484,22 @@
             "UNDER_REVIEW",
             "APPROVED",
             "RETURNED"
+          ]
+        },
+        "upr_rdie_category_enum": {
+          "name": "upr_rdie_category_enum",
+          "schema": "public",
+          "items": [
+            "RESEARCH",
+            "EXTENSION"
+          ]
+        },
+        "upr_funding_type_enum": {
+          "name": "upr_funding_type_enum",
+          "schema": "public",
+          "items": [
+            "LOCAL",
+            "EXTERNAL"
           ]
         }
       },
@@ -9531,6 +9963,22 @@
             "APPROVED",
             "RETURNED"
           ]
+        },
+        "upr_rdie_category_enum": {
+          "name": "upr_rdie_category_enum",
+          "schema": "public",
+          "items": [
+            "RESEARCH",
+            "EXTENSION"
+          ]
+        },
+        "upr_funding_type_enum": {
+          "name": "upr_funding_type_enum",
+          "schema": "public",
+          "items": [
+            "LOCAL",
+            "EXTERNAL"
+          ]
         }
       },
       "comment": null
@@ -9801,6 +10249,22 @@
             "APPROVED",
             "RETURNED"
           ]
+        },
+        "upr_rdie_category_enum": {
+          "name": "upr_rdie_category_enum",
+          "schema": "public",
+          "items": [
+            "RESEARCH",
+            "EXTENSION"
+          ]
+        },
+        "upr_funding_type_enum": {
+          "name": "upr_funding_type_enum",
+          "schema": "public",
+          "items": [
+            "LOCAL",
+            "EXTERNAL"
+          ]
         }
       },
       "comment": null
@@ -9942,6 +10406,22 @@
             "UNDER_REVIEW",
             "APPROVED",
             "RETURNED"
+          ]
+        },
+        "upr_rdie_category_enum": {
+          "name": "upr_rdie_category_enum",
+          "schema": "public",
+          "items": [
+            "RESEARCH",
+            "EXTENSION"
+          ]
+        },
+        "upr_funding_type_enum": {
+          "name": "upr_funding_type_enum",
+          "schema": "public",
+          "items": [
+            "LOCAL",
+            "EXTERNAL"
           ]
         }
       },
@@ -10180,6 +10660,22 @@
             "UNDER_REVIEW",
             "APPROVED",
             "RETURNED"
+          ]
+        },
+        "upr_rdie_category_enum": {
+          "name": "upr_rdie_category_enum",
+          "schema": "public",
+          "items": [
+            "RESEARCH",
+            "EXTENSION"
+          ]
+        },
+        "upr_funding_type_enum": {
+          "name": "upr_funding_type_enum",
+          "schema": "public",
+          "items": [
+            "LOCAL",
+            "EXTERNAL"
           ]
         }
       },
@@ -10563,6 +11059,22 @@
             "APPROVED",
             "RETURNED"
           ]
+        },
+        "upr_rdie_category_enum": {
+          "name": "upr_rdie_category_enum",
+          "schema": "public",
+          "items": [
+            "RESEARCH",
+            "EXTENSION"
+          ]
+        },
+        "upr_funding_type_enum": {
+          "name": "upr_funding_type_enum",
+          "schema": "public",
+          "items": [
+            "LOCAL",
+            "EXTERNAL"
+          ]
         }
       },
       "comment": null
@@ -10864,6 +11376,22 @@
             "UNDER_REVIEW",
             "APPROVED",
             "RETURNED"
+          ]
+        },
+        "upr_rdie_category_enum": {
+          "name": "upr_rdie_category_enum",
+          "schema": "public",
+          "items": [
+            "RESEARCH",
+            "EXTENSION"
+          ]
+        },
+        "upr_funding_type_enum": {
+          "name": "upr_funding_type_enum",
+          "schema": "public",
+          "items": [
+            "LOCAL",
+            "EXTERNAL"
           ]
         }
       },
@@ -11231,6 +11759,22 @@
             "APPROVED",
             "RETURNED"
           ]
+        },
+        "upr_rdie_category_enum": {
+          "name": "upr_rdie_category_enum",
+          "schema": "public",
+          "items": [
+            "RESEARCH",
+            "EXTENSION"
+          ]
+        },
+        "upr_funding_type_enum": {
+          "name": "upr_funding_type_enum",
+          "schema": "public",
+          "items": [
+            "LOCAL",
+            "EXTERNAL"
+          ]
         }
       },
       "comment": null
@@ -11517,6 +12061,22 @@
             "APPROVED",
             "RETURNED"
           ]
+        },
+        "upr_rdie_category_enum": {
+          "name": "upr_rdie_category_enum",
+          "schema": "public",
+          "items": [
+            "RESEARCH",
+            "EXTENSION"
+          ]
+        },
+        "upr_funding_type_enum": {
+          "name": "upr_funding_type_enum",
+          "schema": "public",
+          "items": [
+            "LOCAL",
+            "EXTERNAL"
+          ]
         }
       },
       "comment": null
@@ -11802,6 +12362,22 @@
             "UNDER_REVIEW",
             "APPROVED",
             "RETURNED"
+          ]
+        },
+        "upr_rdie_category_enum": {
+          "name": "upr_rdie_category_enum",
+          "schema": "public",
+          "items": [
+            "RESEARCH",
+            "EXTENSION"
+          ]
+        },
+        "upr_funding_type_enum": {
+          "name": "upr_funding_type_enum",
+          "schema": "public",
+          "items": [
+            "LOCAL",
+            "EXTERNAL"
           ]
         }
       },
@@ -12105,6 +12681,22 @@
             "APPROVED",
             "RETURNED"
           ]
+        },
+        "upr_rdie_category_enum": {
+          "name": "upr_rdie_category_enum",
+          "schema": "public",
+          "items": [
+            "RESEARCH",
+            "EXTENSION"
+          ]
+        },
+        "upr_funding_type_enum": {
+          "name": "upr_funding_type_enum",
+          "schema": "public",
+          "items": [
+            "LOCAL",
+            "EXTERNAL"
+          ]
         }
       },
       "comment": null
@@ -12390,6 +12982,22 @@
             "UNDER_REVIEW",
             "APPROVED",
             "RETURNED"
+          ]
+        },
+        "upr_rdie_category_enum": {
+          "name": "upr_rdie_category_enum",
+          "schema": "public",
+          "items": [
+            "RESEARCH",
+            "EXTENSION"
+          ]
+        },
+        "upr_funding_type_enum": {
+          "name": "upr_funding_type_enum",
+          "schema": "public",
+          "items": [
+            "LOCAL",
+            "EXTERNAL"
           ]
         }
       },
@@ -12981,6 +13589,22 @@
             "APPROVED",
             "RETURNED"
           ]
+        },
+        "upr_rdie_category_enum": {
+          "name": "upr_rdie_category_enum",
+          "schema": "public",
+          "items": [
+            "RESEARCH",
+            "EXTENSION"
+          ]
+        },
+        "upr_funding_type_enum": {
+          "name": "upr_funding_type_enum",
+          "schema": "public",
+          "items": [
+            "LOCAL",
+            "EXTERNAL"
+          ]
         }
       },
       "comment": null
@@ -13196,6 +13820,22 @@
             "UNDER_REVIEW",
             "APPROVED",
             "RETURNED"
+          ]
+        },
+        "upr_rdie_category_enum": {
+          "name": "upr_rdie_category_enum",
+          "schema": "public",
+          "items": [
+            "RESEARCH",
+            "EXTENSION"
+          ]
+        },
+        "upr_funding_type_enum": {
+          "name": "upr_funding_type_enum",
+          "schema": "public",
+          "items": [
+            "LOCAL",
+            "EXTERNAL"
           ]
         }
       },
@@ -13696,6 +14336,22 @@
             "UNDER_REVIEW",
             "APPROVED",
             "RETURNED"
+          ]
+        },
+        "upr_rdie_category_enum": {
+          "name": "upr_rdie_category_enum",
+          "schema": "public",
+          "items": [
+            "RESEARCH",
+            "EXTENSION"
+          ]
+        },
+        "upr_funding_type_enum": {
+          "name": "upr_funding_type_enum",
+          "schema": "public",
+          "items": [
+            "LOCAL",
+            "EXTERNAL"
           ]
         }
       },
@@ -14236,6 +14892,22 @@
             "UNDER_REVIEW",
             "APPROVED",
             "RETURNED"
+          ]
+        },
+        "upr_rdie_category_enum": {
+          "name": "upr_rdie_category_enum",
+          "schema": "public",
+          "items": [
+            "RESEARCH",
+            "EXTENSION"
+          ]
+        },
+        "upr_funding_type_enum": {
+          "name": "upr_funding_type_enum",
+          "schema": "public",
+          "items": [
+            "LOCAL",
+            "EXTERNAL"
           ]
         }
       },
@@ -15508,6 +16180,22 @@
             "APPROVED",
             "RETURNED"
           ]
+        },
+        "upr_rdie_category_enum": {
+          "name": "upr_rdie_category_enum",
+          "schema": "public",
+          "items": [
+            "RESEARCH",
+            "EXTENSION"
+          ]
+        },
+        "upr_funding_type_enum": {
+          "name": "upr_funding_type_enum",
+          "schema": "public",
+          "items": [
+            "LOCAL",
+            "EXTERNAL"
+          ]
         }
       },
       "comment": null
@@ -15788,6 +16476,22 @@
             "APPROVED",
             "RETURNED"
           ]
+        },
+        "upr_rdie_category_enum": {
+          "name": "upr_rdie_category_enum",
+          "schema": "public",
+          "items": [
+            "RESEARCH",
+            "EXTENSION"
+          ]
+        },
+        "upr_funding_type_enum": {
+          "name": "upr_funding_type_enum",
+          "schema": "public",
+          "items": [
+            "LOCAL",
+            "EXTERNAL"
+          ]
         }
       },
       "comment": null
@@ -16044,6 +16748,22 @@
             "APPROVED",
             "RETURNED"
           ]
+        },
+        "upr_rdie_category_enum": {
+          "name": "upr_rdie_category_enum",
+          "schema": "public",
+          "items": [
+            "RESEARCH",
+            "EXTENSION"
+          ]
+        },
+        "upr_funding_type_enum": {
+          "name": "upr_funding_type_enum",
+          "schema": "public",
+          "items": [
+            "LOCAL",
+            "EXTERNAL"
+          ]
         }
       },
       "comment": null
@@ -16217,6 +16937,22 @@
             "UNDER_REVIEW",
             "APPROVED",
             "RETURNED"
+          ]
+        },
+        "upr_rdie_category_enum": {
+          "name": "upr_rdie_category_enum",
+          "schema": "public",
+          "items": [
+            "RESEARCH",
+            "EXTENSION"
+          ]
+        },
+        "upr_funding_type_enum": {
+          "name": "upr_funding_type_enum",
+          "schema": "public",
+          "items": [
+            "LOCAL",
+            "EXTERNAL"
           ]
         }
       },
@@ -16554,6 +17290,22 @@
             "APPROVED",
             "RETURNED"
           ]
+        },
+        "upr_rdie_category_enum": {
+          "name": "upr_rdie_category_enum",
+          "schema": "public",
+          "items": [
+            "RESEARCH",
+            "EXTENSION"
+          ]
+        },
+        "upr_funding_type_enum": {
+          "name": "upr_funding_type_enum",
+          "schema": "public",
+          "items": [
+            "LOCAL",
+            "EXTERNAL"
+          ]
         }
       },
       "comment": null
@@ -16808,6 +17560,22 @@
             "APPROVED",
             "RETURNED"
           ]
+        },
+        "upr_rdie_category_enum": {
+          "name": "upr_rdie_category_enum",
+          "schema": "public",
+          "items": [
+            "RESEARCH",
+            "EXTENSION"
+          ]
+        },
+        "upr_funding_type_enum": {
+          "name": "upr_funding_type_enum",
+          "schema": "public",
+          "items": [
+            "LOCAL",
+            "EXTERNAL"
+          ]
         }
       },
       "comment": null
@@ -17013,6 +17781,22 @@
             "UNDER_REVIEW",
             "APPROVED",
             "RETURNED"
+          ]
+        },
+        "upr_rdie_category_enum": {
+          "name": "upr_rdie_category_enum",
+          "schema": "public",
+          "items": [
+            "RESEARCH",
+            "EXTENSION"
+          ]
+        },
+        "upr_funding_type_enum": {
+          "name": "upr_funding_type_enum",
+          "schema": "public",
+          "items": [
+            "LOCAL",
+            "EXTERNAL"
           ]
         }
       },
@@ -17359,6 +18143,22 @@
             "APPROVED",
             "RETURNED"
           ]
+        },
+        "upr_rdie_category_enum": {
+          "name": "upr_rdie_category_enum",
+          "schema": "public",
+          "items": [
+            "RESEARCH",
+            "EXTENSION"
+          ]
+        },
+        "upr_funding_type_enum": {
+          "name": "upr_funding_type_enum",
+          "schema": "public",
+          "items": [
+            "LOCAL",
+            "EXTERNAL"
+          ]
         }
       },
       "comment": null
@@ -17660,6 +18460,22 @@
             "UNDER_REVIEW",
             "APPROVED",
             "RETURNED"
+          ]
+        },
+        "upr_rdie_category_enum": {
+          "name": "upr_rdie_category_enum",
+          "schema": "public",
+          "items": [
+            "RESEARCH",
+            "EXTENSION"
+          ]
+        },
+        "upr_funding_type_enum": {
+          "name": "upr_funding_type_enum",
+          "schema": "public",
+          "items": [
+            "LOCAL",
+            "EXTERNAL"
           ]
         }
       },
@@ -18043,6 +18859,22 @@
             "APPROVED",
             "RETURNED"
           ]
+        },
+        "upr_rdie_category_enum": {
+          "name": "upr_rdie_category_enum",
+          "schema": "public",
+          "items": [
+            "RESEARCH",
+            "EXTENSION"
+          ]
+        },
+        "upr_funding_type_enum": {
+          "name": "upr_funding_type_enum",
+          "schema": "public",
+          "items": [
+            "LOCAL",
+            "EXTERNAL"
+          ]
         }
       },
       "comment": null
@@ -18296,6 +19128,22 @@
             "UNDER_REVIEW",
             "APPROVED",
             "RETURNED"
+          ]
+        },
+        "upr_rdie_category_enum": {
+          "name": "upr_rdie_category_enum",
+          "schema": "public",
+          "items": [
+            "RESEARCH",
+            "EXTENSION"
+          ]
+        },
+        "upr_funding_type_enum": {
+          "name": "upr_funding_type_enum",
+          "schema": "public",
+          "items": [
+            "LOCAL",
+            "EXTERNAL"
           ]
         }
       },
@@ -18695,6 +19543,22 @@
             "APPROVED",
             "RETURNED"
           ]
+        },
+        "upr_rdie_category_enum": {
+          "name": "upr_rdie_category_enum",
+          "schema": "public",
+          "items": [
+            "RESEARCH",
+            "EXTENSION"
+          ]
+        },
+        "upr_funding_type_enum": {
+          "name": "upr_funding_type_enum",
+          "schema": "public",
+          "items": [
+            "LOCAL",
+            "EXTERNAL"
+          ]
         }
       },
       "comment": null
@@ -18997,6 +19861,22 @@
             "APPROVED",
             "RETURNED"
           ]
+        },
+        "upr_rdie_category_enum": {
+          "name": "upr_rdie_category_enum",
+          "schema": "public",
+          "items": [
+            "RESEARCH",
+            "EXTENSION"
+          ]
+        },
+        "upr_funding_type_enum": {
+          "name": "upr_funding_type_enum",
+          "schema": "public",
+          "items": [
+            "LOCAL",
+            "EXTERNAL"
+          ]
         }
       },
       "comment": null
@@ -19234,6 +20114,22 @@
             "UNDER_REVIEW",
             "APPROVED",
             "RETURNED"
+          ]
+        },
+        "upr_rdie_category_enum": {
+          "name": "upr_rdie_category_enum",
+          "schema": "public",
+          "items": [
+            "RESEARCH",
+            "EXTENSION"
+          ]
+        },
+        "upr_funding_type_enum": {
+          "name": "upr_funding_type_enum",
+          "schema": "public",
+          "items": [
+            "LOCAL",
+            "EXTERNAL"
           ]
         }
       },
@@ -20021,6 +20917,22 @@
             "APPROVED",
             "RETURNED"
           ]
+        },
+        "upr_rdie_category_enum": {
+          "name": "upr_rdie_category_enum",
+          "schema": "public",
+          "items": [
+            "RESEARCH",
+            "EXTENSION"
+          ]
+        },
+        "upr_funding_type_enum": {
+          "name": "upr_funding_type_enum",
+          "schema": "public",
+          "items": [
+            "LOCAL",
+            "EXTERNAL"
+          ]
         }
       },
       "comment": null
@@ -20243,6 +21155,22 @@
             "APPROVED",
             "RETURNED"
           ]
+        },
+        "upr_rdie_category_enum": {
+          "name": "upr_rdie_category_enum",
+          "schema": "public",
+          "items": [
+            "RESEARCH",
+            "EXTENSION"
+          ]
+        },
+        "upr_funding_type_enum": {
+          "name": "upr_funding_type_enum",
+          "schema": "public",
+          "items": [
+            "LOCAL",
+            "EXTERNAL"
+          ]
         }
       },
       "comment": null
@@ -20369,6 +21297,22 @@
             "UNDER_REVIEW",
             "APPROVED",
             "RETURNED"
+          ]
+        },
+        "upr_rdie_category_enum": {
+          "name": "upr_rdie_category_enum",
+          "schema": "public",
+          "items": [
+            "RESEARCH",
+            "EXTENSION"
+          ]
+        },
+        "upr_funding_type_enum": {
+          "name": "upr_funding_type_enum",
+          "schema": "public",
+          "items": [
+            "LOCAL",
+            "EXTERNAL"
           ]
         }
       },
@@ -20634,6 +21578,22 @@
             "APPROVED",
             "RETURNED"
           ]
+        },
+        "upr_rdie_category_enum": {
+          "name": "upr_rdie_category_enum",
+          "schema": "public",
+          "items": [
+            "RESEARCH",
+            "EXTENSION"
+          ]
+        },
+        "upr_funding_type_enum": {
+          "name": "upr_funding_type_enum",
+          "schema": "public",
+          "items": [
+            "LOCAL",
+            "EXTERNAL"
+          ]
         }
       },
       "comment": null
@@ -20833,6 +21793,22 @@
             "UNDER_REVIEW",
             "APPROVED",
             "RETURNED"
+          ]
+        },
+        "upr_rdie_category_enum": {
+          "name": "upr_rdie_category_enum",
+          "schema": "public",
+          "items": [
+            "RESEARCH",
+            "EXTENSION"
+          ]
+        },
+        "upr_funding_type_enum": {
+          "name": "upr_funding_type_enum",
+          "schema": "public",
+          "items": [
+            "LOCAL",
+            "EXTERNAL"
           ]
         }
       },
@@ -21119,6 +22095,22 @@
             "UNDER_REVIEW",
             "APPROVED",
             "RETURNED"
+          ]
+        },
+        "upr_rdie_category_enum": {
+          "name": "upr_rdie_category_enum",
+          "schema": "public",
+          "items": [
+            "RESEARCH",
+            "EXTENSION"
+          ]
+        },
+        "upr_funding_type_enum": {
+          "name": "upr_funding_type_enum",
+          "schema": "public",
+          "items": [
+            "LOCAL",
+            "EXTERNAL"
           ]
         }
       },
@@ -21672,6 +22664,22 @@
             "APPROVED",
             "RETURNED"
           ]
+        },
+        "upr_rdie_category_enum": {
+          "name": "upr_rdie_category_enum",
+          "schema": "public",
+          "items": [
+            "RESEARCH",
+            "EXTENSION"
+          ]
+        },
+        "upr_funding_type_enum": {
+          "name": "upr_funding_type_enum",
+          "schema": "public",
+          "items": [
+            "LOCAL",
+            "EXTERNAL"
+          ]
         }
       },
       "comment": null
@@ -21999,6 +23007,22 @@
             "APPROVED",
             "RETURNED"
           ]
+        },
+        "upr_rdie_category_enum": {
+          "name": "upr_rdie_category_enum",
+          "schema": "public",
+          "items": [
+            "RESEARCH",
+            "EXTENSION"
+          ]
+        },
+        "upr_funding_type_enum": {
+          "name": "upr_funding_type_enum",
+          "schema": "public",
+          "items": [
+            "LOCAL",
+            "EXTERNAL"
+          ]
         }
       },
       "comment": null
@@ -22164,6 +23188,22 @@
             "UNDER_REVIEW",
             "APPROVED",
             "RETURNED"
+          ]
+        },
+        "upr_rdie_category_enum": {
+          "name": "upr_rdie_category_enum",
+          "schema": "public",
+          "items": [
+            "RESEARCH",
+            "EXTENSION"
+          ]
+        },
+        "upr_funding_type_enum": {
+          "name": "upr_funding_type_enum",
+          "schema": "public",
+          "items": [
+            "LOCAL",
+            "EXTERNAL"
           ]
         }
       },
@@ -22350,6 +23390,22 @@
             "UNDER_REVIEW",
             "APPROVED",
             "RETURNED"
+          ]
+        },
+        "upr_rdie_category_enum": {
+          "name": "upr_rdie_category_enum",
+          "schema": "public",
+          "items": [
+            "RESEARCH",
+            "EXTENSION"
+          ]
+        },
+        "upr_funding_type_enum": {
+          "name": "upr_funding_type_enum",
+          "schema": "public",
+          "items": [
+            "LOCAL",
+            "EXTERNAL"
           ]
         }
       },
@@ -22548,6 +23604,22 @@
             "UNDER_REVIEW",
             "APPROVED",
             "RETURNED"
+          ]
+        },
+        "upr_rdie_category_enum": {
+          "name": "upr_rdie_category_enum",
+          "schema": "public",
+          "items": [
+            "RESEARCH",
+            "EXTENSION"
+          ]
+        },
+        "upr_funding_type_enum": {
+          "name": "upr_funding_type_enum",
+          "schema": "public",
+          "items": [
+            "LOCAL",
+            "EXTERNAL"
           ]
         }
       },
@@ -22802,6 +23874,22 @@
             "APPROVED",
             "RETURNED"
           ]
+        },
+        "upr_rdie_category_enum": {
+          "name": "upr_rdie_category_enum",
+          "schema": "public",
+          "items": [
+            "RESEARCH",
+            "EXTENSION"
+          ]
+        },
+        "upr_funding_type_enum": {
+          "name": "upr_funding_type_enum",
+          "schema": "public",
+          "items": [
+            "LOCAL",
+            "EXTERNAL"
+          ]
         }
       },
       "comment": null
@@ -23037,6 +24125,22 @@
             "UNDER_REVIEW",
             "APPROVED",
             "RETURNED"
+          ]
+        },
+        "upr_rdie_category_enum": {
+          "name": "upr_rdie_category_enum",
+          "schema": "public",
+          "items": [
+            "RESEARCH",
+            "EXTENSION"
+          ]
+        },
+        "upr_funding_type_enum": {
+          "name": "upr_funding_type_enum",
+          "schema": "public",
+          "items": [
+            "LOCAL",
+            "EXTERNAL"
           ]
         }
       },
@@ -23405,6 +24509,22 @@
             "APPROVED",
             "RETURNED"
           ]
+        },
+        "upr_rdie_category_enum": {
+          "name": "upr_rdie_category_enum",
+          "schema": "public",
+          "items": [
+            "RESEARCH",
+            "EXTENSION"
+          ]
+        },
+        "upr_funding_type_enum": {
+          "name": "upr_funding_type_enum",
+          "schema": "public",
+          "items": [
+            "LOCAL",
+            "EXTERNAL"
+          ]
         }
       },
       "comment": null
@@ -23547,6 +24667,22 @@
             "UNDER_REVIEW",
             "APPROVED",
             "RETURNED"
+          ]
+        },
+        "upr_rdie_category_enum": {
+          "name": "upr_rdie_category_enum",
+          "schema": "public",
+          "items": [
+            "RESEARCH",
+            "EXTENSION"
+          ]
+        },
+        "upr_funding_type_enum": {
+          "name": "upr_funding_type_enum",
+          "schema": "public",
+          "items": [
+            "LOCAL",
+            "EXTERNAL"
           ]
         }
       },
@@ -23750,6 +24886,22 @@
             "UNDER_REVIEW",
             "APPROVED",
             "RETURNED"
+          ]
+        },
+        "upr_rdie_category_enum": {
+          "name": "upr_rdie_category_enum",
+          "schema": "public",
+          "items": [
+            "RESEARCH",
+            "EXTENSION"
+          ]
+        },
+        "upr_funding_type_enum": {
+          "name": "upr_funding_type_enum",
+          "schema": "public",
+          "items": [
+            "LOCAL",
+            "EXTERNAL"
           ]
         }
       },
@@ -23964,6 +25116,22 @@
             "APPROVED",
             "RETURNED"
           ]
+        },
+        "upr_rdie_category_enum": {
+          "name": "upr_rdie_category_enum",
+          "schema": "public",
+          "items": [
+            "RESEARCH",
+            "EXTENSION"
+          ]
+        },
+        "upr_funding_type_enum": {
+          "name": "upr_funding_type_enum",
+          "schema": "public",
+          "items": [
+            "LOCAL",
+            "EXTERNAL"
+          ]
         }
       },
       "comment": null
@@ -24170,6 +25338,22 @@
             "APPROVED",
             "RETURNED"
           ]
+        },
+        "upr_rdie_category_enum": {
+          "name": "upr_rdie_category_enum",
+          "schema": "public",
+          "items": [
+            "RESEARCH",
+            "EXTENSION"
+          ]
+        },
+        "upr_funding_type_enum": {
+          "name": "upr_funding_type_enum",
+          "schema": "public",
+          "items": [
+            "LOCAL",
+            "EXTERNAL"
+          ]
         }
       },
       "comment": null
@@ -24316,6 +25500,22 @@
             "UNDER_REVIEW",
             "APPROVED",
             "RETURNED"
+          ]
+        },
+        "upr_rdie_category_enum": {
+          "name": "upr_rdie_category_enum",
+          "schema": "public",
+          "items": [
+            "RESEARCH",
+            "EXTENSION"
+          ]
+        },
+        "upr_funding_type_enum": {
+          "name": "upr_funding_type_enum",
+          "schema": "public",
+          "items": [
+            "LOCAL",
+            "EXTERNAL"
           ]
         }
       },
@@ -24491,6 +25691,22 @@
             "UNDER_REVIEW",
             "APPROVED",
             "RETURNED"
+          ]
+        },
+        "upr_rdie_category_enum": {
+          "name": "upr_rdie_category_enum",
+          "schema": "public",
+          "items": [
+            "RESEARCH",
+            "EXTENSION"
+          ]
+        },
+        "upr_funding_type_enum": {
+          "name": "upr_funding_type_enum",
+          "schema": "public",
+          "items": [
+            "LOCAL",
+            "EXTERNAL"
           ]
         }
       },
@@ -25009,9 +26225,495 @@
             "APPROVED",
             "RETURNED"
           ]
+        },
+        "upr_rdie_category_enum": {
+          "name": "upr_rdie_category_enum",
+          "schema": "public",
+          "items": [
+            "RESEARCH",
+            "EXTENSION"
+          ]
+        },
+        "upr_funding_type_enum": {
+          "name": "upr_funding_type_enum",
+          "schema": "public",
+          "items": [
+            "LOCAL",
+            "EXTERNAL"
+          ]
         }
       },
       "comment": null
+    },
+    {
+      "columns": {
+        "id": {
+          "name": "id",
+          "type": "uuid",
+          "unsigned": false,
+          "autoincrement": false,
+          "primary": true,
+          "nullable": false,
+          "unique": false,
+          "length": null,
+          "precision": null,
+          "scale": null,
+          "default": "gen_random_uuid()",
+          "comment": null,
+          "enumItems": [],
+          "mappedType": "uuid"
+        },
+        "report_id": {
+          "name": "report_id",
+          "type": "uuid",
+          "unsigned": false,
+          "autoincrement": false,
+          "primary": false,
+          "nullable": false,
+          "unique": false,
+          "length": null,
+          "precision": null,
+          "scale": null,
+          "default": null,
+          "comment": null,
+          "enumItems": [],
+          "mappedType": "uuid"
+        },
+        "category": {
+          "name": "category",
+          "type": "upr_rdie_category_enum",
+          "unsigned": false,
+          "autoincrement": false,
+          "primary": false,
+          "nullable": false,
+          "unique": false,
+          "length": null,
+          "precision": null,
+          "scale": null,
+          "default": null,
+          "comment": null,
+          "enumItems": [
+            "RESEARCH",
+            "EXTENSION"
+          ],
+          "mappedType": "enum",
+          "nativeEnumName": "upr_rdie_category_enum"
+        },
+        "funding_type": {
+          "name": "funding_type",
+          "type": "upr_funding_type_enum",
+          "unsigned": false,
+          "autoincrement": false,
+          "primary": false,
+          "nullable": false,
+          "unique": false,
+          "length": null,
+          "precision": null,
+          "scale": null,
+          "default": null,
+          "comment": null,
+          "enumItems": [
+            "LOCAL",
+            "EXTERNAL"
+          ],
+          "mappedType": "enum",
+          "nativeEnumName": "upr_funding_type_enum"
+        },
+        "fiscal_year": {
+          "name": "fiscal_year",
+          "type": "int",
+          "unsigned": false,
+          "autoincrement": false,
+          "primary": false,
+          "nullable": false,
+          "unique": false,
+          "length": null,
+          "precision": null,
+          "scale": null,
+          "default": null,
+          "comment": null,
+          "enumItems": [],
+          "mappedType": "integer"
+        },
+        "title": {
+          "name": "title",
+          "type": "text",
+          "unsigned": false,
+          "autoincrement": false,
+          "primary": false,
+          "nullable": false,
+          "unique": false,
+          "length": null,
+          "precision": null,
+          "scale": null,
+          "default": null,
+          "comment": null,
+          "enumItems": [],
+          "mappedType": "text"
+        },
+        "total_cost": {
+          "name": "total_cost",
+          "type": "decimal(15,2)",
+          "unsigned": false,
+          "autoincrement": false,
+          "primary": false,
+          "nullable": true,
+          "unique": false,
+          "length": null,
+          "precision": 15,
+          "scale": 2,
+          "default": null,
+          "comment": null,
+          "enumItems": [],
+          "mappedType": "decimal"
+        },
+        "funding_source": {
+          "name": "funding_source",
+          "type": "varchar(255)",
+          "unsigned": false,
+          "autoincrement": false,
+          "primary": false,
+          "nullable": true,
+          "unique": false,
+          "length": 255,
+          "precision": null,
+          "scale": null,
+          "default": null,
+          "comment": null,
+          "enumItems": [],
+          "mappedType": "string"
+        },
+        "proponent": {
+          "name": "proponent",
+          "type": "varchar(255)",
+          "unsigned": false,
+          "autoincrement": false,
+          "primary": false,
+          "nullable": true,
+          "unique": false,
+          "length": 255,
+          "precision": null,
+          "scale": null,
+          "default": null,
+          "comment": null,
+          "enumItems": [],
+          "mappedType": "string"
+        },
+        "date_started": {
+          "name": "date_started",
+          "type": "date",
+          "unsigned": false,
+          "autoincrement": false,
+          "primary": false,
+          "nullable": true,
+          "unique": false,
+          "length": 0,
+          "precision": null,
+          "scale": null,
+          "default": null,
+          "comment": null,
+          "enumItems": [],
+          "mappedType": "date"
+        },
+        "target_completion": {
+          "name": "target_completion",
+          "type": "date",
+          "unsigned": false,
+          "autoincrement": false,
+          "primary": false,
+          "nullable": true,
+          "unique": false,
+          "length": 0,
+          "precision": null,
+          "scale": null,
+          "default": null,
+          "comment": null,
+          "enumItems": [],
+          "mappedType": "date"
+        },
+        "status_target_pct": {
+          "name": "status_target_pct",
+          "type": "decimal(5,2)",
+          "unsigned": false,
+          "autoincrement": false,
+          "primary": false,
+          "nullable": true,
+          "unique": false,
+          "length": null,
+          "precision": 5,
+          "scale": 2,
+          "default": null,
+          "comment": null,
+          "enumItems": [],
+          "mappedType": "decimal"
+        },
+        "status_actual_pct": {
+          "name": "status_actual_pct",
+          "type": "decimal(5,2)",
+          "unsigned": false,
+          "autoincrement": false,
+          "primary": false,
+          "nullable": true,
+          "unique": false,
+          "length": null,
+          "precision": 5,
+          "scale": 2,
+          "default": null,
+          "comment": null,
+          "enumItems": [],
+          "mappedType": "decimal"
+        },
+        "status_as_of": {
+          "name": "status_as_of",
+          "type": "date",
+          "unsigned": false,
+          "autoincrement": false,
+          "primary": false,
+          "nullable": true,
+          "unique": false,
+          "length": 0,
+          "precision": null,
+          "scale": null,
+          "default": null,
+          "comment": null,
+          "enumItems": [],
+          "mappedType": "date"
+        },
+        "major_accomplishments": {
+          "name": "major_accomplishments",
+          "type": "text",
+          "unsigned": false,
+          "autoincrement": false,
+          "primary": false,
+          "nullable": true,
+          "unique": false,
+          "length": null,
+          "precision": null,
+          "scale": null,
+          "default": null,
+          "comment": null,
+          "enumItems": [],
+          "mappedType": "text"
+        },
+        "remarks": {
+          "name": "remarks",
+          "type": "text",
+          "unsigned": false,
+          "autoincrement": false,
+          "primary": false,
+          "nullable": true,
+          "unique": false,
+          "length": null,
+          "precision": null,
+          "scale": null,
+          "default": null,
+          "comment": null,
+          "enumItems": [],
+          "mappedType": "text"
+        },
+        "mov_link": {
+          "name": "mov_link",
+          "type": "text",
+          "unsigned": false,
+          "autoincrement": false,
+          "primary": false,
+          "nullable": true,
+          "unique": false,
+          "length": null,
+          "precision": null,
+          "scale": null,
+          "default": null,
+          "comment": null,
+          "enumItems": [],
+          "mappedType": "text"
+        },
+        "sort_order": {
+          "name": "sort_order",
+          "type": "int",
+          "unsigned": false,
+          "autoincrement": false,
+          "primary": false,
+          "nullable": false,
+          "unique": false,
+          "length": null,
+          "precision": null,
+          "scale": null,
+          "default": null,
+          "comment": null,
+          "enumItems": [],
+          "mappedType": "integer"
+        },
+        "created_at": {
+          "name": "created_at",
+          "type": "timestamptz",
+          "unsigned": false,
+          "autoincrement": false,
+          "primary": false,
+          "nullable": false,
+          "unique": false,
+          "length": 6,
+          "precision": null,
+          "scale": null,
+          "default": "now()",
+          "comment": null,
+          "enumItems": [],
+          "mappedType": "datetime"
+        },
+        "updated_at": {
+          "name": "updated_at",
+          "type": "timestamptz",
+          "unsigned": false,
+          "autoincrement": false,
+          "primary": false,
+          "nullable": false,
+          "unique": false,
+          "length": 6,
+          "precision": null,
+          "scale": null,
+          "default": "now()",
+          "comment": null,
+          "enumItems": [],
+          "mappedType": "datetime"
+        },
+        "deleted_at": {
+          "name": "deleted_at",
+          "type": "timestamptz",
+          "unsigned": false,
+          "autoincrement": false,
+          "primary": false,
+          "nullable": true,
+          "unique": false,
+          "length": 6,
+          "precision": null,
+          "scale": null,
+          "default": null,
+          "comment": null,
+          "enumItems": [],
+          "mappedType": "datetime"
+        }
+      },
+      "name": "upr_rdie_projects",
+      "schema": "public",
+      "indexes": [
+        {
+          "keyName": "upr_rdie_projects_report_order_index",
+          "columnNames": [
+            "report_id",
+            "category",
+            "fiscal_year",
+            "funding_type",
+            "sort_order"
+          ],
+          "composite": true,
+          "constraint": false,
+          "primary": false,
+          "unique": false
+        },
+        {
+          "keyName": "upr_rdie_projects_pkey",
+          "columnNames": [
+            "id"
+          ],
+          "composite": false,
+          "constraint": true,
+          "primary": true,
+          "unique": true
+        }
+      ],
+      "checks": [
+        {
+          "name": "upr_rdie_projects_total_cost_check",
+          "expression": "\"total_cost\" >= 0",
+          "definition": "check ((\"total_cost\" >= 0))"
+        },
+        {
+          "name": "upr_rdie_projects_dates_check",
+          "expression": "\"target_completion\" >= \"date_started\"",
+          "definition": "check ((\"target_completion\" >= \"date_started\"))"
+        },
+        {
+          "name": "upr_rdie_projects_status_actual_pct_check",
+          "expression": "\"status_actual_pct\" >= 0 and \"status_actual_pct\" <= 100",
+          "definition": "check ((\"status_actual_pct\" >= 0 and \"status_actual_pct\" <= 100))"
+        },
+        {
+          "name": "upr_rdie_projects_status_target_pct_check",
+          "expression": "\"status_target_pct\" >= 0 and \"status_target_pct\" <= 100",
+          "definition": "check ((\"status_target_pct\" >= 0 and \"status_target_pct\" <= 100))"
+        }
+      ],
+      "foreignKeys": {
+        "upr_rdie_projects_report_id_foreign": {
+          "constraintName": "upr_rdie_projects_report_id_foreign",
+          "columnNames": [
+            "report_id"
+          ],
+          "localTableName": "public.upr_rdie_projects",
+          "referencedColumnNames": [
+            "id"
+          ],
+          "referencedTableName": "public.upr_reports",
+          "deleteRule": "cascade",
+          "updateRule": "cascade"
+        }
+      },
+      "nativeEnums": {
+        "challenge_opportunity_type_enum": {
+          "name": "challenge_opportunity_type_enum",
+          "schema": "public",
+          "items": [
+            "CHALLENGE",
+            "OPPORTUNITY"
+          ]
+        },
+        "media_type_enum": {
+          "name": "media_type_enum",
+          "schema": "public",
+          "items": [
+            "IMAGE",
+            "VIDEO",
+            "DOCUMENT",
+            "OTHER"
+          ]
+        },
+        "module_type": {
+          "name": "module_type",
+          "schema": "public",
+          "items": [
+            "CONSTRUCTION",
+            "REPAIR",
+            "OPERATIONS",
+            "ALL"
+          ]
+        },
+        "upr_status_enum": {
+          "name": "upr_status_enum",
+          "schema": "public",
+          "items": [
+            "DRAFT",
+            "SUBMITTED",
+            "UNDER_REVIEW",
+            "APPROVED",
+            "RETURNED"
+          ]
+        },
+        "upr_rdie_category_enum": {
+          "name": "upr_rdie_category_enum",
+          "schema": "public",
+          "items": [
+            "RESEARCH",
+            "EXTENSION"
+          ]
+        },
+        "upr_funding_type_enum": {
+          "name": "upr_funding_type_enum",
+          "schema": "public",
+          "items": [
+            "LOCAL",
+            "EXTERNAL"
+          ]
+        }
+      }
     }
   ],
   "nativeEnums": {
@@ -25052,6 +26754,22 @@
         "UNDER_REVIEW",
         "APPROVED",
         "RETURNED"
+      ]
+    },
+    "upr_rdie_category_enum": {
+      "name": "upr_rdie_category_enum",
+      "schema": "public",
+      "items": [
+        "RESEARCH",
+        "EXTENSION"
+      ]
+    },
+    "upr_funding_type_enum": {
+      "name": "upr_funding_type_enum",
+      "schema": "public",
+      "items": [
+        "LOCAL",
+        "EXTERNAL"
       ]
     }
   }

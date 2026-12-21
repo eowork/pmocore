@@ -10,3 +10,15 @@ export enum ChallengeOpportunityType {
   CHALLENGE = 'CHALLENGE',
   OPPORTUNITY = 'OPPORTUNITY',
 }
+
+/** Annex A: which summary a research, development, innovation or extension project is listed in. */
+export enum RdieCategory {
+  RESEARCH = 'RESEARCH',
+  EXTENSION = 'EXTENSION',
+}
+
+/** Whether an annex project is listed under Locally or Externally Funded Projects. */
+export enum UprFundingType {
+  LOCAL = 'LOCAL',
+  EXTERNAL = 'EXTERNAL',
+}

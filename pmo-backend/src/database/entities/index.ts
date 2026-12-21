@@ -64,6 +64,7 @@ export { UprInitiative } from './upr-initiatives.entity';
 export { UprAttachment } from './upr-attachment.entity';
 export { UprFutureGoal } from './upr-future-goal.entity';
 export { UprReportStatusHistory } from './upr-report-status-history.entity';
+export { UprRdieProject } from './upr-rdie-project.entity';
 // CPES (Construction Project Evaluation System)
 export { WorkmanshipField } from './cpes-workmanship-fields.entity';
 export { MaterialIndicator } from './cpes-material-indicators.entity';
