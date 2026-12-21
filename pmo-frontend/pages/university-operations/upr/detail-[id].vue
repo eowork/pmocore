@@ -6,11 +6,13 @@
  *   II.  Best Practices
  *   III. Challenges & Opportunities
  *   IV.  Future Goals & Plans
+ * and the M&E annexes: A (RDIE projects), B–C (physical projects), D.1 (financial summary),
+ * D.2–D.6 (fund utilization) and D.5 (catch-up plans). The kebab menu previews either PDF.
  * Editing is limited to the preparer while the report is DRAFT or RETURNED.
  */
 import { storeToRefs } from 'pinia'
 import { useFiscalYearStore } from '~/stores/fiscalYear'
-import type { UprReport, UprReportFull, UprStatusAction, UprStatusHistoryEntry } from '~/composables/useUpr'
+import type { UprPdfKind, UprReport, UprReportFull, UprStatusAction, UprStatusHistoryEntry } from '~/composables/useUpr'
 import { QUARTER_OPTIONS, UPR_STATUS_META, preparedByName } from '~/composables/useUpr'
 
 definePageMeta({
@@ -125,18 +127,39 @@ async function onStatusConflict() {
 }
 
 // ── Section navigation ──────────────────────────────────────────────
-const counts = reactive({ initiatives: 0, bestPractices: 0, challenges: 0, opportunities: 0, goals: 0 })
-const activeTab = ref<string>((route.query.tab as string) || 'initiatives')
-watch(activeTab, tab => router.replace({ query: { ...route.query, tab } }))
+// Two groups of tabs: the narrative report (Parts I–IV, the /pdf) and the M&E annexes
+// (Annexes A–D, the /annex-pdf).
+const counts = reactive({
+  initiatives: 0, bestPractices: 0, challenges: 0, opportunities: 0, goals: 0,
+  rdie: 0, infrastructure: 0, repair: 0, financialCells: 0, fundUtilization: 0, catchUp: 0,
+})
 
-const tabs = computed(() => [
+const reportTabs = computed(() => [
   { value: 'initiatives', label: 'Initiatives', roman: 'I', icon: 'mdi-lightbulb-on-outline', count: counts.initiatives },
   { value: 'best-practices', label: 'Best Practices', roman: 'II', icon: 'mdi-star-outline', count: counts.bestPractices },
   { value: 'challenges', label: 'Challenges & Opportunities', roman: 'III', icon: 'mdi-scale-balance', count: counts.challenges + counts.opportunities },
   { value: 'future-goals', label: 'Future Goals', roman: 'IV', icon: 'mdi-flag-checkered', count: counts.goals },
 ])
+const annexTabs = computed(() => [
+  { value: 'annex-a', label: 'RDIE Projects', roman: 'A', icon: 'mdi-flask-outline', count: counts.rdie },
+  { value: 'annex-bc', label: 'Physical Projects', roman: 'B–C', icon: 'mdi-office-building-cog-outline', count: counts.infrastructure + counts.repair },
+  { value: 'annex-d1', label: 'Financial Summary', roman: 'D.1', icon: 'mdi-cash-multiple', count: counts.financialCells },
+  { value: 'annex-d2', label: 'Fund Utilization', roman: 'D.2–D.6', icon: 'mdi-chart-donut', count: counts.fundUtilization },
+  { value: 'annex-d5', label: 'Catch-up Plans', roman: 'D.5', icon: 'mdi-run-fast', count: counts.catchUp },
+])
 
-const completedParts = computed(() => tabs.value.filter(t => t.count > 0).length)
+// Each group keeps its own selected tab and its own v-window, so switching groups never
+// animates across the other group's sections, and returns to the tab last open there.
+type TabGroup = 'report' | 'annex'
+const initialTab = String(route.query.tab || '')
+const isAnnexTab = (tab: string) => tab.startsWith('annex-')
+const tabGroup = ref<TabGroup>(isAnnexTab(initialTab) ? 'annex' : 'report')
+const reportTab = ref(initialTab && !isAnnexTab(initialTab) ? initialTab : 'initiatives')
+const annexTab = ref(isAnnexTab(initialTab) ? initialTab : 'annex-a')
+const activeTab = computed(() => (tabGroup.value === 'annex' ? annexTab.value : reportTab.value))
+watch(activeTab, tab => router.replace({ query: { ...route.query, tab } }))
+
+const completedParts = computed(() => reportTabs.value.filter(t => t.count > 0).length)
 
 // ── Header actions ──────────────────────────────────────────────────
 const editDialog = ref(false)
@@ -151,6 +174,12 @@ async function onHeaderSaved(updated: UprReport) {
 }
 
 const pdfPreview = ref(false)
+const pdfKind = ref<UprPdfKind>('report')
+function previewPdf(kind: UprPdfKind) {
+  pdfKind.value = kind
+  pdfPreview.value = true
+}
+const showMenu = computed(() => upr.canExportReport() || upr.canDeleteReport(report.value))
 
 const deleteDialog = ref(false)
 const deleting = ref(false)
@@ -197,15 +226,6 @@ onMounted(() => {
         </div>
       </div>
       <div v-if="report" class="d-flex flex-wrap ga-2">
-        <v-btn
-          v-if="upr.canExportReport()"
-          variant="outlined"
-          color="primary"
-          prepend-icon="mdi-file-pdf-box"
-          @click="pdfPreview = true"
-        >
-          Preview PDF
-        </v-btn>
         <v-btn v-if="editable" color="primary" variant="outlined" prepend-icon="mdi-pencil" @click="editDialog = true">
           Edit Details
         </v-btn>
@@ -243,14 +263,27 @@ onMounted(() => {
         >
           Approve
         </v-btn>
-        <v-menu v-if="upr.canDeleteReport(report)" location="bottom end">
+        <v-menu v-if="showMenu" location="bottom end">
           <template #activator="{ props }">
-            <v-btn v-bind="props" icon="mdi-dots-vertical" variant="text" />
+            <v-btn v-bind="props" icon="mdi-dots-vertical" variant="text" aria-label="More actions" />
           </template>
-          <v-list density="compact" min-width="180">
-            <v-list-item prepend-icon="mdi-delete" class="text-error" @click="deleteDialog = true">
-              <v-list-item-title>Delete Report</v-list-item-title>
-            </v-list-item>
+          <v-list density="compact" min-width="230">
+            <template v-if="upr.canExportReport()">
+              <v-list-item prepend-icon="mdi-file-pdf-box" @click="previewPdf('report')">
+                <v-list-item-title>Preview Report PDF</v-list-item-title>
+                <v-list-item-subtitle>Parts I–IV</v-list-item-subtitle>
+              </v-list-item>
+              <v-list-item prepend-icon="mdi-file-table-box-outline" @click="previewPdf('annex')">
+                <v-list-item-title>Preview Annex PDF</v-list-item-title>
+                <v-list-item-subtitle>M&amp;E Annexes A–D</v-list-item-subtitle>
+              </v-list-item>
+            </template>
+            <template v-if="upr.canDeleteReport(report)">
+              <v-divider v-if="upr.canExportReport()" class="my-1" />
+              <v-list-item prepend-icon="mdi-delete" class="text-error" @click="deleteDialog = true">
+                <v-list-item-title>Delete Report</v-list-item-title>
+              </v-list-item>
+            </template>
           </v-list>
         </v-menu>
       </div>
@@ -427,10 +460,56 @@ onMounted(() => {
         </v-col>
       </v-row>
 
-      <!-- Report Parts -->
-      <v-card class="mt-4 mb-4">
-        <v-tabs v-model="activeTab" bg-color="primary" show-arrows>
-          <v-tab v-for="tab in tabs" :key="tab.value" :value="tab.value" class="text-none">
+      <!-- Report Parts / M&E Annexes -->
+      <div class="d-flex flex-wrap align-center ga-3 mt-4 mb-2">
+        <v-btn-toggle
+          v-model="tabGroup"
+          mandatory
+          color="primary"
+          variant="outlined"
+          density="comfortable"
+        >
+          <v-btn value="report" prepend-icon="mdi-text-box-outline" class="text-none">Report Parts I–IV</v-btn>
+          <v-btn value="annex" prepend-icon="mdi-table-large" class="text-none">M&amp;E Annexes A–D</v-btn>
+        </v-btn-toggle>
+        <span class="text-caption text-grey-darken-1">
+          {{ tabGroup === 'annex'
+            ? 'Projects and financial status, printed in the Annex PDF.'
+            : 'The narrative report, printed in the Report PDF.' }}
+        </span>
+      </div>
+      <v-card class="mb-4">
+        <!-- Keyed per group: a fresh v-tabs measures its own slider instead of sliding from
+             the other group's tab, which may sit off-screen. -->
+        <v-tabs
+          v-if="tabGroup === 'report'"
+          key="report-tabs"
+          v-model="reportTab"
+          bg-color="primary"
+          show-arrows
+        >
+          <v-tab v-for="tab in reportTabs" :key="tab.value" :value="tab.value" class="text-none">
+            <v-icon start>{{ tab.icon }}</v-icon>
+            <span class="d-none d-sm-inline mr-1 font-weight-bold">{{ tab.roman }}.</span>
+            {{ tab.label }}
+            <v-chip
+              size="x-small"
+              :color="tab.count ? 'secondary' : undefined"
+              :variant="tab.count ? 'flat' : 'tonal'"
+              class="ml-2"
+            >
+              {{ tab.count }}
+            </v-chip>
+          </v-tab>
+        </v-tabs>
+        <v-tabs
+          v-else
+          key="annex-tabs"
+          v-model="annexTab"
+          bg-color="primary"
+          show-arrows
+        >
+          <v-tab v-for="tab in annexTabs" :key="tab.value" :value="tab.value" class="text-none">
             <v-icon start>{{ tab.icon }}</v-icon>
             <span class="d-none d-sm-inline mr-1 font-weight-bold">{{ tab.roman }}.</span>
             {{ tab.label }}
@@ -446,8 +525,9 @@ onMounted(() => {
         </v-tabs>
       </v-card>
 
-      <!-- eager: every part loads once so the tab counts and progress are correct up front -->
-      <v-window v-model="activeTab">
+      <!-- eager: every part loads once so the tab counts and progress are correct up front.
+           v-show (not v-if) keeps the hidden group mounted, so its data and counts stay. -->
+      <v-window v-show="tabGroup === 'report'" v-model="reportTab">
         <v-window-item value="initiatives" eager>
           <UprInitiativesSection
             :report-id="report.id"
@@ -523,6 +603,64 @@ onMounted(() => {
         </v-window-item>
       </v-window>
 
+      <!-- M&E Annexes A–D -->
+      <v-window v-show="tabGroup === 'annex'" v-model="annexTab">
+        <v-window-item value="annex-a" eager>
+          <UprAnnexRdieSection
+            :report-id="report.id"
+            :editable="editable"
+            :fiscal-year="report.fiscal_year"
+            @count="counts.rdie = $event"
+          />
+        </v-window-item>
+
+        <v-window-item value="annex-bc" eager>
+          <v-alert type="info" variant="tonal" density="compact" icon="mdi-information-outline" class="mb-4">
+            <strong>Annex B</strong> lists infrastructure projects; <strong>Annex C</strong> lists
+            repair, maintenance and fabrication works. Each is grouped by its "Summary for F.Y." year.
+          </v-alert>
+          <UprAnnexPhysicalSection
+            :report-id="report.id"
+            :editable="editable"
+            :fiscal-year="report.fiscal_year"
+            annex="INFRASTRUCTURE"
+            @count="counts.infrastructure = $event"
+          />
+          <UprAnnexPhysicalSection
+            :report-id="report.id"
+            :editable="editable"
+            :fiscal-year="report.fiscal_year"
+            annex="REPAIR"
+            @count="counts.repair = $event"
+          />
+        </v-window-item>
+
+        <v-window-item value="annex-d1" eager>
+          <UprAnnexFinancialSummary
+            :report-id="report.id"
+            :editable="editable"
+            @count="counts.financialCells = $event"
+          />
+        </v-window-item>
+
+        <v-window-item value="annex-d2" eager>
+          <UprAnnexFundUtilizationSection
+            :report-id="report.id"
+            :editable="editable"
+            @count="counts.fundUtilization = $event"
+          />
+        </v-window-item>
+
+        <v-window-item value="annex-d5" eager>
+          <UprAnnexCatchUpPlanSection
+            :report-id="report.id"
+            :editable="editable"
+            :fiscal-year="report.fiscal_year"
+            @count="counts.catchUp = $event"
+          />
+        </v-window-item>
+      </v-window>
+
       <UprStatusHistory :entries="history" :loading="historyLoading" class="mb-4" />
     </template>
 
@@ -537,7 +675,7 @@ onMounted(() => {
     />
 
     <!-- PDF preview, with download -->
-    <UprPdfPreviewDialog v-model="pdfPreview" :report="report" />
+    <UprPdfPreviewDialog v-model="pdfPreview" :report="report" :kind="pdfKind" />
 
     <!-- Edit header -->
     <UprReportFormDialog
