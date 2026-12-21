@@ -1,13 +1,14 @@
 <script setup lang="ts">
 /**
- * Preview of a UPR report's generated PDF (GET /upr-report/:id/pdf) before downloading.
+ * Preview of a UPR report's generated PDF before downloading: the narrative report
+ * (GET /upr-report/:id/pdf) or the M&E annexes (GET /upr-report/:id/annex-pdf).
  * The PDF is fetched once per opening; Download saves that same copy, so no second request.
  */
 import { useDisplay } from 'vuetify'
-import type { UprReport } from '~/composables/useUpr'
+import type { UprPdfKind, UprReport } from '~/composables/useUpr'
 import { QUARTER_OPTIONS } from '~/composables/useUpr'
 
-const props = defineProps<{ report: UprReport | null }>()
+const props = withDefaults(defineProps<{ report: UprReport | null; kind?: UprPdfKind }>(), { kind: 'report' })
 const open = defineModel<boolean>({ default: false })
 
 const upr = useUpr()
@@ -37,7 +38,7 @@ async function load() {
   const id = ++requestId
   loading.value = true
   try {
-    const pdf = await upr.fetchPdf(report)
+    const pdf = await upr.fetchPdf(report, props.kind)
     if (id !== requestId || !open.value) return
     blob.value = pdf
     url.value = URL.createObjectURL(pdf)
@@ -60,7 +61,7 @@ onBeforeUnmount(clear)
 
 function download() {
   if (!props.report || !blob.value) return
-  upr.savePdf(props.report, blob.value)
+  upr.savePdf(props.report, blob.value, props.kind)
   toast.success('PDF downloaded')
 }
 
@@ -79,7 +80,7 @@ function openInNewTab() {
             {{ report?.office_name || 'Unified Performance Report' }}
           </div>
           <div v-if="report" class="text-caption text-grey">
-            Unified Performance Report · FY {{ report.fiscal_year }} · {{ quarterLabel }}
+            {{ kind === 'annex' ? 'M&E Annexes A–D' : 'Unified Performance Report' }} · FY {{ report.fiscal_year }} · {{ quarterLabel }}
           </div>
         </div>
         <v-spacer />

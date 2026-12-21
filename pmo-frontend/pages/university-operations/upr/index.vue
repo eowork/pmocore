@@ -6,7 +6,7 @@
  */
 import { storeToRefs } from 'pinia'
 import { useFiscalYearStore } from '~/stores/fiscalYear'
-import type { UprReport, UprStatus } from '~/composables/useUpr'
+import type { UprPdfKind, UprReport, UprStatus } from '~/composables/useUpr'
 import { QUARTER_OPTIONS, UPR_STATUS_META, preparedByName } from '~/composables/useUpr'
 
 definePageMeta({
@@ -156,8 +156,10 @@ function openReport(report: UprReport) {
 
 const pdfPreview = ref(false)
 const reportToPreview = ref<UprReport | null>(null)
-function previewPdf(report: UprReport) {
+const pdfKind = ref<UprPdfKind>('report')
+function previewPdf(report: UprReport, kind: UprPdfKind) {
   reportToPreview.value = report
+  pdfKind.value = kind
   pdfPreview.value = true
 }
 
@@ -369,9 +371,14 @@ onMounted(async () => {
               <v-list-item prepend-icon="mdi-eye" @click="openReport(item)">
                 <v-list-item-title>{{ upr.canEditReport(item) ? 'Open & Edit' : 'View' }}</v-list-item-title>
               </v-list-item>
-              <v-list-item v-if="upr.canExportReport()" prepend-icon="mdi-file-pdf-box" @click="previewPdf(item)">
-                <v-list-item-title>Preview PDF</v-list-item-title>
-              </v-list-item>
+              <template v-if="upr.canExportReport()">
+                <v-list-item prepend-icon="mdi-file-pdf-box" @click="previewPdf(item, 'report')">
+                  <v-list-item-title>Preview Report PDF</v-list-item-title>
+                </v-list-item>
+                <v-list-item prepend-icon="mdi-file-table-box-outline" @click="previewPdf(item, 'annex')">
+                  <v-list-item-title>Preview Annex PDF</v-list-item-title>
+                </v-list-item>
+              </template>
               <template v-if="upr.canDeleteReport(item)">
                 <v-divider class="my-1" />
                 <v-list-item prepend-icon="mdi-delete" class="text-error" @click="confirmDelete(item)">
@@ -416,7 +423,7 @@ onMounted(async () => {
     />
 
     <!-- PDF preview, with download -->
-    <UprPdfPreviewDialog v-model="pdfPreview" :report="reportToPreview" />
+    <UprPdfPreviewDialog v-model="pdfPreview" :report="reportToPreview" :kind="pdfKind" />
 
     <!-- Delete Confirmation -->
     <v-dialog v-model="deleteDialog" max-width="400" persistent>
