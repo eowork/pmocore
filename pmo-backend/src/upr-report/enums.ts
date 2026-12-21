@@ -22,3 +22,9 @@ export enum UprFundingType {
   LOCAL = 'LOCAL',
   EXTERNAL = 'EXTERNAL',
 }
+
+/** Annex B (infrastructure) or Annex C (repair, maintenance and fabrication) of a physical project. */
+export enum UprPhysicalAnnex {
+  INFRASTRUCTURE = 'INFRASTRUCTURE',
+  REPAIR = 'REPAIR',
+}

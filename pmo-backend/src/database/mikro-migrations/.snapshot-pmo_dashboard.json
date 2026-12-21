@@ -306,6 +306,14 @@
             "LOCAL",
             "EXTERNAL"
           ]
+        },
+        "upr_physical_annex_enum": {
+          "name": "upr_physical_annex_enum",
+          "schema": "public",
+          "items": [
+            "INFRASTRUCTURE",
+            "REPAIR"
+          ]
         }
       },
       "comment": null
@@ -581,6 +589,14 @@
             "LOCAL",
             "EXTERNAL"
           ]
+        },
+        "upr_physical_annex_enum": {
+          "name": "upr_physical_annex_enum",
+          "schema": "public",
+          "items": [
+            "INFRASTRUCTURE",
+            "REPAIR"
+          ]
         }
       },
       "comment": null
@@ -786,6 +802,14 @@
           "items": [
             "LOCAL",
             "EXTERNAL"
+          ]
+        },
+        "upr_physical_annex_enum": {
+          "name": "upr_physical_annex_enum",
+          "schema": "public",
+          "items": [
+            "INFRASTRUCTURE",
+            "REPAIR"
           ]
         }
       },
@@ -1111,6 +1135,14 @@
             "LOCAL",
             "EXTERNAL"
           ]
+        },
+        "upr_physical_annex_enum": {
+          "name": "upr_physical_annex_enum",
+          "schema": "public",
+          "items": [
+            "INFRASTRUCTURE",
+            "REPAIR"
+          ]
         }
       },
       "comment": null
@@ -1397,6 +1429,14 @@
             "LOCAL",
             "EXTERNAL"
           ]
+        },
+        "upr_physical_annex_enum": {
+          "name": "upr_physical_annex_enum",
+          "schema": "public",
+          "items": [
+            "INFRASTRUCTURE",
+            "REPAIR"
+          ]
         }
       },
       "comment": null
@@ -1618,6 +1658,14 @@
           "items": [
             "LOCAL",
             "EXTERNAL"
+          ]
+        },
+        "upr_physical_annex_enum": {
+          "name": "upr_physical_annex_enum",
+          "schema": "public",
+          "items": [
+            "INFRASTRUCTURE",
+            "REPAIR"
           ]
         }
       },
@@ -1867,6 +1915,14 @@
             "LOCAL",
             "EXTERNAL"
           ]
+        },
+        "upr_physical_annex_enum": {
+          "name": "upr_physical_annex_enum",
+          "schema": "public",
+          "items": [
+            "INFRASTRUCTURE",
+            "REPAIR"
+          ]
         }
       },
       "comment": null
@@ -2072,6 +2128,14 @@
           "items": [
             "LOCAL",
             "EXTERNAL"
+          ]
+        },
+        "upr_physical_annex_enum": {
+          "name": "upr_physical_annex_enum",
+          "schema": "public",
+          "items": [
+            "INFRASTRUCTURE",
+            "REPAIR"
           ]
         }
       },
@@ -2406,6 +2470,14 @@
           "items": [
             "LOCAL",
             "EXTERNAL"
+          ]
+        },
+        "upr_physical_annex_enum": {
+          "name": "upr_physical_annex_enum",
+          "schema": "public",
+          "items": [
+            "INFRASTRUCTURE",
+            "REPAIR"
           ]
         }
       },
@@ -2772,6 +2844,14 @@
           "items": [
             "LOCAL",
             "EXTERNAL"
+          ]
+        },
+        "upr_physical_annex_enum": {
+          "name": "upr_physical_annex_enum",
+          "schema": "public",
+          "items": [
+            "INFRASTRUCTURE",
+            "REPAIR"
           ]
         }
       },
@@ -3250,6 +3330,14 @@
           "items": [
             "LOCAL",
             "EXTERNAL"
+          ]
+        },
+        "upr_physical_annex_enum": {
+          "name": "upr_physical_annex_enum",
+          "schema": "public",
+          "items": [
+            "INFRASTRUCTURE",
+            "REPAIR"
           ]
         }
       },
@@ -4842,6 +4930,14 @@
             "LOCAL",
             "EXTERNAL"
           ]
+        },
+        "upr_physical_annex_enum": {
+          "name": "upr_physical_annex_enum",
+          "schema": "public",
+          "items": [
+            "INFRASTRUCTURE",
+            "REPAIR"
+          ]
         }
       },
       "comment": null
@@ -5192,6 +5288,14 @@
             "LOCAL",
             "EXTERNAL"
           ]
+        },
+        "upr_physical_annex_enum": {
+          "name": "upr_physical_annex_enum",
+          "schema": "public",
+          "items": [
+            "INFRASTRUCTURE",
+            "REPAIR"
+          ]
         }
       },
       "comment": null
@@ -5429,6 +5533,14 @@
           "items": [
             "LOCAL",
             "EXTERNAL"
+          ]
+        },
+        "upr_physical_annex_enum": {
+          "name": "upr_physical_annex_enum",
+          "schema": "public",
+          "items": [
+            "INFRASTRUCTURE",
+            "REPAIR"
           ]
         }
       },
@@ -6068,6 +6180,14 @@
             "LOCAL",
             "EXTERNAL"
           ]
+        },
+        "upr_physical_annex_enum": {
+          "name": "upr_physical_annex_enum",
+          "schema": "public",
+          "items": [
+            "INFRASTRUCTURE",
+            "REPAIR"
+          ]
         }
       },
       "comment": null
@@ -6315,6 +6435,14 @@
           "items": [
             "LOCAL",
             "EXTERNAL"
+          ]
+        },
+        "upr_physical_annex_enum": {
+          "name": "upr_physical_annex_enum",
+          "schema": "public",
+          "items": [
+            "INFRASTRUCTURE",
+            "REPAIR"
           ]
         }
       },
@@ -6637,6 +6765,14 @@
           "items": [
             "LOCAL",
             "EXTERNAL"
+          ]
+        },
+        "upr_physical_annex_enum": {
+          "name": "upr_physical_annex_enum",
+          "schema": "public",
+          "items": [
+            "INFRASTRUCTURE",
+            "REPAIR"
           ]
         }
       },
@@ -6987,6 +7123,14 @@
           "items": [
             "LOCAL",
             "EXTERNAL"
+          ]
+        },
+        "upr_physical_annex_enum": {
+          "name": "upr_physical_annex_enum",
+          "schema": "public",
+          "items": [
+            "INFRASTRUCTURE",
+            "REPAIR"
           ]
         }
       },
@@ -7372,6 +7516,14 @@
             "LOCAL",
             "EXTERNAL"
           ]
+        },
+        "upr_physical_annex_enum": {
+          "name": "upr_physical_annex_enum",
+          "schema": "public",
+          "items": [
+            "INFRASTRUCTURE",
+            "REPAIR"
+          ]
         }
       },
       "comment": null
@@ -7637,6 +7789,14 @@
             "LOCAL",
             "EXTERNAL"
           ]
+        },
+        "upr_physical_annex_enum": {
+          "name": "upr_physical_annex_enum",
+          "schema": "public",
+          "items": [
+            "INFRASTRUCTURE",
+            "REPAIR"
+          ]
         }
       },
       "comment": null
@@ -7900,6 +8060,14 @@
           "items": [
             "LOCAL",
             "EXTERNAL"
+          ]
+        },
+        "upr_physical_annex_enum": {
+          "name": "upr_physical_annex_enum",
+          "schema": "public",
+          "items": [
+            "INFRASTRUCTURE",
+            "REPAIR"
           ]
         }
       },
@@ -8209,6 +8377,14 @@
             "LOCAL",
             "EXTERNAL"
           ]
+        },
+        "upr_physical_annex_enum": {
+          "name": "upr_physical_annex_enum",
+          "schema": "public",
+          "items": [
+            "INFRASTRUCTURE",
+            "REPAIR"
+          ]
         }
       },
       "comment": null
@@ -8392,6 +8568,14 @@
           "items": [
             "LOCAL",
             "EXTERNAL"
+          ]
+        },
+        "upr_physical_annex_enum": {
+          "name": "upr_physical_annex_enum",
+          "schema": "public",
+          "items": [
+            "INFRASTRUCTURE",
+            "REPAIR"
           ]
         }
       },
@@ -8682,6 +8866,14 @@
             "LOCAL",
             "EXTERNAL"
           ]
+        },
+        "upr_physical_annex_enum": {
+          "name": "upr_physical_annex_enum",
+          "schema": "public",
+          "items": [
+            "INFRASTRUCTURE",
+            "REPAIR"
+          ]
         }
       },
       "comment": null
@@ -8942,6 +9134,14 @@
             "LOCAL",
             "EXTERNAL"
           ]
+        },
+        "upr_physical_annex_enum": {
+          "name": "upr_physical_annex_enum",
+          "schema": "public",
+          "items": [
+            "INFRASTRUCTURE",
+            "REPAIR"
+          ]
         }
       },
       "comment": null
@@ -9156,6 +9356,14 @@
           "items": [
             "LOCAL",
             "EXTERNAL"
+          ]
+        },
+        "upr_physical_annex_enum": {
+          "name": "upr_physical_annex_enum",
+          "schema": "public",
+          "items": [
+            "INFRASTRUCTURE",
+            "REPAIR"
           ]
         }
       },
@@ -9500,6 +9708,14 @@
           "items": [
             "LOCAL",
             "EXTERNAL"
+          ]
+        },
+        "upr_physical_annex_enum": {
+          "name": "upr_physical_annex_enum",
+          "schema": "public",
+          "items": [
+            "INFRASTRUCTURE",
+            "REPAIR"
           ]
         }
       },
@@ -9979,6 +10195,14 @@
             "LOCAL",
             "EXTERNAL"
           ]
+        },
+        "upr_physical_annex_enum": {
+          "name": "upr_physical_annex_enum",
+          "schema": "public",
+          "items": [
+            "INFRASTRUCTURE",
+            "REPAIR"
+          ]
         }
       },
       "comment": null
@@ -10265,6 +10489,14 @@
             "LOCAL",
             "EXTERNAL"
           ]
+        },
+        "upr_physical_annex_enum": {
+          "name": "upr_physical_annex_enum",
+          "schema": "public",
+          "items": [
+            "INFRASTRUCTURE",
+            "REPAIR"
+          ]
         }
       },
       "comment": null
@@ -10422,6 +10654,14 @@
           "items": [
             "LOCAL",
             "EXTERNAL"
+          ]
+        },
+        "upr_physical_annex_enum": {
+          "name": "upr_physical_annex_enum",
+          "schema": "public",
+          "items": [
+            "INFRASTRUCTURE",
+            "REPAIR"
           ]
         }
       },
@@ -10676,6 +10916,14 @@
           "items": [
             "LOCAL",
             "EXTERNAL"
+          ]
+        },
+        "upr_physical_annex_enum": {
+          "name": "upr_physical_annex_enum",
+          "schema": "public",
+          "items": [
+            "INFRASTRUCTURE",
+            "REPAIR"
           ]
         }
       },
@@ -11075,6 +11323,14 @@
             "LOCAL",
             "EXTERNAL"
           ]
+        },
+        "upr_physical_annex_enum": {
+          "name": "upr_physical_annex_enum",
+          "schema": "public",
+          "items": [
+            "INFRASTRUCTURE",
+            "REPAIR"
+          ]
         }
       },
       "comment": null
@@ -11392,6 +11648,14 @@
           "items": [
             "LOCAL",
             "EXTERNAL"
+          ]
+        },
+        "upr_physical_annex_enum": {
+          "name": "upr_physical_annex_enum",
+          "schema": "public",
+          "items": [
+            "INFRASTRUCTURE",
+            "REPAIR"
           ]
         }
       },
@@ -11775,6 +12039,14 @@
             "LOCAL",
             "EXTERNAL"
           ]
+        },
+        "upr_physical_annex_enum": {
+          "name": "upr_physical_annex_enum",
+          "schema": "public",
+          "items": [
+            "INFRASTRUCTURE",
+            "REPAIR"
+          ]
         }
       },
       "comment": null
@@ -12077,6 +12349,14 @@
             "LOCAL",
             "EXTERNAL"
           ]
+        },
+        "upr_physical_annex_enum": {
+          "name": "upr_physical_annex_enum",
+          "schema": "public",
+          "items": [
+            "INFRASTRUCTURE",
+            "REPAIR"
+          ]
         }
       },
       "comment": null
@@ -12378,6 +12658,14 @@
           "items": [
             "LOCAL",
             "EXTERNAL"
+          ]
+        },
+        "upr_physical_annex_enum": {
+          "name": "upr_physical_annex_enum",
+          "schema": "public",
+          "items": [
+            "INFRASTRUCTURE",
+            "REPAIR"
           ]
         }
       },
@@ -12697,6 +12985,14 @@
             "LOCAL",
             "EXTERNAL"
           ]
+        },
+        "upr_physical_annex_enum": {
+          "name": "upr_physical_annex_enum",
+          "schema": "public",
+          "items": [
+            "INFRASTRUCTURE",
+            "REPAIR"
+          ]
         }
       },
       "comment": null
@@ -12998,6 +13294,14 @@
           "items": [
             "LOCAL",
             "EXTERNAL"
+          ]
+        },
+        "upr_physical_annex_enum": {
+          "name": "upr_physical_annex_enum",
+          "schema": "public",
+          "items": [
+            "INFRASTRUCTURE",
+            "REPAIR"
           ]
         }
       },
@@ -13605,6 +13909,14 @@
             "LOCAL",
             "EXTERNAL"
           ]
+        },
+        "upr_physical_annex_enum": {
+          "name": "upr_physical_annex_enum",
+          "schema": "public",
+          "items": [
+            "INFRASTRUCTURE",
+            "REPAIR"
+          ]
         }
       },
       "comment": null
@@ -13836,6 +14148,14 @@
           "items": [
             "LOCAL",
             "EXTERNAL"
+          ]
+        },
+        "upr_physical_annex_enum": {
+          "name": "upr_physical_annex_enum",
+          "schema": "public",
+          "items": [
+            "INFRASTRUCTURE",
+            "REPAIR"
           ]
         }
       },
@@ -14352,6 +14672,14 @@
           "items": [
             "LOCAL",
             "EXTERNAL"
+          ]
+        },
+        "upr_physical_annex_enum": {
+          "name": "upr_physical_annex_enum",
+          "schema": "public",
+          "items": [
+            "INFRASTRUCTURE",
+            "REPAIR"
           ]
         }
       },
@@ -14908,6 +15236,14 @@
           "items": [
             "LOCAL",
             "EXTERNAL"
+          ]
+        },
+        "upr_physical_annex_enum": {
+          "name": "upr_physical_annex_enum",
+          "schema": "public",
+          "items": [
+            "INFRASTRUCTURE",
+            "REPAIR"
           ]
         }
       },
@@ -16196,6 +16532,14 @@
             "LOCAL",
             "EXTERNAL"
           ]
+        },
+        "upr_physical_annex_enum": {
+          "name": "upr_physical_annex_enum",
+          "schema": "public",
+          "items": [
+            "INFRASTRUCTURE",
+            "REPAIR"
+          ]
         }
       },
       "comment": null
@@ -16492,6 +16836,14 @@
             "LOCAL",
             "EXTERNAL"
           ]
+        },
+        "upr_physical_annex_enum": {
+          "name": "upr_physical_annex_enum",
+          "schema": "public",
+          "items": [
+            "INFRASTRUCTURE",
+            "REPAIR"
+          ]
         }
       },
       "comment": null
@@ -16764,6 +17116,14 @@
             "LOCAL",
             "EXTERNAL"
           ]
+        },
+        "upr_physical_annex_enum": {
+          "name": "upr_physical_annex_enum",
+          "schema": "public",
+          "items": [
+            "INFRASTRUCTURE",
+            "REPAIR"
+          ]
         }
       },
       "comment": null
@@ -16953,6 +17313,14 @@
           "items": [
             "LOCAL",
             "EXTERNAL"
+          ]
+        },
+        "upr_physical_annex_enum": {
+          "name": "upr_physical_annex_enum",
+          "schema": "public",
+          "items": [
+            "INFRASTRUCTURE",
+            "REPAIR"
           ]
         }
       },
@@ -17306,6 +17674,14 @@
             "LOCAL",
             "EXTERNAL"
           ]
+        },
+        "upr_physical_annex_enum": {
+          "name": "upr_physical_annex_enum",
+          "schema": "public",
+          "items": [
+            "INFRASTRUCTURE",
+            "REPAIR"
+          ]
         }
       },
       "comment": null
@@ -17576,6 +17952,14 @@
             "LOCAL",
             "EXTERNAL"
           ]
+        },
+        "upr_physical_annex_enum": {
+          "name": "upr_physical_annex_enum",
+          "schema": "public",
+          "items": [
+            "INFRASTRUCTURE",
+            "REPAIR"
+          ]
         }
       },
       "comment": null
@@ -17797,6 +18181,14 @@
           "items": [
             "LOCAL",
             "EXTERNAL"
+          ]
+        },
+        "upr_physical_annex_enum": {
+          "name": "upr_physical_annex_enum",
+          "schema": "public",
+          "items": [
+            "INFRASTRUCTURE",
+            "REPAIR"
           ]
         }
       },
@@ -18159,6 +18551,14 @@
             "LOCAL",
             "EXTERNAL"
           ]
+        },
+        "upr_physical_annex_enum": {
+          "name": "upr_physical_annex_enum",
+          "schema": "public",
+          "items": [
+            "INFRASTRUCTURE",
+            "REPAIR"
+          ]
         }
       },
       "comment": null
@@ -18476,6 +18876,14 @@
           "items": [
             "LOCAL",
             "EXTERNAL"
+          ]
+        },
+        "upr_physical_annex_enum": {
+          "name": "upr_physical_annex_enum",
+          "schema": "public",
+          "items": [
+            "INFRASTRUCTURE",
+            "REPAIR"
           ]
         }
       },
@@ -18875,6 +19283,14 @@
             "LOCAL",
             "EXTERNAL"
           ]
+        },
+        "upr_physical_annex_enum": {
+          "name": "upr_physical_annex_enum",
+          "schema": "public",
+          "items": [
+            "INFRASTRUCTURE",
+            "REPAIR"
+          ]
         }
       },
       "comment": null
@@ -19144,6 +19560,14 @@
           "items": [
             "LOCAL",
             "EXTERNAL"
+          ]
+        },
+        "upr_physical_annex_enum": {
+          "name": "upr_physical_annex_enum",
+          "schema": "public",
+          "items": [
+            "INFRASTRUCTURE",
+            "REPAIR"
           ]
         }
       },
@@ -19559,6 +19983,14 @@
             "LOCAL",
             "EXTERNAL"
           ]
+        },
+        "upr_physical_annex_enum": {
+          "name": "upr_physical_annex_enum",
+          "schema": "public",
+          "items": [
+            "INFRASTRUCTURE",
+            "REPAIR"
+          ]
         }
       },
       "comment": null
@@ -19877,6 +20309,14 @@
             "LOCAL",
             "EXTERNAL"
           ]
+        },
+        "upr_physical_annex_enum": {
+          "name": "upr_physical_annex_enum",
+          "schema": "public",
+          "items": [
+            "INFRASTRUCTURE",
+            "REPAIR"
+          ]
         }
       },
       "comment": null
@@ -20130,6 +20570,14 @@
           "items": [
             "LOCAL",
             "EXTERNAL"
+          ]
+        },
+        "upr_physical_annex_enum": {
+          "name": "upr_physical_annex_enum",
+          "schema": "public",
+          "items": [
+            "INFRASTRUCTURE",
+            "REPAIR"
           ]
         }
       },
@@ -20933,6 +21381,14 @@
             "LOCAL",
             "EXTERNAL"
           ]
+        },
+        "upr_physical_annex_enum": {
+          "name": "upr_physical_annex_enum",
+          "schema": "public",
+          "items": [
+            "INFRASTRUCTURE",
+            "REPAIR"
+          ]
         }
       },
       "comment": null
@@ -21171,6 +21627,14 @@
             "LOCAL",
             "EXTERNAL"
           ]
+        },
+        "upr_physical_annex_enum": {
+          "name": "upr_physical_annex_enum",
+          "schema": "public",
+          "items": [
+            "INFRASTRUCTURE",
+            "REPAIR"
+          ]
         }
       },
       "comment": null
@@ -21313,6 +21777,14 @@
           "items": [
             "LOCAL",
             "EXTERNAL"
+          ]
+        },
+        "upr_physical_annex_enum": {
+          "name": "upr_physical_annex_enum",
+          "schema": "public",
+          "items": [
+            "INFRASTRUCTURE",
+            "REPAIR"
           ]
         }
       },
@@ -21594,6 +22066,14 @@
             "LOCAL",
             "EXTERNAL"
           ]
+        },
+        "upr_physical_annex_enum": {
+          "name": "upr_physical_annex_enum",
+          "schema": "public",
+          "items": [
+            "INFRASTRUCTURE",
+            "REPAIR"
+          ]
         }
       },
       "comment": null
@@ -21809,6 +22289,14 @@
           "items": [
             "LOCAL",
             "EXTERNAL"
+          ]
+        },
+        "upr_physical_annex_enum": {
+          "name": "upr_physical_annex_enum",
+          "schema": "public",
+          "items": [
+            "INFRASTRUCTURE",
+            "REPAIR"
           ]
         }
       },
@@ -22111,6 +22599,14 @@
           "items": [
             "LOCAL",
             "EXTERNAL"
+          ]
+        },
+        "upr_physical_annex_enum": {
+          "name": "upr_physical_annex_enum",
+          "schema": "public",
+          "items": [
+            "INFRASTRUCTURE",
+            "REPAIR"
           ]
         }
       },
@@ -22680,6 +23176,14 @@
             "LOCAL",
             "EXTERNAL"
           ]
+        },
+        "upr_physical_annex_enum": {
+          "name": "upr_physical_annex_enum",
+          "schema": "public",
+          "items": [
+            "INFRASTRUCTURE",
+            "REPAIR"
+          ]
         }
       },
       "comment": null
@@ -23023,6 +23527,14 @@
             "LOCAL",
             "EXTERNAL"
           ]
+        },
+        "upr_physical_annex_enum": {
+          "name": "upr_physical_annex_enum",
+          "schema": "public",
+          "items": [
+            "INFRASTRUCTURE",
+            "REPAIR"
+          ]
         }
       },
       "comment": null
@@ -23204,6 +23716,14 @@
           "items": [
             "LOCAL",
             "EXTERNAL"
+          ]
+        },
+        "upr_physical_annex_enum": {
+          "name": "upr_physical_annex_enum",
+          "schema": "public",
+          "items": [
+            "INFRASTRUCTURE",
+            "REPAIR"
           ]
         }
       },
@@ -23406,6 +23926,14 @@
           "items": [
             "LOCAL",
             "EXTERNAL"
+          ]
+        },
+        "upr_physical_annex_enum": {
+          "name": "upr_physical_annex_enum",
+          "schema": "public",
+          "items": [
+            "INFRASTRUCTURE",
+            "REPAIR"
           ]
         }
       },
@@ -23620,6 +24148,14 @@
           "items": [
             "LOCAL",
             "EXTERNAL"
+          ]
+        },
+        "upr_physical_annex_enum": {
+          "name": "upr_physical_annex_enum",
+          "schema": "public",
+          "items": [
+            "INFRASTRUCTURE",
+            "REPAIR"
           ]
         }
       },
@@ -23890,6 +24426,14 @@
             "LOCAL",
             "EXTERNAL"
           ]
+        },
+        "upr_physical_annex_enum": {
+          "name": "upr_physical_annex_enum",
+          "schema": "public",
+          "items": [
+            "INFRASTRUCTURE",
+            "REPAIR"
+          ]
         }
       },
       "comment": null
@@ -24141,6 +24685,14 @@
           "items": [
             "LOCAL",
             "EXTERNAL"
+          ]
+        },
+        "upr_physical_annex_enum": {
+          "name": "upr_physical_annex_enum",
+          "schema": "public",
+          "items": [
+            "INFRASTRUCTURE",
+            "REPAIR"
           ]
         }
       },
@@ -24525,6 +25077,14 @@
             "LOCAL",
             "EXTERNAL"
           ]
+        },
+        "upr_physical_annex_enum": {
+          "name": "upr_physical_annex_enum",
+          "schema": "public",
+          "items": [
+            "INFRASTRUCTURE",
+            "REPAIR"
+          ]
         }
       },
       "comment": null
@@ -24683,6 +25243,14 @@
           "items": [
             "LOCAL",
             "EXTERNAL"
+          ]
+        },
+        "upr_physical_annex_enum": {
+          "name": "upr_physical_annex_enum",
+          "schema": "public",
+          "items": [
+            "INFRASTRUCTURE",
+            "REPAIR"
           ]
         }
       },
@@ -24902,6 +25470,14 @@
           "items": [
             "LOCAL",
             "EXTERNAL"
+          ]
+        },
+        "upr_physical_annex_enum": {
+          "name": "upr_physical_annex_enum",
+          "schema": "public",
+          "items": [
+            "INFRASTRUCTURE",
+            "REPAIR"
           ]
         }
       },
@@ -25132,6 +25708,14 @@
             "LOCAL",
             "EXTERNAL"
           ]
+        },
+        "upr_physical_annex_enum": {
+          "name": "upr_physical_annex_enum",
+          "schema": "public",
+          "items": [
+            "INFRASTRUCTURE",
+            "REPAIR"
+          ]
         }
       },
       "comment": null
@@ -25354,6 +25938,14 @@
             "LOCAL",
             "EXTERNAL"
           ]
+        },
+        "upr_physical_annex_enum": {
+          "name": "upr_physical_annex_enum",
+          "schema": "public",
+          "items": [
+            "INFRASTRUCTURE",
+            "REPAIR"
+          ]
         }
       },
       "comment": null
@@ -25516,6 +26108,14 @@
           "items": [
             "LOCAL",
             "EXTERNAL"
+          ]
+        },
+        "upr_physical_annex_enum": {
+          "name": "upr_physical_annex_enum",
+          "schema": "public",
+          "items": [
+            "INFRASTRUCTURE",
+            "REPAIR"
           ]
         }
       },
@@ -25707,6 +26307,14 @@
           "items": [
             "LOCAL",
             "EXTERNAL"
+          ]
+        },
+        "upr_physical_annex_enum": {
+          "name": "upr_physical_annex_enum",
+          "schema": "public",
+          "items": [
+            "INFRASTRUCTURE",
+            "REPAIR"
           ]
         }
       },
@@ -26241,6 +26849,14 @@
             "LOCAL",
             "EXTERNAL"
           ]
+        },
+        "upr_physical_annex_enum": {
+          "name": "upr_physical_annex_enum",
+          "schema": "public",
+          "items": [
+            "INFRASTRUCTURE",
+            "REPAIR"
+          ]
         }
       },
       "comment": null
@@ -26712,6 +27328,633 @@
             "LOCAL",
             "EXTERNAL"
           ]
+        },
+        "upr_physical_annex_enum": {
+          "name": "upr_physical_annex_enum",
+          "schema": "public",
+          "items": [
+            "INFRASTRUCTURE",
+            "REPAIR"
+          ]
+        }
+      }
+    },
+    {
+      "columns": {
+        "id": {
+          "name": "id",
+          "type": "uuid",
+          "unsigned": false,
+          "autoincrement": false,
+          "primary": true,
+          "nullable": false,
+          "unique": false,
+          "length": null,
+          "precision": null,
+          "scale": null,
+          "default": "gen_random_uuid()",
+          "comment": null,
+          "enumItems": [],
+          "mappedType": "uuid"
+        },
+        "report_id": {
+          "name": "report_id",
+          "type": "uuid",
+          "unsigned": false,
+          "autoincrement": false,
+          "primary": false,
+          "nullable": false,
+          "unique": false,
+          "length": null,
+          "precision": null,
+          "scale": null,
+          "default": null,
+          "comment": null,
+          "enumItems": [],
+          "mappedType": "uuid"
+        },
+        "annex": {
+          "name": "annex",
+          "type": "upr_physical_annex_enum",
+          "unsigned": false,
+          "autoincrement": false,
+          "primary": false,
+          "nullable": false,
+          "unique": false,
+          "length": null,
+          "precision": null,
+          "scale": null,
+          "default": null,
+          "comment": null,
+          "enumItems": [
+            "INFRASTRUCTURE",
+            "REPAIR"
+          ],
+          "mappedType": "enum",
+          "nativeEnumName": "upr_physical_annex_enum"
+        },
+        "funding_type": {
+          "name": "funding_type",
+          "type": "upr_funding_type_enum",
+          "unsigned": false,
+          "autoincrement": false,
+          "primary": false,
+          "nullable": true,
+          "unique": false,
+          "length": null,
+          "precision": null,
+          "scale": null,
+          "default": null,
+          "comment": null,
+          "enumItems": [
+            "LOCAL",
+            "EXTERNAL"
+          ],
+          "mappedType": "enum",
+          "nativeEnumName": "upr_funding_type_enum"
+        },
+        "fiscal_year": {
+          "name": "fiscal_year",
+          "type": "int",
+          "unsigned": false,
+          "autoincrement": false,
+          "primary": false,
+          "nullable": false,
+          "unique": false,
+          "length": null,
+          "precision": null,
+          "scale": null,
+          "default": null,
+          "comment": null,
+          "enumItems": [],
+          "mappedType": "integer"
+        },
+        "title": {
+          "name": "title",
+          "type": "text",
+          "unsigned": false,
+          "autoincrement": false,
+          "primary": false,
+          "nullable": false,
+          "unique": false,
+          "length": null,
+          "precision": null,
+          "scale": null,
+          "default": null,
+          "comment": null,
+          "enumItems": [],
+          "mappedType": "text"
+        },
+        "original_cost": {
+          "name": "original_cost",
+          "type": "decimal(15,2)",
+          "unsigned": false,
+          "autoincrement": false,
+          "primary": false,
+          "nullable": true,
+          "unique": false,
+          "length": null,
+          "precision": 15,
+          "scale": 2,
+          "default": null,
+          "comment": null,
+          "enumItems": [],
+          "mappedType": "decimal"
+        },
+        "revised_cost": {
+          "name": "revised_cost",
+          "type": "decimal(15,2)",
+          "unsigned": false,
+          "autoincrement": false,
+          "primary": false,
+          "nullable": true,
+          "unique": false,
+          "length": null,
+          "precision": 15,
+          "scale": 2,
+          "default": null,
+          "comment": null,
+          "enumItems": [],
+          "mappedType": "decimal"
+        },
+        "revised_cost_vo_no": {
+          "name": "revised_cost_vo_no",
+          "type": "varchar(100)",
+          "unsigned": false,
+          "autoincrement": false,
+          "primary": false,
+          "nullable": true,
+          "unique": false,
+          "length": 100,
+          "precision": null,
+          "scale": null,
+          "default": null,
+          "comment": null,
+          "enumItems": [],
+          "mappedType": "string"
+        },
+        "date_started": {
+          "name": "date_started",
+          "type": "date",
+          "unsigned": false,
+          "autoincrement": false,
+          "primary": false,
+          "nullable": true,
+          "unique": false,
+          "length": 0,
+          "precision": null,
+          "scale": null,
+          "default": null,
+          "comment": null,
+          "enumItems": [],
+          "mappedType": "date"
+        },
+        "contractor": {
+          "name": "contractor",
+          "type": "varchar(255)",
+          "unsigned": false,
+          "autoincrement": false,
+          "primary": false,
+          "nullable": true,
+          "unique": false,
+          "length": 255,
+          "precision": null,
+          "scale": null,
+          "default": null,
+          "comment": null,
+          "enumItems": [],
+          "mappedType": "string"
+        },
+        "original_completion": {
+          "name": "original_completion",
+          "type": "date",
+          "unsigned": false,
+          "autoincrement": false,
+          "primary": false,
+          "nullable": true,
+          "unique": false,
+          "length": 0,
+          "precision": null,
+          "scale": null,
+          "default": null,
+          "comment": null,
+          "enumItems": [],
+          "mappedType": "date"
+        },
+        "revised_completion": {
+          "name": "revised_completion",
+          "type": "date",
+          "unsigned": false,
+          "autoincrement": false,
+          "primary": false,
+          "nullable": true,
+          "unique": false,
+          "length": 0,
+          "precision": null,
+          "scale": null,
+          "default": null,
+          "comment": null,
+          "enumItems": [],
+          "mappedType": "date"
+        },
+        "revised_completion_vo_no": {
+          "name": "revised_completion_vo_no",
+          "type": "varchar(100)",
+          "unsigned": false,
+          "autoincrement": false,
+          "primary": false,
+          "nullable": true,
+          "unique": false,
+          "length": 100,
+          "precision": null,
+          "scale": null,
+          "default": null,
+          "comment": null,
+          "enumItems": [],
+          "mappedType": "string"
+        },
+        "status_target_pct": {
+          "name": "status_target_pct",
+          "type": "decimal(5,2)",
+          "unsigned": false,
+          "autoincrement": false,
+          "primary": false,
+          "nullable": true,
+          "unique": false,
+          "length": null,
+          "precision": 5,
+          "scale": 2,
+          "default": null,
+          "comment": null,
+          "enumItems": [],
+          "mappedType": "decimal"
+        },
+        "status_actual_pct": {
+          "name": "status_actual_pct",
+          "type": "decimal(5,2)",
+          "unsigned": false,
+          "autoincrement": false,
+          "primary": false,
+          "nullable": true,
+          "unique": false,
+          "length": null,
+          "precision": 5,
+          "scale": 2,
+          "default": null,
+          "comment": null,
+          "enumItems": [],
+          "mappedType": "decimal"
+        },
+        "status_as_of": {
+          "name": "status_as_of",
+          "type": "date",
+          "unsigned": false,
+          "autoincrement": false,
+          "primary": false,
+          "nullable": true,
+          "unique": false,
+          "length": 0,
+          "precision": null,
+          "scale": null,
+          "default": null,
+          "comment": null,
+          "enumItems": [],
+          "mappedType": "date"
+        },
+        "remarks": {
+          "name": "remarks",
+          "type": "text",
+          "unsigned": false,
+          "autoincrement": false,
+          "primary": false,
+          "nullable": true,
+          "unique": false,
+          "length": null,
+          "precision": null,
+          "scale": null,
+          "default": null,
+          "comment": null,
+          "enumItems": [],
+          "mappedType": "text"
+        },
+        "details": {
+          "name": "details",
+          "type": "text",
+          "unsigned": false,
+          "autoincrement": false,
+          "primary": false,
+          "nullable": true,
+          "unique": false,
+          "length": null,
+          "precision": null,
+          "scale": null,
+          "default": null,
+          "comment": null,
+          "enumItems": [],
+          "mappedType": "text"
+        },
+        "mov_link": {
+          "name": "mov_link",
+          "type": "text",
+          "unsigned": false,
+          "autoincrement": false,
+          "primary": false,
+          "nullable": true,
+          "unique": false,
+          "length": null,
+          "precision": null,
+          "scale": null,
+          "default": null,
+          "comment": null,
+          "enumItems": [],
+          "mappedType": "text"
+        },
+        "construction_project_id": {
+          "name": "construction_project_id",
+          "type": "uuid",
+          "unsigned": false,
+          "autoincrement": false,
+          "primary": false,
+          "nullable": true,
+          "unique": false,
+          "length": null,
+          "precision": null,
+          "scale": null,
+          "default": null,
+          "comment": null,
+          "enumItems": [],
+          "mappedType": "uuid"
+        },
+        "repair_project_id": {
+          "name": "repair_project_id",
+          "type": "uuid",
+          "unsigned": false,
+          "autoincrement": false,
+          "primary": false,
+          "nullable": true,
+          "unique": false,
+          "length": null,
+          "precision": null,
+          "scale": null,
+          "default": null,
+          "comment": null,
+          "enumItems": [],
+          "mappedType": "uuid"
+        },
+        "sort_order": {
+          "name": "sort_order",
+          "type": "int",
+          "unsigned": false,
+          "autoincrement": false,
+          "primary": false,
+          "nullable": false,
+          "unique": false,
+          "length": null,
+          "precision": null,
+          "scale": null,
+          "default": null,
+          "comment": null,
+          "enumItems": [],
+          "mappedType": "integer"
+        },
+        "created_at": {
+          "name": "created_at",
+          "type": "timestamptz",
+          "unsigned": false,
+          "autoincrement": false,
+          "primary": false,
+          "nullable": false,
+          "unique": false,
+          "length": 6,
+          "precision": null,
+          "scale": null,
+          "default": "now()",
+          "comment": null,
+          "enumItems": [],
+          "mappedType": "datetime"
+        },
+        "updated_at": {
+          "name": "updated_at",
+          "type": "timestamptz",
+          "unsigned": false,
+          "autoincrement": false,
+          "primary": false,
+          "nullable": false,
+          "unique": false,
+          "length": 6,
+          "precision": null,
+          "scale": null,
+          "default": "now()",
+          "comment": null,
+          "enumItems": [],
+          "mappedType": "datetime"
+        },
+        "deleted_at": {
+          "name": "deleted_at",
+          "type": "timestamptz",
+          "unsigned": false,
+          "autoincrement": false,
+          "primary": false,
+          "nullable": true,
+          "unique": false,
+          "length": 6,
+          "precision": null,
+          "scale": null,
+          "default": null,
+          "comment": null,
+          "enumItems": [],
+          "mappedType": "datetime"
+        }
+      },
+      "name": "upr_physical_projects",
+      "schema": "public",
+      "indexes": [
+        {
+          "columnNames": [
+            "construction_project_id"
+          ],
+          "composite": false,
+          "keyName": "upr_physical_projects_construction_project_id_index",
+          "constraint": false,
+          "primary": false,
+          "unique": false
+        },
+        {
+          "columnNames": [
+            "repair_project_id"
+          ],
+          "composite": false,
+          "keyName": "upr_physical_projects_repair_project_id_index",
+          "constraint": false,
+          "primary": false,
+          "unique": false
+        },
+        {
+          "keyName": "upr_physical_projects_report_order_index",
+          "columnNames": [
+            "report_id",
+            "annex",
+            "fiscal_year",
+            "funding_type",
+            "sort_order"
+          ],
+          "composite": true,
+          "constraint": false,
+          "primary": false,
+          "unique": false
+        },
+        {
+          "keyName": "upr_physical_projects_pkey",
+          "columnNames": [
+            "id"
+          ],
+          "composite": false,
+          "constraint": true,
+          "primary": true,
+          "unique": true
+        }
+      ],
+      "checks": [
+        {
+          "name": "upr_physical_projects_revised_completion_check",
+          "expression": "\"revised_completion\" >= \"date_started\"",
+          "definition": "check ((\"revised_completion\" >= \"date_started\"))"
+        },
+        {
+          "name": "upr_physical_projects_original_completion_check",
+          "expression": "\"original_completion\" >= \"date_started\"",
+          "definition": "check ((\"original_completion\" >= \"date_started\"))"
+        },
+        {
+          "name": "upr_physical_projects_revised_cost_check",
+          "expression": "\"revised_cost\" >= 0",
+          "definition": "check ((\"revised_cost\" >= 0))"
+        },
+        {
+          "name": "upr_physical_projects_original_cost_check",
+          "expression": "\"original_cost\" >= 0",
+          "definition": "check ((\"original_cost\" >= 0))"
+        },
+        {
+          "name": "upr_physical_projects_status_actual_pct_check",
+          "expression": "\"status_actual_pct\" >= 0 and \"status_actual_pct\" <= 100",
+          "definition": "check ((\"status_actual_pct\" >= 0 and \"status_actual_pct\" <= 100))"
+        },
+        {
+          "name": "upr_physical_projects_status_target_pct_check",
+          "expression": "\"status_target_pct\" >= 0 and \"status_target_pct\" <= 100",
+          "definition": "check ((\"status_target_pct\" >= 0 and \"status_target_pct\" <= 100))"
+        },
+        {
+          "name": "upr_physical_projects_annex_fields_check",
+          "expression": "(\"annex\" = 'INFRASTRUCTURE' and \"funding_type\" is not null and \"details\" is null and \"repair_project_id\" is null) or (\"annex\" = 'REPAIR' and \"funding_type\" is null and \"remarks\" is null and \"construction_project_id\" is null)",
+          "definition": "check (((\"annex\" = 'INFRASTRUCTURE' and \"funding_type\" is not null and \"details\" is null and \"repair_project_id\" is null) or (\"annex\" = 'REPAIR' and \"funding_type\" is null and \"remarks\" is null and \"construction_project_id\" is null)))"
+        }
+      ],
+      "foreignKeys": {
+        "upr_physical_projects_report_id_foreign": {
+          "constraintName": "upr_physical_projects_report_id_foreign",
+          "columnNames": [
+            "report_id"
+          ],
+          "localTableName": "public.upr_physical_projects",
+          "referencedColumnNames": [
+            "id"
+          ],
+          "referencedTableName": "public.upr_reports",
+          "deleteRule": "cascade",
+          "updateRule": "cascade"
+        },
+        "upr_physical_projects_construction_project_id_foreign": {
+          "constraintName": "upr_physical_projects_construction_project_id_foreign",
+          "columnNames": [
+            "construction_project_id"
+          ],
+          "localTableName": "public.upr_physical_projects",
+          "referencedColumnNames": [
+            "id"
+          ],
+          "referencedTableName": "public.construction_projects",
+          "deleteRule": "set null",
+          "updateRule": "cascade"
+        },
+        "upr_physical_projects_repair_project_id_foreign": {
+          "constraintName": "upr_physical_projects_repair_project_id_foreign",
+          "columnNames": [
+            "repair_project_id"
+          ],
+          "localTableName": "public.upr_physical_projects",
+          "referencedColumnNames": [
+            "id"
+          ],
+          "referencedTableName": "public.repair_projects",
+          "deleteRule": "set null",
+          "updateRule": "cascade"
+        }
+      },
+      "nativeEnums": {
+        "challenge_opportunity_type_enum": {
+          "name": "challenge_opportunity_type_enum",
+          "schema": "public",
+          "items": [
+            "CHALLENGE",
+            "OPPORTUNITY"
+          ]
+        },
+        "media_type_enum": {
+          "name": "media_type_enum",
+          "schema": "public",
+          "items": [
+            "IMAGE",
+            "VIDEO",
+            "DOCUMENT",
+            "OTHER"
+          ]
+        },
+        "module_type": {
+          "name": "module_type",
+          "schema": "public",
+          "items": [
+            "CONSTRUCTION",
+            "REPAIR",
+            "OPERATIONS",
+            "ALL"
+          ]
+        },
+        "upr_status_enum": {
+          "name": "upr_status_enum",
+          "schema": "public",
+          "items": [
+            "DRAFT",
+            "SUBMITTED",
+            "UNDER_REVIEW",
+            "APPROVED",
+            "RETURNED"
+          ]
+        },
+        "upr_rdie_category_enum": {
+          "name": "upr_rdie_category_enum",
+          "schema": "public",
+          "items": [
+            "RESEARCH",
+            "EXTENSION"
+          ]
+        },
+        "upr_funding_type_enum": {
+          "name": "upr_funding_type_enum",
+          "schema": "public",
+          "items": [
+            "LOCAL",
+            "EXTERNAL"
+          ]
+        },
+        "upr_physical_annex_enum": {
+          "name": "upr_physical_annex_enum",
+          "schema": "public",
+          "items": [
+            "INFRASTRUCTURE",
+            "REPAIR"
+          ]
         }
       }
     }
@@ -26770,6 +28013,14 @@
       "items": [
         "LOCAL",
         "EXTERNAL"
+      ]
+    },
+    "upr_physical_annex_enum": {
+      "name": "upr_physical_annex_enum",
+      "schema": "public",
+      "items": [
+        "INFRASTRUCTURE",
+        "REPAIR"
       ]
     }
   }
