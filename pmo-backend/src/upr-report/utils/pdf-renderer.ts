@@ -179,7 +179,7 @@ const HTML_ESCAPES: Record<string, string> = {
 };
 
 /** A value as HTML text: every character escaped, stray invisible characters taken out. */
-function text(value: unknown): string {
+export function text(value: unknown): string {
   if (value === null || value === undefined) return '';
   const raw = value instanceof Date ? formatDate(value) : String(value);
   return raw
@@ -195,7 +195,7 @@ function text(value: unknown): string {
 
 let assetsCache: Promise<{ header: string; font: string }> | null = null;
 
-function loadAssets(): Promise<{ header: string; font: string }> {
+export function loadAssets(): Promise<{ header: string; font: string }> {
   if (!assetsCache) {
     assetsCache = Promise.all([
       readFile(getHeaderImagePath()),
