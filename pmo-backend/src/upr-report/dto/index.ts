@@ -18,3 +18,4 @@ export * from './rdie-project.dto';
 export * from './physical-project.dto';
 export * from './financial-summary.dto';
 export * from './fund-utilization.dto';
+export * from './catch-up-plan.dto';

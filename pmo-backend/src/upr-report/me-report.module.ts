@@ -32,6 +32,8 @@ import { FinancialSummaryService } from './services/financial-summary.service';
 import { FinancialSummaryController } from './controller/financial-summary.controller';
 import { FundUtilizationService } from './services/fund-utilization.service';
 import { FundUtilizationController } from './controller/fund-utilization.controller';
+import { CatchUpPlanService } from './services/catch-up-plan.service';
+import { CatchUpPlanController } from './controller/catch-up-plan.controller';
 
 @Module({
   imports: [
@@ -60,6 +62,7 @@ import { FundUtilizationController } from './controller/fund-utilization.control
     PhysicalProjectService,
     FinancialSummaryService,
     FundUtilizationService,
+    CatchUpPlanService,
   ],
   controllers: [
     MeReportController,
@@ -71,6 +74,7 @@ import { FundUtilizationController } from './controller/fund-utilization.control
     PhysicalProjectController,
     FinancialSummaryController,
     FundUtilizationController,
+    CatchUpPlanController,
   ],
 })
 export class MeReportModule {}
