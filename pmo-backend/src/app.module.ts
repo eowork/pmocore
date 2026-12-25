@@ -35,6 +35,7 @@ import { JwtAuthGuard } from './auth/guards';
 import { PageGrantGuard } from './access-control/page-grant';
 import { MeReportModule } from './upr-report/me-report.module';
 import { AccessControlModule } from './access-control/access-control.module';
+import { CpesModule } from './cpes/cpes.module';
 
 @Module({
   imports: [
@@ -112,6 +113,7 @@ import { AccessControlModule } from './access-control/access-control.module';
     HomepageModule,
     MeReportModule,
     AccessControlModule,
+    CpesModule,
   ],
   controllers: [AppController],
   providers: [
