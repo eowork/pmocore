@@ -18,6 +18,14 @@ const props = withDefaults(defineProps<{
   emptyHint?: string
   numbered?: boolean
   deleteLabel?: (item: T) => string
+  /**
+   * Rows that reorder together (e.g. one fiscal year of an annex table). Move buttons stay
+   * inside a group, numbering restarts per group, and groupLabel heads each group.
+   */
+  groupKey?: (item: T) => string
+  groupLabel?: (item: T) => string
+  /** Hides the Add button (e.g. a section that allows a single row, already added). */
+  hideAdd?: boolean
 }>(), {
   color: 'primary',
   loading: false,
@@ -28,6 +36,28 @@ const props = withDefaults(defineProps<{
   emptyHint: '',
   numbered: true,
   deleteLabel: undefined,
+  groupKey: undefined,
+  groupLabel: undefined,
+  hideAdd: false,
+})
+
+const sameGroup = (a: T | undefined, b: T | undefined) =>
+  !!a && !!b && (!props.groupKey || props.groupKey(a) === props.groupKey(b))
+
+/** Per row: number within its group, whether it starts a group, and where it may move. */
+const rows = computed(() => {
+  let n = 0
+  return props.items.map((item, i) => {
+    const startsGroup = i === 0 || !sameGroup(props.items[i - 1], item)
+    n = startsGroup ? 1 : n + 1
+    return {
+      item,
+      number: n,
+      header: startsGroup && props.groupLabel ? props.groupLabel(item) : '',
+      canUp: sameGroup(props.items[i - 1], item),
+      canDown: sameGroup(props.items[i + 1], item),
+    }
+  })
 })
 
 const emit = defineEmits<{
@@ -68,7 +98,7 @@ function confirmDelete() {
         {{ items.length }} {{ items.length === 1 ? 'entry' : 'entries' }}
       </v-chip>
       <v-btn
-        v-if="editable"
+        v-if="editable && !hideAdd"
         :color="color"
         variant="tonal"
         size="small"
@@ -92,7 +122,7 @@ function confirmDelete() {
       <p class="text-subtitle-1 text-grey-darken-1 mb-1">{{ emptyText }}</p>
       <p v-if="emptyHint" class="text-body-2 text-grey mb-3">{{ emptyHint }}</p>
       <v-btn
-        v-if="editable"
+        v-if="editable && !hideAdd"
         :color="color"
         variant="outlined"
         size="small"
@@ -105,8 +135,9 @@ function confirmDelete() {
 
     <!-- Items -->
     <v-list v-else class="py-0" lines="three">
-      <template v-for="(item, index) in items" :key="item.id">
+      <template v-for="({ item, number, header, canUp, canDown }, index) in rows" :key="item.id">
         <v-divider v-if="index > 0" />
+        <v-list-subheader v-if="header" class="upr-group-header font-weight-bold">{{ header }}</v-list-subheader>
         <v-list-item class="py-3 px-4 upr-item">
           <template #prepend>
             <v-avatar
@@ -116,7 +147,7 @@ function confirmDelete() {
               size="28"
               class="mr-3 align-self-start text-caption font-weight-bold"
             >
-              {{ index + 1 }}
+              {{ number }}
             </v-avatar>
           </template>
 
@@ -130,7 +161,7 @@ function confirmDelete() {
                 variant="text"
                 size="small"
                 density="comfortable"
-                :disabled="index === 0 || !!busyId"
+                :disabled="!canUp || !!busyId"
                 aria-label="Move up"
                 @click="emit('move', item, -1)"
               />
@@ -139,7 +170,7 @@ function confirmDelete() {
                 variant="text"
                 size="small"
                 density="comfortable"
-                :disabled="index === items.length - 1 || !!busyId"
+                :disabled="!canDown || !!busyId"
                 aria-label="Move down"
                 @click="emit('move', item, 1)"
               />
@@ -170,6 +201,12 @@ function confirmDelete() {
       </template>
     </v-list>
 
+    <!-- Totals or notes under the list -->
+    <template v-if="$slots.footer && !loading && items.length">
+      <v-divider />
+      <slot name="footer" />
+    </template>
+
     <!-- Delete confirmation -->
     <v-dialog v-model="deleteDialog" max-width="400" persistent>
       <v-card>
@@ -192,6 +229,9 @@ function confirmDelete() {
 <style scoped>
 .upr-item :deep(.v-list-item__content) {
   overflow: visible;
+}
+.upr-group-header {
+  background: rgba(0, 0, 0, 0.03);
 }
 .upr-item:hover {
   background-color: rgba(0, 0, 0, 0.02);

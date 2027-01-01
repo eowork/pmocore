@@ -14,14 +14,20 @@ import { QueryOrder } from '@mikro-orm/core';
 import {
   UprAttachment,
   UprBestPractices,
+  UprCatchUpPlan,
   UprChallengesOpportunities,
+  UprFinancialSummary,
+  UprFundUtilization,
   UprFutureGoal,
   UprInitiative,
+  UprPhysicalProject,
+  UprRdieProject,
   UPRReport,
   UprReportStatusHistory,
   User,
 } from '../../database/entities';
 import { renderPdfReport } from '../utils/pdf-renderer';
+import { renderAnnexPdfReport } from '../utils/annex-pdf-renderer';
 import { UprStatus } from '../enums';
 import { createPaginatedResponse, PaginatedResponse } from '../../common/dto';
 import {
@@ -484,5 +490,48 @@ export class MeReportService {
       },
       flatten,
     );
+  }
+
+  /**
+   * Generate the format 2 PDF (Annexes A to D) for a stored report.
+   *
+   * Each annex is read through its own repository so the rows come back in form order (group,
+   * fiscal year, funding type, then sort_order), which is the order the printed tables show.
+   *
+   * Same read rule as findOne.
+   */
+  async generateAnnexReport(
+    reportId: string,
+    user: JwtPayload,
+  ): Promise<StreamableFile> {
+    const report = await findViewableReport(
+      this.uprReportRepository,
+      reportId,
+      user,
+      UPR_REPORT_USERS,
+    );
+
+    const [
+      rdie_projects,
+      physical_projects,
+      financial_summaries,
+      fund_utilizations,
+      catch_up_plans,
+    ] = await Promise.all([
+      this.em.getRepository(UprRdieProject).findByReport(report.id),
+      this.em.getRepository(UprPhysicalProject).findByReport(report.id),
+      this.em.getRepository(UprFinancialSummary).findByReport(report.id),
+      this.em.getRepository(UprFundUtilization).findByReport(report.id),
+      this.em.getRepository(UprCatchUpPlan).findByReport(report.id),
+    ]);
+
+    return renderAnnexPdfReport({
+      basic_information: report,
+      rdie_projects,
+      physical_projects,
+      financial_summaries,
+      fund_utilizations,
+      catch_up_plans,
+    });
   }
 }

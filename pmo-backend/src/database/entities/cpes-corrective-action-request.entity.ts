@@ -9,11 +9,15 @@ import {
 } from '@mikro-orm/core';
 
 import { CpesEvaluation } from './cpes-evaluation.entity';
-import { CorrectiveActionRequestItem } from './corrective-action-request-item.entity';
+import { CorrectiveActionRequestItem } from './cpes-corrective-action-request-item.entity';
 import { User } from './user.entity';
 import { CorrectiveActionStatus } from '../../cpes/enums';
+import { CorrectiveActionRequestRepository } from '../../cpes/repository/corrective-action-request.repository';
 
-@Entity({ tableName: 'corrective_action_requests' })
+@Entity({
+  tableName: 'cpes_corrective_action_requests',
+  repository: () => CorrectiveActionRequestRepository,
+})
 export class CorrectiveActionRequest {
   @PrimaryKey({ type: 'uuid', defaultRaw: 'gen_random_uuid()' })
   id!: string;

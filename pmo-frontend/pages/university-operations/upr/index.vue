@@ -6,7 +6,7 @@
  */
 import { storeToRefs } from 'pinia'
 import { useFiscalYearStore } from '~/stores/fiscalYear'
-import type { UprReport, UprStatus } from '~/composables/useUpr'
+import type { UprPdfKind, UprReport, UprStatus } from '~/composables/useUpr'
 import { QUARTER_OPTIONS, UPR_STATUS_META, preparedByName } from '~/composables/useUpr'
 
 definePageMeta({
@@ -146,8 +146,6 @@ function onCreated(report: UprReport) {
 }
 
 // ── Row actions ─────────────────────────────────────────────────────
-const actionLoading = ref<string | null>(null)
-
 function onRowClick(_e: unknown, row: { item: UprReport }) {
   openReport(row.item)
 }
@@ -156,15 +154,13 @@ function openReport(report: UprReport) {
   router.push(`/university-operations/upr/detail-${report.id}`)
 }
 
-async function downloadPdf(report: UprReport) {
-  actionLoading.value = report.id
-  try {
-    await upr.downloadPdf(report)
-  } catch (err: any) {
-    toast.error(err?.message || 'Failed to generate PDF')
-  } finally {
-    actionLoading.value = null
-  }
+const pdfPreview = ref(false)
+const reportToPreview = ref<UprReport | null>(null)
+const pdfKind = ref<UprPdfKind>('report')
+function previewPdf(report: UprReport, kind: UprPdfKind) {
+  reportToPreview.value = report
+  pdfKind.value = kind
+  pdfPreview.value = true
 }
 
 const deleteDialog = ref(false)
@@ -368,7 +364,6 @@ onMounted(async () => {
                 variant="text"
                 size="small"
                 v-bind="props"
-                :loading="actionLoading === item.id"
                 @click.stop
               />
             </template>
@@ -376,9 +371,14 @@ onMounted(async () => {
               <v-list-item prepend-icon="mdi-eye" @click="openReport(item)">
                 <v-list-item-title>{{ upr.canEditReport(item) ? 'Open & Edit' : 'View' }}</v-list-item-title>
               </v-list-item>
-              <v-list-item v-if="upr.canExportReport()" prepend-icon="mdi-file-pdf-box" @click="downloadPdf(item)">
-                <v-list-item-title>Download PDF</v-list-item-title>
-              </v-list-item>
+              <template v-if="upr.canExportReport()">
+                <v-list-item prepend-icon="mdi-file-pdf-box" @click="previewPdf(item, 'report')">
+                  <v-list-item-title>Preview Report PDF</v-list-item-title>
+                </v-list-item>
+                <v-list-item prepend-icon="mdi-file-table-box-outline" @click="previewPdf(item, 'annex')">
+                  <v-list-item-title>Preview Annex PDF</v-list-item-title>
+                </v-list-item>
+              </template>
               <template v-if="upr.canDeleteReport(item)">
                 <v-divider class="my-1" />
                 <v-list-item prepend-icon="mdi-delete" class="text-error" @click="confirmDelete(item)">
@@ -421,6 +421,9 @@ onMounted(async () => {
       :default-fiscal-year="fiscalYear ?? selectedFiscalYear"
       @saved="onCreated"
     />
+
+    <!-- PDF preview, with download -->
+    <UprPdfPreviewDialog v-model="pdfPreview" :report="reportToPreview" :kind="pdfKind" />
 
     <!-- Delete Confirmation -->
     <v-dialog v-model="deleteDialog" max-width="400" persistent>

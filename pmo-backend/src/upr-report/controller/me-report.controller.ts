@@ -54,7 +54,7 @@ import { PAGE, RequirePage } from '../../access-control/page-grant';
 export class MeReportController {
   constructor(private readonly service: MeReportService) {}
 
-  // A stored report rendered onto the M&E PDF template.
+  // A stored report printed as the M&E quarterly report PDF.
   @Get(':id/pdf')
   @Roles('Admin', 'Staff')
   @ApiOperation({ summary: 'Generate the M&E PDF for a stored UPR report' })
@@ -64,7 +64,7 @@ export class MeReportController {
     required: false,
     enum: ['true', 'false'],
     description:
-      'false keeps the AcroForm fields editable; anything else flattens them.',
+      'Deprecated and ignored: the report is now printed by Chromium and has no form fields to flatten.',
   })
   @ApiProduces('application/pdf')
   @ApiOkResponse({
@@ -88,6 +88,35 @@ export class MeReportController {
     @Query('flatten') flatten?: string,
   ): Promise<StreamableFile> {
     return this.service.generateReport(id, user, flatten !== 'false');
+  }
+
+  // A stored report printed as the format 2 PDF: Annexes A to D, landscape.
+  @Get(':id/annex-pdf')
+  @Roles('Admin', 'Staff')
+  @ApiOperation({
+    summary:
+      'Generate the format 2 PDF (Annexes A to D) for a stored UPR report',
+  })
+  @ApiParam({ name: 'id', description: 'UPR report id' })
+  @ApiProduces('application/pdf')
+  @ApiOkResponse({
+    description:
+      'The UPR quarterly report annexes: R&D/extension, infrastructure, repair and financial status',
+    content: {
+      'application/pdf': { schema: { type: 'string', format: 'binary' } },
+    },
+  })
+  @ApiForbiddenResponse({
+    description:
+      'Not the creator or preparer, not the approver of a SUBMITTED, UNDER_REVIEW or APPROVED report, and not an admin viewing an APPROVED report',
+  })
+  @ApiNotFoundResponse({ description: 'Report not found' })
+  @Header('Content-Type', 'application/pdf')
+  generateAnnex(
+    @Param('id', ParseUUIDPipe) id: string,
+    @CurrentUser() user: JwtPayload,
+  ): Promise<StreamableFile> {
+    return this.service.generateAnnexReport(id, user);
   }
 
   @Get()

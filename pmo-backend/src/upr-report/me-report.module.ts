@@ -9,6 +9,11 @@ import {
   UprFutureGoal,
   UprInitiative,
   UPRReport,
+  UprRdieProject,
+  UprPhysicalProject,
+  UprFinancialSummary,
+  UprFundUtilization,
+  UprCatchUpPlan,
   UprReportStatusHistory,
 } from '../database/entities';
 import { InitiativeService } from './services/initiative.service';
@@ -19,6 +24,16 @@ import { ChallengesOpportunityService } from './services/challenges-opportunity.
 import { ChallengesOpportunityController } from './controller/challenges-opportunity.controller';
 import { FutureGoalService } from './services/future-goal.service';
 import { FutureGoalController } from './controller/future-goal.controller';
+import { RdieProjectService } from './services/rdie-project.service';
+import { RdieProjectController } from './controller/rdie-project.controller';
+import { PhysicalProjectService } from './services/physical-project.service';
+import { PhysicalProjectController } from './controller/physical-project.controller';
+import { FinancialSummaryService } from './services/financial-summary.service';
+import { FinancialSummaryController } from './controller/financial-summary.controller';
+import { FundUtilizationService } from './services/fund-utilization.service';
+import { FundUtilizationController } from './controller/fund-utilization.controller';
+import { CatchUpPlanService } from './services/catch-up-plan.service';
+import { CatchUpPlanController } from './controller/catch-up-plan.controller';
 
 @Module({
   imports: [
@@ -30,6 +45,11 @@ import { FutureGoalController } from './controller/future-goal.controller';
       UprFutureGoal,
       UprAttachment,
       UprReportStatusHistory,
+      UprRdieProject,
+      UprPhysicalProject,
+      UprFinancialSummary,
+      UprFundUtilization,
+      UprCatchUpPlan,
     ]),
   ],
   providers: [
@@ -38,6 +58,11 @@ import { FutureGoalController } from './controller/future-goal.controller';
     BestPracticesService,
     ChallengesOpportunityService,
     FutureGoalService,
+    RdieProjectService,
+    PhysicalProjectService,
+    FinancialSummaryService,
+    FundUtilizationService,
+    CatchUpPlanService,
   ],
   controllers: [
     MeReportController,
@@ -45,6 +70,11 @@ import { FutureGoalController } from './controller/future-goal.controller';
     BestPracticesController,
     ChallengesOpportunityController,
     FutureGoalController,
+    RdieProjectController,
+    PhysicalProjectController,
+    FinancialSummaryController,
+    FundUtilizationController,
+    CatchUpPlanController,
   ],
 })
 export class MeReportModule {}

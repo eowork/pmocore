@@ -14,3 +14,8 @@ export * from './challenge-opportunity.dto';
 export * from './future-goal.dto';
 export * from './upr-report-full-response.dto';
 export * from './status-change.dto';
+export * from './rdie-project.dto';
+export * from './physical-project.dto';
+export * from './financial-summary.dto';
+export * from './fund-utilization.dto';
+export * from './catch-up-plan.dto';
